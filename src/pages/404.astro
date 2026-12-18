@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Page not found"
+  description="The requested page could not be found on kernml.org."
+  section="none"
+  noindex={true}
+>
+  <main id="main-content" style="padding: 88px clamp(20px, 4vw, 36px) 112px;">
+    <div class="prose-col" style="text-align: center;">
+      <div class="mono" style="font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 12px;">
+        404 · NOT FOUND
+      </div>
+      <h1 style="font-size: clamp(28px, 3.8vw, 38px); font-weight: 650; letter-spacing: -0.032em; line-height: 1.16; margin: 0 0 14px; color: var(--ink);">
+        Page not found
+      </h1>
+      <p style="font-family: var(--font-serif); font-size: 18px; line-height: 1.62; color: var(--ink-3); margin: 0 auto 28px; max-width: 480px;">
+        The path you requested does not exist on <span class="mono" style="font-size: 0.9em;">kernml.org</span>.
+      </p>
+      <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; font-size: 14px; font-weight: 550;">
+        <a href="/" class="nf-link">Philosophy</a>
+        <a href="/rsi" class="nf-link">RSI</a>
+        <a href="/blog" class="nf-link">Blog</a>
+        <a href="/docs" class="nf-link">Docs</a>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .nf-link {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 3px;
+    }
+    .nf-link:hover {
+      text-decoration-color: var(--ink);
+    }
+  </style>
+</BaseLayout>
