@@ -23,7 +23,7 @@ stats:
     label: "Non-cached tokens (1.34M / landing · 8h 01m wall · 10h 41m agent)"
 blogPost:
   title: "Beating the RTX 4090 24 GB Cliff"
-  href: "/blog/rtx4090-24gb-cliff"
+  href: "/blog/beating-the-4090-cliff"
 ---
 
 ## Workload & optimization contract
@@ -63,4 +63,4 @@ Seven candidate submissions were rejected automatically—catching two logit-dri
 
 - **Falsified hypotheses**: Hardware copy-engine `dma` matched UVA's 24.5 GB/s PCIe bandwidth while adding 0.154 ms/step host doorbell latency (−0.93% warm, −2.5% cold). Per-32-dim FP8 KV quantization tripped the frozen logits bound (`max_kl_sym = 0.109 > 0.04`). Fast-math `__expf` and single-BF16 QSA `P @ V` amplified across 40 layers of discrete 256-expert routing (`max_kl_sym = 0.052`) and were rejected in favor of exact IEEE `expf` and 2-BF16 residual `P = P_hi + P_lo`.
 - **Remaining physical bottlenecks at campaign stop**: `prefill_4k` still carried 369.5 ms of random-4K `O_DIRECT` NVMe PLE IOPS overhead, and 11.25% of MoE experts spilled out of VRAM under 88.75% cache residency.
-- **Subsequent rounds**: Moving PLE to host RAM, quantizing dense projections to load-time `Q8_0` b128, and compressing the QSA indexer to FP8 pushed `prefill_4k` to 11,937 tok/s, achieved 100% VRAM expert residency (0.00 GB PCIe cold-miss traffic), and reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/rtx4090-24gb-cliff)).
+- **Subsequent rounds**: Moving PLE to host RAM, quantizing dense projections to load-time `Q8_0` b128, and compressing the QSA indexer to FP8 pushed `prefill_4k` to 11,937 tok/s, achieved 100% VRAM expert residency (0.00 GB PCIe cold-miss traffic), and reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/beating-the-4090-cliff)).

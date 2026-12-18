@@ -23,7 +23,7 @@ stats:
     label: "Non-cached tokens (97.5% cache hit · 551 tool calls)"
 blogPost:
   title: "Beating the RTX 4090 24 GB Cliff"
-  href: "/blog/rtx4090-24gb-cliff"
+  href: "/blog/beating-the-4090-cliff"
 ---
 
 ## Target & architecture
@@ -63,4 +63,4 @@ Every module passed static audits, hardware sanitizers, runtime invariants, froz
 
 - Real streaming GSM8K decode (93.27 tok/s, 2.13×) incurs ~17–23 ms of cold-miss PCIe/CPU offload overhead relative to warm-cache thermal-prewarmed ABBA microbenchmarks (126.6 tok/s / 3.06× at 1K context; 146.0 tok/s / 3.12× at 4K context; 2.85× weighted score).
 - The bring-up baseline uses scalar NVFP4 dequant loops on GPU (24.5–27.6% SOL under warm cache); the frozen anti-drift anchor covers 17 teacher-forced decode positions (11 prompt + 16 teacher tokens) on 1 prompt (`max_kl_sym = 0.0`).
-- **Follow-up**: The multi-lane autonomous optimization loop on this exact frozen package pushed weighted `serve.toml` 5.45× (190.2 → 1,038.6 tok/s) and GSM8K-1319 to 422.3 tok/s ([view RTX 4090 optimization run →](/rsi/qwen4-35b-rtx4090-edge-optimize)); subsequent compression and serving passes reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/rtx4090-24gb-cliff)).
+- **Follow-up**: The multi-lane autonomous optimization loop on this exact frozen package pushed weighted `serve.toml` 5.45× (190.2 → 1,038.6 tok/s) and GSM8K-1319 to 422.3 tok/s ([view RTX 4090 optimization run →](/rsi/qwen4-35b-rtx4090-edge-optimize)); subsequent compression and serving passes reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/beating-the-4090-cliff)).

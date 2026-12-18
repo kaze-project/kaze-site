@@ -144,11 +144,11 @@ function logPct(ms: number): number {
   return Math.max(4, Math.min(100, ((Math.log10(ms) - minLog) / (maxLog - minLog)) * 100));
 }
 
-export default function EdgeShowdownSheet() {
+export default function ShowdownSheet() {
   const [tab, setTab] = useState<TabId>("decode");
 
   return (
-    <div
+    <figure
       className="data-sheet"
       style={{
         width: "100%",
@@ -410,10 +410,8 @@ export default function EdgeShowdownSheet() {
               margin: "10px 0 0",
             }}
           >
-            Values in <code className="mono">tok/s</code> (<code className="mono">bs = 1</code>,
-            identical on-disk NVFP4 + DFlash2 checkpoints). Vertical white tick inside each bar
-            marks that engine&apos;s non-speculative Plain <code className="mono">M = 1</code>{" "}
-            speed.
+            Values in tok/s (bs = 1, identical on-disk NVFP4 + DFlash2 checkpoints). Vertical white
+            tick inside each bar marks that engine&apos;s non-speculative Plain M = 1 speed.
           </p>
         </div>
       )}
@@ -512,11 +510,9 @@ export default function EdgeShowdownSheet() {
               margin: "12px 0 0",
             }}
           >
-            Logarithmic scale from <code className="mono">10 ms</code> to{" "}
-            <code className="mono">200 s</code>. <code className="mono">kern-edge</code> keeps every
-            follow-up under <strong>150 ms</strong> through 512K via DRAM prefix caching;{" "}
-            <code className="mono">Extensa</code> recomputes long follow-ups (
-            <code className="mono">41.7 s / 125.8 s</code>).
+            Logarithmic scale from 10 ms to 200 s. <span className="mono">kern-edge</span> keeps
+            every follow-up under <strong>150 ms</strong> through 512K via DRAM prefix caching;
+            Extensa recomputes long follow-ups (41.7 s / 125.8 s).
           </p>
         </div>
       )}
@@ -672,13 +668,13 @@ export default function EdgeShowdownSheet() {
               margin: "10px 0 0",
             }}
           >
-            <code className="mono">kern-edge</code> has the lowest peak VRAM (
+            <span className="mono">kern-edge</span> has the lowest peak VRAM (
             <strong>22.45 GiB</strong>). Packing the derived weights into a read-only{" "}
-            <code className="mono">.kew</code> file cuts host RSS from{" "}
-            <code className="mono">45.6 GiB</code> (raw safetensors) to <strong>17.7 GiB</strong>.
+            <span className="mono">.kew</span> file cuts host RSS from 45.6 GiB (raw safetensors) to{" "}
+            <strong>17.7 GiB</strong>.
           </p>
         </div>
       )}
-    </div>
+    </figure>
   );
 }

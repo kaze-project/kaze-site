@@ -1,0 +1,89 @@
+---
+title: "Beating the RTX 4090 24 GB Cliff"
+summary: "Fitting 35B MoE weights and 1M context onto a single 24 GB RTX 4090 at bs = 1—reaching 494 tok/s live decode, 758–822 tok/s on HumanEval, and 408 tok/s at 512K."
+date: "2026-12-18"
+links:
+  - kind: "repo"
+    label: "pegainfer-project/kern-edge-qwen4-35b"
+    href: "https://github.com/pegainfer-project/kern-edge-qwen4-35b"
+  - kind: "trace"
+    label: "bring-up"
+    href: "/rsi/qwen4-35b-rtx4090-edge-bringup"
+  - kind: "trace"
+    label: "optimize"
+    href: "/rsi/qwen4-35b-rtx4090-edge-optimize"
+---
+
+import LongContextSheet from "../../components/blog/beating-the-4090-cliff/LongContextSheet";
+import RooflineSheet from "../../components/blog/beating-the-4090-cliff/RooflineSheet";
+import ShowdownSheet from "../../components/blog/beating-the-4090-cliff/ShowdownSheet";
+
+On a 24 GB RTX 4090, GDDR6X reads at **905.9 GB/s** while PCIe Gen4 delivers **25.3 GB/s**. The moment a 35B Mixture-of-Experts model spills weights out of VRAM, effective memory bandwidth drops **36×**. Serving Qwen4-35B-A3B-NVFP4 alongside its 5-layer DFlash2 drafter and 1M-token context on one consumer card comes down to staying on the fast side of that cliff—without cutting corners on accuracy or long-context responsiveness.
+
+We started with an autonomous 5h 20m Day-0 bring-up on the frozen `kern-edge` Rust runtime (93.3 tok/s on GSM8K-1319; [bring-up trace](/rsi/qwen4-35b-rtx4090-edge-bringup)). Without editing the runtime or mutating Hugging Face weights on disk, [`kern-edge-qwen4-35b`](https://github.com/pegainfer-project/kern-edge-qwen4-35b) now serves single-stream (bs = 1) live traffic at **493.5 tok/s** (T = 0) and **484.4 tok/s** (T = 1.0), hits **758–822 tok/s** on HumanEval, and holds **408.3 tok/s** with 147 ms follow-up TTFT at 512K depth—all inside **22.45 GiB** peak VRAM and one unified CUDA Graph.
+
+## Staying on the fast side of 24 GB
+
+At Day-0 bring-up, only 65% of routed experts (6,656 of 10,240) fit inside VRAM and context stopped at 40K, paying 17–23 ms of cold-miss offload overhead on every real stream. Getting to **100% expert residency with zero PCIe spill** came down to three structural decisions:
+
+1. **Move the 19.07 GiB Per-Layer Embedding (PLE) table out of VRAM—and off random NVMe.** Layer-1 PLE gathers a few kilobytes per token from a huge static table. Reading it via random-4K NVMe initially created a 369.5 ms SSD IOPS wall during prefill. Mapping the table into read-only host RAM immediately unlocked 10K+ tok/s prefill, and packing it into a contiguous `.kew` file cuts peak host RSS from 45.6 GiB to **17.7 GiB** while falling back cleanly to `O_DIRECT` NVMe on machines with under 64 GiB of RAM.
+2. **Compress dense weights at startup, strictly gated by frozen logits.** A startup `derive` pass packs dense BF16 projections to `q8_0_b128` (with BF16 scales) and DFlash2 to FP8 with a zero-extra-VRAM 98K draft head, cutting static VRAM from 6.30 GiB to **3.06 GiB**. We picked this format by letting the frozen-logits gate falsify narrower ideas: FP8 inner dense layers and FP8 KV failed our immutable KL bound (max KL 0.109–0.403), whereas `q8_0_b128` plus `q8_0` KV cleared it cleanly at max KL 0.0135 with zero token flips while freeing over 2.1 GiB of VRAM.
+3. **Share the remaining 19.28 GiB inside one elastic CUDA VMM arena.** All 10,240 NVFP4 experts (17.28 GiB) and 144K of `q8_0` KV (10.6 KiB/tok) sit in VRAM together. As prompts grow, elastic VMM expands KV up to 576K in VRAM and 1M in host DRAM without moving virtual base addresses—so the single whole-model CUDA Graph is never recaptured.
+
+| Stage | GSM8K-1319 (T = 0, bs = 1) | Prefill 4K | Expert VRAM | Key Physical Milestone |
+| :--- | :--- | ---: | ---: | :--- |
+| **Day-0 Bring-Up** | 93.3 tok/s (97.65%) | 186 tok/s | 65.0% | Scalar NVFP4 kernels, 40K cap, cold offload misses |
+| **Stage 1 · MMA & 1M VMM** | 422.3 tok/s (97.42%) | 4,579 tok/s | 88.8% | Grouped BF16 MMA for NVFP4 MoE, elastic 1M KV ([trace](/rsi/qwen4-35b-rtx4090-edge-optimize)) |
+| **Stage 2 · RAM PLE** | 436.8 tok/s (97.80%) | 10,019 tok/s | 88.8% | Eliminated 369.5 ms random-4K NVMe PLE wall |
+| **Stage 3 · 100% Experts** | 489.3 tok/s (97.80%) | 11,937 tok/s | **100.0%** | FP8 330 MiB indexer (−28 ms at 1M) + `q8_0` derive |
+| **Stage 4 · Final Serve** | **627.8 tok/s** (97.65%) | **12,599 tok/s** | **100.0%** | Adaptive verify cutoff, BF16 scales, `.kew` mmap |
+
+## Two counter-intuitive runtime lessons
+
+### Adaptive verification inside one CUDA Graph
+
+In a 256-expert top-8 MoE, verifying $m$ draft tokens activates an expected
+
+$$
+E(m) = 256\left(1 - \left(\frac{248}{256}\right)^m\right)
+$$
+
+distinct experts per layer: **8.0** experts (0.57 GB) at $m = 1$, **30.5** (2.16 GB) at $m = 4$, and **57.4** (4.06 GB—4.49 ms at 905.9 GB/s) at $m = 8$. Running full $K = 8$ on every round spends more than half the step reading experts for tail tokens the target model will reject anyway.
+
+Instead, the draft selector computes an optimal verify cutoff $m^* \in \{1..8\}$ (`d_active_k`) directly on the GPU and feeds it to all 40 target layers inside the same CUDA Graph with zero host sync. Under greedy decoding (T = 0), it maximizes expected accepted tokens per millisecond against calibrated step latency (5.50–6.90 ms). Under stochastic sampling (T > 0), it applies a strictly causal stopping rule ($\prod_{i<l} q_i(d_i)\sum_c q_l(c)^2 \ge 0.35$, $k_{\min} = 2$) that never peeks at the sampled token $d_l$, keeping speculative rejection sampling mathematically lossless (TVD ≤ 0.0172 across 12,288 Monte Carlo trials). Combined with GPU-side sampling, live T = 1.0 throughput jumped **13.06×** (37.1 → 484.4 tok/s, and 822.2 tok/s on HumanEval).
+
+### Why pinning 100% of experts loses at 512K—and wins at 1M
+
+Intuition says to lock every MoE expert in VRAM (`--preserve-expert-cache`) and spill KV pages to host DRAM first. Controlled A/B measurements on the exact same binary show that intuition gets the physics backwards below 512K:
+
+- **At 224K and 512K**, locking experts drops prefill by **45–48%** and decode by **20–27%** (408.3 → 297.1 tok/s at 512K). Sparse QSA Top-512 attention pulls heavily from recent tail KV beyond 144K, turning spilled KV into scattered random PCIe reads. Allowing elastic VMM to grow KV into VRAM (up to 576K) and evict roughly a quarter of cold experts instead turns PCIe traffic into contiguous 1.73 MB bursts amortized across 2048-token chunks.
+- **Beyond 576K toward 1M**, KV exceeds VRAM regardless and the physics flips: `--preserve-expert-cache` speeds up 1M speculative rounds by **32%** (9.72 → 7.36 ms) and plain 1M decode by **18%** (6.07 → 5.17 ms, 195.4 tok/s).
+
+<LongContextSheet client:visible />
+
+## Reaching the RTX 4090 roofline
+
+Once zero-spill placement and adaptive verification are in place, the only question left is how much silicon headroom remains. Calibrating the RTX 4090 on-device (450 W, 2,685 MHz sustained) sets two physical limits: **905.9 GB/s** cold-L2 GDDR6X read bandwidth and **171.4 TFLOPS** dense BF16 compute, intersecting at a ridge of 189 FLOP/B.[^1]
+
+<RooflineSheet client:visible />
+
+Against those limits, **every decode regime from 1K to 1M is at the hardware roofline**:
+
+- **Plain decode (B = 1 to B = 4):** Reading ~2.96 GB of active weights, activations, 30-layer FP32 GDN state, and KV sets a 3.85–3.87 ms byte floor at 905.9 GB/s. Single-stream B = 1 runs in **4.52–4.70 ms** (**82–85% SOL**, with `lm_head` alone pulling 924 GB/s). Amortizing the remaining 0.67 ms of 40-layer launch overhead at B = 4 reaches **96.2–97.4% SOL** (618–636 tok/s—0.16 ms from the theoretical byte floor).
+- **Speculative decode (4K to 1M):** Every depth lands in **6.96–7.36 ms** with a 0.01 ms graph bubble, clearing 110–112% of the static $K = 8$ floor because adaptive $m^*$ prunes wasted tail verify slots inside the graph.
+- **Why prefill stops at 38–46% of dense BF16 peak:** Ada Lovelace (`sm_89`) lacks native FP4 Tensor Cores, forcing `W4A16` register dequantization, and a 2048-token prefill chunk routes only ~64 tokens per expert—where even native `cuBLASLt` BF16 measures 36.8 TFLOPS (66.3 TFLOPS at M = 128). Closing the remaining gap on plain M = 1 decode past ~225 tok/s likewise requires narrower dense weights rather than kernel search.
+
+## Four-engine showdown on identical silicon
+
+To measure a frozen-runtime, manifest-driven package against hand-written C++/CUDA 4090 engines, we ran black-box OpenAI HTTP/SSE evaluations (`llm-serving-bench` v3.3 plus GSM8K-200 at bs = 1, 450 W, high reasoning effort) across `kern-edge`, qwengine, SmallTide, and Extensa using the exact same on-disk safetensors checkpoints.[^2]
+
+<ShowdownSheet client:visible />
+
+- **Fastest single-stream decode across every workload:** `kern-edge` leads greedy DFlash2 by **+15.2%** (493.5 vs 428.5 tok/s), leads stochastic T = 1.0 (484.4 vs 472.5), hits **758–822 tok/s** on HumanEval and **721–737 tok/s** on Math, and finishes GSM8K-200 in 85.5 s at **646.2 tok/s** (98.5% accuracy, vs 100.6–191 s for peers).
+- **No long-context latency cliffs:** qwengine caps at 256K, SmallTide drops to 125.0 tok/s at 512K, and Extensa recomputes deep follow-ups (41.7 s at 224K, 125.8 s at 512K). `kern-edge` leads every cold prefill and deep-decode window from 4K to 512K while holding every follow-up TTFT under **150 ms** (26 ms cold, 105 ms at 224K, 147 ms at 512K).
+- **Honest trade-offs:** On plain non-speculative M = 1 decode, qwengine's FP8 dense weights edge out our `q8_0_b128` weights by 1.6% (224.5 vs 221.0 tok/s, or 0.07 ms/tok). On raw safetensors, `kern-edge` peaks at 45.6 GiB host RSS (vs 12.7–21.7 GiB), which drops to **17.7 GiB** once packed to `.kew`, alongside the lowest peak VRAM in the field (**22.45 GiB**) and an 8.03 s cold boot.
+
+---
+
+[^1]: Calibrated RTX 4090 hardware tables, byte budgets, and `workloads/serve.toml` / `guard.toml` receipts: [`docs/system_roofline.md`](https://github.com/pegainfer-project/kern-edge-qwen4-35b/blob/master/docs/system_roofline.md).
+[^2]: Engine commit hashes, prompt/token parity checks (41 SSE probe tokens, 4,310 warmup tokens, < 3.7% output spread across 104 greedy requests), and reproduction scripts: [`docs/llm_serving_bench_comparison.md`](https://github.com/pegainfer-project/kern-edge-qwen4-35b/blob/master/docs/llm_serving_bench_comparison.md).

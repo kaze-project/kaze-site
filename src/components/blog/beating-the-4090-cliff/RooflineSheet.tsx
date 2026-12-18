@@ -97,7 +97,7 @@ const SOL_ROWS: SolRow[] = [
   },
 ];
 
-export default function EdgeRooflineSheet() {
+export default function RooflineSheet() {
   const [tab, setTab] = useState<TabId>("roofline");
 
   // Log-log SVG mapping: AI in [1, 900], TFLOPS in [0.85, 320]
@@ -127,7 +127,7 @@ export default function EdgeRooflineSheet() {
   };
 
   return (
-    <div
+    <figure
       className="data-sheet"
       style={{
         width: "100%",
@@ -619,7 +619,7 @@ export default function EdgeRooflineSheet() {
                 }}
               />
               <span>
-                Phase-1 Base (<code className="mono">52e3eab</code>)
+                Phase-1 Base (<span className="mono">52e3eab</span>)
               </span>
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
@@ -832,13 +832,12 @@ export default function EdgeRooflineSheet() {
               margin: "12px 0 0",
             }}
           >
-            <code className="mono">spec_ctx*</code> exceeds 100% of the static{" "}
-            <code className="mono">K = 8</code> analytical floor because in-graph adaptive{" "}
-            <code className="mono">m*</code> prunes low-probability tail verify tokens before routed
-            MoE execution.
+            <span className="mono">spec_ctx*</span> exceeds 100% of the static K = 8 analytical
+            floor because in-graph adaptive m* prunes low-probability tail verify tokens before
+            routed MoE execution.
           </p>
         </div>
       )}
-    </div>
+    </figure>
   );
 }

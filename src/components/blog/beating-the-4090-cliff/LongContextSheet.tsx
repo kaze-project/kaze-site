@@ -141,7 +141,7 @@ function buildPoints(
     .join(" ");
 }
 
-export default function EdgeLongContextSheet() {
+export default function LongContextSheet() {
   const [tab, setTab] = useState<TabId>("scaling");
 
   // Shared plot dimensions for the 2 compact side-by-side SVGs
@@ -163,7 +163,7 @@ export default function EdgeLongContextSheet() {
   const decCapX = (decX(5) + decX(6)) / 2;
 
   return (
-    <div
+    <figure
       className="data-sheet"
       style={{
         width: "100%",
@@ -642,11 +642,9 @@ export default function EdgeLongContextSheet() {
               margin: "10px 0 0",
             }}
           >
-            Measured with <code className="mono">llm-serving-bench v3.3</code> (
-            <code className="mono">bs = 1</code>, <code className="mono">450 W</code>,{" "}
-            <code className="mono">reasoning_effort = high</code>).{" "}
-            <code className="mono">qwengine</code> caps static VRAM KV at 256K;{" "}
-            <code className="mono">kern-edge</code> holds <strong>408.3 tok/s</strong> decode and{" "}
+            Measured with <span className="mono">llm-serving-bench</span> v3.3 (bs = 1, 450 W, high
+            reasoning effort). qwengine caps static VRAM KV at 256K;{" "}
+            <span className="mono">kern-edge</span> holds <strong>408.3 tok/s</strong> decode and{" "}
             <strong>147 ms</strong> follow-up TTFT at 512K.
           </p>
         </div>
@@ -672,7 +670,7 @@ export default function EdgeLongContextSheet() {
                 }}
               />
               <span>
-                Default (<code className="mono">preserve_expert_cache = false</code>)
+                Default (<span className="mono">preserve_expert_cache = false</span>)
               </span>
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
@@ -685,7 +683,7 @@ export default function EdgeLongContextSheet() {
                 }}
               />
               <span>
-                <code className="mono">--preserve-expert-cache</code> (100% experts locked)
+                <span className="mono">--preserve-expert-cache</span> (100% experts locked)
               </span>
             </span>
           </div>
@@ -836,13 +834,13 @@ export default function EdgeLongContextSheet() {
               margin: "12px 0 0",
             }}
           >
-            Controlled A/B on the exact same <code className="mono">kern-edge@638467d</code> binary.
-            Below 512K, contiguous <code className="mono">1.73 MB</code> UVA expert bursts beat
-            scattered PCIe reads into spilled tail KV; past 576K, KV spills regardless and keeping
-            100% of experts resident flips to a <strong>+32%</strong> win.
+            Controlled A/B on the exact same <span className="mono">kern-edge@638467d</span> binary.
+            Below 512K, contiguous 1.73 MB UVA expert bursts beat scattered PCIe reads into spilled
+            tail KV; past 576K, KV spills regardless and keeping 100% of experts resident flips to a{" "}
+            <strong>+32%</strong> win.
           </p>
         </div>
       )}
-    </div>
+    </figure>
   );
 }
