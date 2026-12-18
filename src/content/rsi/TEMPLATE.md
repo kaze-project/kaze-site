@@ -16,7 +16,7 @@ No other files need to be edited. `/rsi` (Observatory + Experiment Records), `/r
 
 ```yaml
 ---
-track: "bringup" # "bringup" | "optimize" | "arena"
+track: "bringup" # "bringup" | "optimize"
 title: "Model + Draft Bring-Up on Hardware"
 shortLabel: "Model · Hardware" # <= 30 chars for single-row target switcher pill
 repo: "pegainfer-project/kern-<model>"
@@ -62,12 +62,6 @@ Keep each run report concise (~40–80 lines), scannable in 60 seconds, and stri
 2. `## Landed iterations & measured gains` — Two tables: **Landed commits by lane** (`# | Lane | Commit | Delta | Metric | Change`) and **Before / after end-to-end results** (`Scenario / Metric | Baseline | Optimized | Speedup`).
 3. `## Caveats & remaining headroom` — Honest trade-offs, falsified hypotheses, and physical limits reached.
 
-### `track: "arena"` — 3 Required Sections
-
-1. `## Rules & frozen environment` — Locked commit, hardware, time/token budget, and oracle command.
-2. `## Leaderboard & diff summary` — Comparative table across competing `(Agent Model × Harness)` pairs.
-3. `## Comparative observations` — Concise failure-mode and convergence takeaways.
-
 ---
 
 ## 3. Trajectory & Telemetry Contract (`trace.json`)
@@ -99,11 +93,6 @@ Validated strictly at build time by `src/data/rsi/contract.ts`. All colors **mus
 - `phases?`: optional phase spans (e.g., Phase 1 Bit-Exact vs Phase 2 Tiered-KL)
 - `points`: `{ t, durSec?, lane, origLane?, status: "landed" | "rejected" | "probe", value, deltaPct, stepIdx?, commit?, title, guardNote? }[]` (`durSec` draws wall-clock gate duration bars on the `gpu · gate` swimlane)
 - `efficiency?`: optional (rendered automatically when present)
-
-### `track: "arena"` Fields
-
-- `durationSec`, `durationLabel`, `activeSplitLabel`, `workloadSpec`, `headlineVerdict`, `headlineUnit`, `metricLabel`, `metricUnit`, `direction`, `sparkline`
-- `competitors`: `{ id, label, agent, color, finalValue, nonCachedM, wallSec, status, curve: { t, value }[] }[]`
 
 ---
 

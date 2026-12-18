@@ -19,7 +19,7 @@ const blog = defineCollection({
 const rsi = defineCollection({
   loader: glob({ pattern: "*/index.mdx", base: "./src/content/rsi" }),
   schema: z.object({
-    track: z.enum(["bringup", "optimize", "arena"]),
+    track: z.enum(["bringup", "optimize"]),
     title: z.string(),
     shortLabel: z.string(),
     repo: z.string(),

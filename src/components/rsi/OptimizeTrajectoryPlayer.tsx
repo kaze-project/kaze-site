@@ -1527,7 +1527,7 @@ export default function OptimizeTrajectoryPlayer({
                   whiteSpace: "nowrap",
                 }}
               >
-                Inspect target →
+                Inspect run →
               </a>
             </div>
           </>

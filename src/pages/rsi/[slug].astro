@@ -27,10 +27,9 @@ if (trace.track !== meta.track) {
   throw new Error(`Track mismatch for RSI run "${slug}": ${meta.track} vs ${trace.track}`);
 }
 
-const trackPrefix =
-  meta.track === "bringup" ? "Bring-Up" : meta.track === "optimize" ? "Optimize" : "Arena";
+const trackPrefix = meta.track === "bringup" ? "Bring-Up" : "Optimize";
 const trackLabel = `${trackPrefix} · ${meta.runtime}`;
-const efficiency = "efficiency" in trace ? trace.efficiency : undefined;
+const efficiency = trace.efficiency;
 ---
 
 <RsiRunLayout
@@ -52,14 +51,14 @@ const efficiency = "efficiency" in trace ? trace.efficiency : undefined;
         client:visible
         autoPlay={false}
       />
-    ) : trace.track === "optimize" ? (
+    ) : (
       <OptimizeTrajectoryPlayer
         run={{ meta, trace }}
         lockedSlug={slug}
         client:visible
         autoPlay={false}
       />
-    ) : null}
+    )}
   </section>
 
   <!-- Optional Time & Token Efficiency Breakdown -->

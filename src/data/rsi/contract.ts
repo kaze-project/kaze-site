@@ -138,49 +138,20 @@ export const OptimizeTraceSchema = z.object({
   efficiency: EfficiencySchema.optional(),
 });
 
-export const ArenaCompetitorSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  agent: z.string(),
-  color: CssVarColorSchema,
-  finalValue: z.number(),
-  nonCachedM: z.number().nonnegative(),
-  wallSec: z.number().positive(),
-  status: z.string(),
-  curve: z.array(z.object({ t: z.number().nonnegative(), value: z.number() })).min(1),
-});
-
-export const ArenaTraceSchema = z.object({
-  track: z.literal("arena"),
-  durationSec: z.number().positive(),
-  durationLabel: z.string(),
-  activeSplitLabel: z.string(),
-  workloadSpec: z.string(),
-  headlineVerdict: z.string(),
-  headlineUnit: z.string(),
-  metricLabel: z.string(),
-  metricUnit: z.enum(["tok/s", "ms", "%", "gates"]),
-  direction: z.enum(["up", "down"]),
-  sparkline: z.array(z.number().min(0).max(1)).min(2),
-  competitors: z.array(ArenaCompetitorSchema).min(2),
-});
-
 export const RsiTraceSchema = z.discriminatedUnion("track", [
   BringupTraceSchema,
   OptimizeTraceSchema,
-  ArenaTraceSchema,
 ]);
 
 export type BringupTrace = z.infer<typeof BringupTraceSchema>;
 export type OptimizeTrace = z.infer<typeof OptimizeTraceSchema>;
-export type ArenaTrace = z.infer<typeof ArenaTraceSchema>;
 export type RsiTrace = z.infer<typeof RsiTraceSchema>;
 export type BringupMilestone = z.infer<typeof BringupMilestoneSchema>;
 export type OptimizePoint = z.infer<typeof OptimizePointSchema>;
 
 export interface RsiRunMeta {
   slug: string;
-  track: "bringup" | "optimize" | "arena";
+  track: "bringup" | "optimize";
   title: string;
   shortLabel: string;
   repo: string;

@@ -50,8 +50,7 @@ const bringupCount = bringupRuns.length;
 const optimizeCount = optimizeRuns.length;
 
 function formatTrackBadge(meta: RsiRunMeta): string {
-  const prefix =
-    meta.track === "bringup" ? "Bring-Up" : meta.track === "optimize" ? "Optimize" : "Arena";
+  const prefix = meta.track === "bringup" ? "Bring-Up" : "Optimize";
   const engine = meta.runtime.split("·")[0].trim().split(" ")[0];
   return `${prefix} · ${engine}`;
 }
@@ -59,7 +58,7 @@ function formatTrackBadge(meta: RsiRunMeta): string {
 
 <BaseLayout
   title="RSI"
-  description="Recorded autonomous bring-up and roofline optimization runs on verified KernML manifests with timestamped hardware measurements."
+  description="From raw weights to the hardware roofline: autonomous systems engineering, verified end to end."
   section="rsi"
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
@@ -69,8 +68,8 @@ function formatTrackBadge(meta: RsiRunMeta): string {
         Recursive Self-Improvement
       </h1>
       <p style="font-family: var(--font-serif); font-size: 18.5px; line-height: 1.62; color: var(--ink-3); margin: 0;">
-        Autonomous engineering runs on verified manifests—from Day-0 model bring-up to multi-lane
-        roofline optimization—recorded with timestamped hardware measurements.
+        From raw weights to the hardware roofline: autonomous systems engineering, verified end to
+        end.
       </p>
     </header>
 
@@ -100,7 +99,7 @@ function formatTrackBadge(meta: RsiRunMeta): string {
     </section>
 
     <!-- Experiment Catalog Ledger -->
-    <section class="catalog-col" style="margin-bottom: 56px;">
+    <section class="catalog-col">
       <div class="section-bar">
         <span style="font-size: 13.5px; font-weight: 600; color: var(--ink);">
           Experiment Records
@@ -211,57 +210,6 @@ function formatTrackBadge(meta: RsiRunMeta): string {
             </a>
           );
         })}
-      </div>
-    </section>
-
-    <!-- Verification Protocols -->
-    <section class="prose catalog-col">
-      <h2>Three verification protocols</h2>
-      <p>
-        Autonomous work on a model and hardware target follows three complementary protocols, each
-        gated by its own physical objective:
-      </p>
-
-      <div class="table-scroll">
-        <table class="booktabs">
-          <thead>
-            <tr>
-              <th>Protocol</th>
-              <th>Scope &amp; Verification Gate</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Bring-Up</td>
-              <td>
-                Take a new model family—and its speculative draft—from scratch to numerical
-                equivalence on target hardware, scored by wall-clock time, runtime lines touched,
-                and token/time efficiency.
-              </td>
-            </tr>
-            <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Optimize</td>
-              <td>
-                Drive a verified manifest toward its memory-bandwidth and compute floor on traced
-                production shapes, merging only mutations that pass span-frontier checks and
-                immutable KL bounds.
-              </td>
-            </tr>
-            <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
-                Arena{" "}
-                <span class="mono" style="font-size: 11px; font-weight: 400; color: var(--ink-3);">
-                  (upcoming)
-                </span>
-              </td>
-              <td>
-                Run frontier models and agent harnesses head-to-head under identical GPU hours,
-                frozen runtime, and workload traces to compare convergence curves and landed kernel
-                diffs.
-              </td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </section>
   </main>

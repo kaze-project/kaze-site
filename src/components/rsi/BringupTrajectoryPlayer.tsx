@@ -1161,7 +1161,7 @@ export default function BringupTrajectoryPlayer({
                   whiteSpace: "nowrap",
                 }}
               >
-                Inspect target →
+                Inspect run →
               </a>
             </div>
           </>
