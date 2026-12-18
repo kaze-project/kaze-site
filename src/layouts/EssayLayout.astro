@@ -1,0 +1,173 @@
+---
+import "katex/dist/katex.min.css";
+import BaseLayout from "./BaseLayout.astro";
+import { formatDate } from "../utils/formatDate";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  date: string;
+  category: string;
+  readingTime: string;
+  artifact?: string;
+  repo?: string;
+  headings?: Heading[];
+}
+
+const {
+  title,
+  subtitle,
+  date,
+  category,
+  readingTime,
+  artifact,
+  repo,
+  headings = [],
+} = Astro.props;
+
+const tocItems = headings.filter(
+  (h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label"
+);
+---
+<BaseLayout
+  title={title}
+  description={subtitle || title}
+  section="blog"
+  ogType="article"
+  publishedTime={date}
+>
+  <main id="main-content">
+    <article class="essay-shell">
+      <header class="essay-header">
+        <div class="essay-meta">
+          <a href="/blog" class="essay-back">← Blog</a>
+          <span>·</span>
+          <time datetime={date} style="font-variant-numeric: tabular-nums;">{formatDate(date)}</time>
+          <span>·</span>
+          <span>{category}</span>
+          <span>·</span>
+          <span>{readingTime}</span>
+        </div>
+
+        <h1 class="essay-title">{title}</h1>
+
+        {subtitle && (
+          <p class="essay-subtitle">{subtitle}</p>
+        )}
+
+        {(repo || artifact) && (
+          <div class="essay-artifacts">
+            {repo && (
+              <span>
+                Repository:{" "}
+                <a
+                  href={`https://github.com/${repo}`}
+                  target="_blank"
+                  rel="noopener"
+                  class="mono essay-artifact-link"
+                >
+                  {repo} ↗
+                </a>
+              </span>
+            )}
+            {artifact && (
+              <span>
+                Artifact:{" "}
+                <a
+                  href={`https://huggingface.co/${artifact}`}
+                  target="_blank"
+                  rel="noopener"
+                  class="mono essay-artifact-link"
+                >
+                  {artifact} ↗
+                </a>
+              </span>
+            )}
+          </div>
+        )}
+      </header>
+
+      {tocItems.length > 0 && (
+        <details class="mobile-toc">
+          <summary>On this page ({tocItems.length})</summary>
+          <ul>
+            {tocItems.map((item) => (
+              <li style={item.depth === 3 ? "padding-left: 12px;" : undefined}>
+                <a href={`#${item.slug}`}>{item.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div class="essay-grid">
+        <div class="essay-spacer" aria-hidden="true"></div>
+
+        <div class="essay-body prose">
+          <slot />
+        </div>
+
+        <aside class="essay-toc" aria-label="On this page">
+          {tocItems.length > 0 && (
+            <>
+              <div class="essay-toc-title">On this page</div>
+              <ul>
+                {tocItems.map((item) => (
+                  <li style={item.depth === 3 ? "padding-left: 10px;" : undefined}>
+                    <a href={`#${item.slug}`} data-toc-link={item.slug}>
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </aside>
+      </div>
+    </article>
+  </main>
+
+  <script is:inline>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll(".essay-toc a[data-toc-link]"));
+      if (!links.length || !("IntersectionObserver" in window)) return;
+      var targets = links
+        .map(function (a) {
+          var id = a.getAttribute("data-toc-link");
+          return id ? document.getElementById(id) : null;
+        })
+        .filter(Boolean);
+      if (!targets.length) return;
+
+      var setActive = function (id) {
+        links.forEach(function (a) {
+          if (a.getAttribute("data-toc-link") === id) a.setAttribute("data-active", "true");
+          else a.removeAttribute("data-active");
+        });
+      };
+
+      setActive(targets[0].id);
+
+      var observer = new IntersectionObserver(
+        function (entries) {
+          var visible = entries.filter(function (e) { return e.isIntersecting; });
+          if (visible.length) {
+            visible.sort(function (a, b) {
+              return a.boundingClientRect.top - b.boundingClientRect.top;
+            });
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-76px 0px -66% 0px", threshold: [0, 1] }
+      );
+
+      targets.forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+</BaseLayout>

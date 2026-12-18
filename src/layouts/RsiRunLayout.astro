@@ -1,0 +1,102 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { formatDate, isoDateStart } from "../utils/formatDate";
+
+export interface StatCell {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  date: string;
+  trackLabel: string;
+  hardware: string;
+  headline: string;
+  subtitle: string;
+  stats: StatCell[];
+}
+
+const {
+  title,
+  description,
+  date,
+  trackLabel,
+  hardware,
+  headline,
+  subtitle,
+  stats,
+} = Astro.props;
+---
+<BaseLayout title={title} description={description} section="rsi">
+  <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
+    <!-- Unified Centered Header -->
+    <header style="max-width: 740px; margin: 0 auto 36px; text-align: center;">
+      <div class="rsi-meta">
+        <a href="/rsi" class="rsi-back">← All RSI Runs</a>
+        <span aria-hidden="true">·</span>
+        <time datetime={isoDateStart(date)} style="font-variant-numeric: tabular-nums;">{formatDate(date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{trackLabel}</span>
+        <span aria-hidden="true">·</span>
+        <span>{hardware}</span>
+      </div>
+
+      <h1 class="rsi-title">{headline}</h1>
+      <p class="rsi-subtitle">{subtitle}</p>
+    </header>
+
+    <!-- Unified 968px Wide Key Metrics Strip -->
+    <section class="wide-col" style="margin-bottom: 28px;">
+      <div class="stat-strip">
+        {stats.map((st) => (
+          <div class="stat-cell">
+            <div class="mono stat-num">{st.value}</div>
+            <div class="stat-label">{st.label}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <slot />
+  </main>
+
+  <style>
+    .rsi-meta {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      align-items: center;
+    }
+    .rsi-back {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.15s ease;
+    }
+    .rsi-back:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .rsi-title {
+      font-size: var(--h1-size, clamp(28px, 3.8vw, 40px));
+      font-weight: 650;
+      letter-spacing: -0.032em;
+      line-height: 1.16;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .rsi-subtitle {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1.62;
+      color: var(--ink-3);
+      margin: 0;
+    }
+  </style>
+</BaseLayout>
