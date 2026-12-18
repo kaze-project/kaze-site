@@ -1,10 +1,14 @@
 ---
 title: "Hit the Roofline, Then Move It"
-subtitle: "Agents took Qwen4-35B and Ling-3.0-Flash from Day-0 bring-up to GB10's 230 GB/s ceiling—then moved the roofline itself to claim #1 on SparkModelBench and beat SGLang by 54%."
+summary: "Agents took Qwen4-35B and Ling-3.0-Flash from Day-0 bring-up to GB10's 230 GB/s ceiling—then moved the roofline itself via load-time compression and dynamic speculative trees to claim #1 on SparkModelBench and beat SGLang by 54%."
 date: "2026-12-17"
-category: "Optimization"
-summary: "From Day-0 bring-up to saturating GB10's 230 GB/s roofline—then moving the roofline itself via load-time compression and same-budget dynamic speculative trees across Qwen4-35B and Ling-3.0-Flash."
-readingTime: "6 min read"
+links:
+  - kind: "repo"
+    label: "pegainfer-project/kern-qwen4-35b"
+    href: "https://github.com/pegainfer-project/kern-qwen4-35b"
+  - kind: "repo"
+    label: "pegainfer-project/kern-ling3-flash"
+    href: "https://github.com/pegainfer-project/kern-ling3-flash"
 ---
 
 import DualModelWaterfallSheet from "../../components/blog/DualModelWaterfallSheet";
@@ -35,8 +39,8 @@ In `kern`, a model ships as a flat JSON call graph plus SHA-256 device binaries.
 
 Next, `gpu-roofline` ranked every operator by recoverable milliseconds against GB10's calibrated ceilings and dispatched parallel agent worktrees under thermal-prewarmed ABBA timing and the frozen `e2e-logits` gate:
 
-- **`kern-qwen4-35b` (Stage 2):** Weighted latency fell **`-55.9%`** (`203.8 → 89.8 ms`), `4096`-token prefill jumped **`80×`**, and **`89.3%`** of remaining latency hit physical saturation—led by BF16 dense projections streaming **`5,853 MiB/round`** (`71.9%` of round traffic, locking a `~26.7 ms` floor at `230 GB/s`).
-- **`kern-ling3-flash` (Stage 2):** Weighted latency fell **`-60.4%`** and 32K fresh prefill doubled (`10.50 → 4.99 s`), leaving **all Top-10 operators (`83.6%` of workload)** pinned at **`92–108%+`** of calibrated DRAM bandwidth.
+- **`kern-qwen4-35b` (Stage 2):** Weighted latency fell **`-55.9%`** (`203.8 → 89.8 ms`), `4096`-token prefill jumped **`80×`**, and **`89.3%`** of remaining latency hit physical saturation—led by BF16 dense projections streaming **`5,853 MiB/round`** (`71.9%` of round traffic, locking a `~26.7 ms` floor at `230 GB/s`; [trace](/rsi/qwen4-35b-gb10-optimize)).
+- **`kern-ling3-flash` (Stage 2):** Weighted latency fell **`-60.4%`** and 32K fresh prefill doubled (`10.50 → 4.99 s`), leaving **all Top-10 operators (`83.6%` of workload)** pinned at **`92–108%+`** of calibrated DRAM bandwidth ([trace](/rsi/ling3-flash-gb10-optimize)).
 
 Speculative throughput obeys a single physical relation:
 

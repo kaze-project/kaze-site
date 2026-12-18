@@ -1,9 +1,10 @@
 ---
 import { getCollection, render } from "astro:content";
 import EssayLayout from "../../layouts/EssayLayout.astro";
+import { estimateReadingTime } from "../../utils/readingTime";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
   return posts.map(post => ({
     params: { slug: post.id },
     props: { post },
@@ -12,16 +13,15 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const readingTime = estimateReadingTime(post.body);
 ---
 
 <EssayLayout
   title={post.data.title}
-  subtitle={post.data.subtitle}
+  summary={post.data.summary}
   date={post.data.date}
-  category={post.data.category}
-  readingTime={post.data.readingTime}
-  repo={post.data.repo}
-  artifact={post.data.artifact}
+  readingTime={readingTime}
+  links={post.data.links}
   headings={headings}
 >
   <Content />

@@ -9,18 +9,35 @@ interface Heading {
   text: string;
 }
 
+export interface BlogLink {
+  kind: "repo" | "weights" | "trace";
+  label: string;
+  href: string;
+}
+
 interface Props {
   title: string;
-  subtitle?: string;
+  summary: string;
   date: string;
-  category: string;
   readingTime: string;
-  artifact?: string;
-  repo?: string;
+  links?: BlogLink[];
   headings?: Heading[];
 }
 
-const { title, subtitle, date, category, readingTime, artifact, repo, headings = [] } = Astro.props;
+const { title, summary, date, readingTime, links = [], headings = [] } = Astro.props;
+
+const KIND_ORDER: BlogLink["kind"][] = ["repo", "weights", "trace"];
+const KIND_LABEL: Record<BlogLink["kind"], string> = {
+  repo: "Code",
+  weights: "Weights",
+  trace: "Trace",
+};
+
+const groupedLinks = KIND_ORDER.map(kind => ({
+  kind,
+  label: KIND_LABEL[kind],
+  items: links.filter(link => link.kind === kind),
+})).filter(group => group.items.length > 0);
 
 const tocItems = headings.filter(
   h => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label"
@@ -29,7 +46,7 @@ const tocItems = headings.filter(
 
 <BaseLayout
   title={title}
-  description={subtitle || title}
+  description={summary}
   section="blog"
   ogType="article"
   publishedTime={date}
@@ -46,43 +63,37 @@ const tocItems = headings.filter(
             {formatDate(date)}
           </time>
           <span>·</span>
-          <span>{category}</span>
-          <span>·</span>
           <span>{readingTime}</span>
         </div>
 
         <h1 class="essay-title">{title}</h1>
 
-        {subtitle && <p class="essay-subtitle">{subtitle}</p>}
+        <p class="essay-subtitle">{summary}</p>
 
-        {(repo || artifact) && (
+        {groupedLinks.length > 0 && (
           <div class="essay-artifacts">
-            {repo && (
+            {groupedLinks.map(group => (
               <span>
-                Repository:{" "}
-                <a
-                  href={`https://github.com/${repo}`}
-                  target="_blank"
-                  rel="noopener"
-                  class="mono essay-artifact-link"
-                >
-                  {repo} ↗
-                </a>
+                {group.label}:{" "}
+                {group.items.map((item, idx) => {
+                  const external = /^https?:\/\//.test(item.href);
+                  return (
+                    <>
+                      {idx > 0 && <span aria-hidden="true"> · </span>}
+                      <a
+                        href={item.href}
+                        target={external ? "_blank" : undefined}
+                        rel={external ? "noopener" : undefined}
+                        class="mono essay-artifact-link"
+                      >
+                        {item.label}
+                        {external ? "\u00A0↗" : "\u00A0→"}
+                      </a>
+                    </>
+                  );
+                })}
               </span>
-            )}
-            {artifact && (
-              <span>
-                Artifact:{" "}
-                <a
-                  href={`https://huggingface.co/${artifact}`}
-                  target="_blank"
-                  rel="noopener"
-                  class="mono essay-artifact-link"
-                >
-                  {artifact} ↗
-                </a>
-              </span>
-            )}
+            ))}
           </div>
         )}
       </header>

@@ -2,24 +2,18 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 import { formatDate } from "../../utils/formatDate";
+import { estimateReadingTime } from "../../utils/readingTime";
 
-const PIN_ORDER = ["rtx4090-24gb-cliff", "beyond-kernel-search"];
-
-const posts = (await getCollection("blog")).sort((a, b) => {
-  const diff = new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort((a, b) => {
+  const diff = b.data.date.localeCompare(a.data.date);
   if (diff !== 0) return diff;
-  const ia = PIN_ORDER.indexOf(a.id);
-  const ib = PIN_ORDER.indexOf(b.id);
-  if (ia !== -1 || ib !== -1) {
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  }
   return a.id.localeCompare(b.id);
 });
 ---
 
 <BaseLayout
   title="Blog"
-  description="Engineering posts on inference systems, autonomous optimization, and reproducible hardware results from KernML."
+  description="What happens when inference meets real silicon—from physical limits to autonomous engineering."
   section="blog"
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
@@ -29,8 +23,8 @@ const posts = (await getCollection("blog")).sort((a, b) => {
           Blog
         </h1>
         <p style="font-family: var(--font-serif); font-size: 18.5px; line-height: 1.62; color: var(--ink-3); margin: 0;">
-          Engineering posts on inference systems, autonomous optimization, and reproducible hardware
-          results.
+          What happens when inference meets real silicon—from physical limits to autonomous
+          engineering.
         </p>
       </header>
 
@@ -49,9 +43,7 @@ const posts = (await getCollection("blog")).sort((a, b) => {
                 {formatDate(post.data.date)}
               </time>
               <span>·</span>
-              <span>{post.data.category}</span>
-              <span>·</span>
-              <span>{post.data.readingTime}</span>
+              <span>{estimateReadingTime(post.body)}</span>
             </div>
 
             <h2

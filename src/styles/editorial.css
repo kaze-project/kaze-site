@@ -736,13 +736,14 @@ button:not(:disabled):active {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 18px 22px;
+  gap: 8px 20px;
   color: var(--ink-3);
 }
 
 .essay-artifact-link {
   font-size: 12px;
   color: var(--ink);
+  white-space: nowrap;
   text-decoration: underline;
   text-decoration-color: var(--rule-strong);
   transition: text-decoration-color 0.15s ease;

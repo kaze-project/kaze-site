@@ -3,16 +3,21 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+  loader: glob({ pattern: ["**/*.{md,mdx}", "!TEMPLATE.md"], base: "./src/content/blog" }),
   schema: z.object({
     title: z.string(),
-    subtitle: z.string().optional(),
-    date: z.string(),
-    category: z.enum(["Architecture", "Optimization", "Multimodal"]),
     summary: z.string(),
-    readingTime: z.string(),
-    artifact: z.string().optional(),
-    repo: z.string().optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format"),
+    links: z
+      .array(
+        z.object({
+          kind: z.enum(["repo", "weights", "trace"]),
+          label: z.string(),
+          href: z.string(),
+        })
+      )
+      .optional(),
+    draft: z.boolean().default(false),
   }),
 });
 

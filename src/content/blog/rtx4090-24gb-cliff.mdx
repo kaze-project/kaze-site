@@ -1,11 +1,17 @@
 ---
 title: "Beating the RTX 4090 24 GB Cliff"
-subtitle: "Single-stream (bs = 1) Qwen4-35B + DFlash2 with 1M context: 494 tok/s live decode, 758–822 tok/s on HumanEval, and 408 tok/s at 512K depth."
-date: "2026-12-17"
-category: "Optimization"
-summary: "How kern-edge keeps all 10,240 NVFP4 experts resident inside 24 GB VRAM with 1M elastic context, reaches the RTX 4090 GDDR6X roofline, and outperforms dedicated C++ engines at bs = 1."
-readingTime: "5 min read"
-repo: "pegainfer-project/kern-edge-qwen4-35b"
+summary: "How kern-edge fits Qwen4-35B + DFlash2 and 1M elastic context inside a single 24 GB RTX 4090 (bs = 1)—reaching 494 tok/s live decode, 758–822 tok/s on HumanEval, and 408 tok/s at 512K depth."
+date: "2026-12-18"
+links:
+  - kind: "repo"
+    label: "pegainfer-project/kern-edge-qwen4-35b"
+    href: "https://github.com/pegainfer-project/kern-edge-qwen4-35b"
+  - kind: "trace"
+    label: "bring-up"
+    href: "/rsi/qwen4-35b-rtx4090-edge-bringup"
+  - kind: "trace"
+    label: "optimize"
+    href: "/rsi/qwen4-35b-rtx4090-edge-optimize"
 ---
 
 import EdgeLongContextSheet from "../../components/blog/EdgeLongContextSheet";
