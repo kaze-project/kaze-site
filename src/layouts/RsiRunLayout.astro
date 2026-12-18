@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
-import { formatDate, isoDateStart } from "../utils/formatDate";
+import { formatDate } from "../utils/formatDate";
 
 export interface StatCell {
   value: string;
@@ -39,7 +39,7 @@ const {
   description={description}
   section="rsi"
   ogType="article"
-  publishedTime={isoDateStart(date)}
+  publishedTime={date}
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
     <!-- Unified Centered Header -->
@@ -49,7 +49,7 @@ const {
           ← All RSI Runs
         </a>
         <span aria-hidden="true">·</span>
-        <time datetime={isoDateStart(date)} style="font-variant-numeric: tabular-nums;">
+        <time datetime={date} style="font-variant-numeric: tabular-nums;">
           {formatDate(date)}
         </time>
         <span aria-hidden="true">·</span>

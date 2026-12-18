@@ -35,7 +35,7 @@ const rsi = defineCollection({
     hardwareShort: z.string(),
     agent: z.string(),
     autonomy: z.string().optional(),
-    date: z.string(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format"),
     headlineMetric: z.string(),
     secondaryMetric: z.string(),
     summary: z.string(),

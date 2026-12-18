@@ -11,7 +11,7 @@ import {
   type RsiRunMeta,
   type RsiTrace,
 } from "../../data/rsi/contract";
-import { formatDate, isoDateStart } from "../../utils/formatDate";
+import { formatDate } from "../../utils/formatDate";
 
 const entries = await getCollection("rsi");
 
@@ -31,9 +31,8 @@ const allRuns: LoadedRun[] = entries
     return { meta, trace };
   })
   .sort((a, b) => {
-    const da = isoDateStart(a.meta.date) ?? a.meta.date;
-    const db = isoDateStart(b.meta.date) ?? b.meta.date;
-    if (da !== db) return db.localeCompare(da);
+    const diff = b.meta.date.localeCompare(a.meta.date);
+    if (diff !== 0) return diff;
     return a.meta.slug.localeCompare(b.meta.slug);
   });
 
@@ -139,10 +138,7 @@ function formatTrackBadge(meta: RsiRunMeta): string {
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--ink-3); margin-bottom: 8px;">
                     <span class="track-badge mono">{formatTrackBadge(meta)}</span>
                     {meta.autonomy && <span class="track-badge mono">{meta.autonomy}</span>}
-                    <time
-                      datetime={isoDateStart(meta.date)}
-                      style="font-variant-numeric: tabular-nums;"
-                    >
+                    <time datetime={meta.date} style="font-variant-numeric: tabular-nums;">
                       {formatDate(meta.date)}
                     </time>
                     <span aria-hidden="true">·</span>
