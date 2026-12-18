@@ -1,0 +1,159 @@
+---
+import RsiRunLayout from "../../layouts/RsiRunLayout.astro";
+import BringupTrajectoryPlayer from "../../components/rsi/BringupTrajectoryPlayer";
+import RunEfficiencySheet from "../../components/rsi/RunEfficiencySheet";
+import { BRINGUP_TIMELINES, type BringupRunRecord } from "../../data/rsi/bringupTimelines";
+
+export function getStaticPaths() {
+  return BRINGUP_TIMELINES.filter((run) => !run.hasOwnPage).map((run) => ({
+    params: { bringupSlug: run.slug },
+    props: { run },
+  }));
+}
+
+interface Props {
+  run: BringupRunRecord;
+}
+
+const { run } = Astro.props;
+
+function truncateMeta(text: string, maxLen = 158): string {
+  if (text.length <= maxLen) return text;
+  const slice = text.slice(0, maxLen - 1);
+  const lastSpace = slice.lastIndexOf(" ");
+  const clean = (lastSpace > 80 ? slice.slice(0, lastSpace) : slice)
+    .replace(/[,:;—–\-]+$/, "")
+    .trimEnd();
+  return `${clean}…`;
+}
+
+const metaDesc = truncateMeta(run.summary);
+
+const stats = [
+  {
+    value: run.durationLabel,
+    label: run.activeSplitLabel,
+  },
+  {
+    value: run.headlineVerdict,
+    label: run.headlineUnit,
+  },
+  {
+    value: `${run.telemetry.uncachedInputM.toFixed(2)}M`,
+    label: `Uncached input tokens (${run.telemetry.cacheHitPct.toFixed(1)}% cache hit · ${run.telemetry.turns} turns · ${run.telemetry.rawToolCalls} tool calls)`,
+  },
+];
+---
+<RsiRunLayout
+  title={run.title}
+  description={metaDesc}
+  date={run.date}
+  trackLabel={`Bring-Up · ${run.runtime.split(/\s+/)[0]}`}
+  hardware={run.hardwareShort}
+  headline={run.title}
+  subtitle={run.summary}
+  stats={stats}
+>
+  <!-- Sheet 1: Interactive Trajectory Player (single-run payload, 968px wide-col) -->
+  <section class="wide-col" style="margin-bottom: 28px;">
+    <BringupTrajectoryPlayer run={run} autoPlay={false} client:visible />
+  </section>
+
+  <!-- Time & Token Efficiency Breakdown -->
+  <section class="wide-col" style="margin-bottom: 52px;">
+    <RunEfficiencySheet
+      runLabel={run.repoLabel}
+      efficiency={run.efficiency}
+      telemetry={run.telemetry}
+      client:visible
+    />
+  </section>
+
+  <!-- Analytical Narrative (700px editorial prose spine) -->
+  {run.narrative.length > 0 && (
+    <section class="prose-col prose" style="margin-bottom: 40px;">
+      <h2>Architecture &amp; bring-up notes</h2>
+      {run.narrative.map((para) => <p>{para}</p>)}
+    </section>
+  )}
+
+  <!-- Verification Gate Ledger (968px wide-col with scrollable Booktabs table) -->
+  <section class="wide-col prose" style="margin-bottom: 44px;">
+    <div class="prose-col">
+      <h2>Verification gate ledger</h2>
+      <p>
+        Every stage cleared deterministic L0 math &amp; sanitizer checks, L1 reference-free runtime invariants, offline L2 GSM8K evaluation, and frozen anti-drift anchor verification:
+      </p>
+    </div>
+
+    <div class="table-scroll">
+      <table class="booktabs">
+        <thead>
+          <tr>
+            <th>Gate</th>
+            <th>Verification Command &amp; Scope</th>
+            <th>Measured Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {run.gatesTable.map((g) => (
+            <tr>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">{g.gate}</td>
+              <td class="mono" style="font-size: 12px; color: var(--ink-2);">{g.command}</td>
+              <td>{g.result}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Compiled Modules & Memory Contract -->
+  <section class="wide-col prose" style="margin-bottom: 44px;">
+    <div class="prose-col">
+      <h2>Compiled modules &amp; memory contract</h2>
+      <p>
+        Target specification: <code>{run.modelSpec}</code> ({run.telemetry.modulesSummary}).
+      </p>
+    </div>
+
+    <div class="table-scroll">
+      <table class="booktabs">
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Target</th>
+            <th>Footprint / Size</th>
+            <th>Implementation &amp; Verification Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {run.kernelsTable.map((k) => (
+            <tr>
+              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">{k.module}</td>
+              <td class="mono" style="font-size: 12px; white-space: nowrap;">{k.target}</td>
+              <td class="mono" style="font-size: 12px; white-space: nowrap;">{k.loc}</td>
+              <td>{k.notes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Caveats (700px editorial prose spine) -->
+  {(run.caveats.length > 0 || run.followUp) && (
+    <section class="prose-col prose">
+      <h2>Caveats &amp; optimization headroom</h2>
+      <ul>
+        {run.caveats.map((c) => <li>{c}</li>)}
+        {run.followUp && (
+          <li>
+            <strong>Subsequent optimization:</strong> {run.followUp.text}{" "}
+            <a href={run.followUp.href}>{run.followUp.linkLabel} →</a>
+          </li>
+        )}
+      </ul>
+    </section>
+  )}
+</RsiRunLayout>
