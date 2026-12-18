@@ -69,12 +69,7 @@ interface PiecewiseSegment {
 function buildActiveScale(run: BringupRunRecord): PiecewiseSegment[] {
   const total = Math.max(1, run.durationSec);
   const times = Array.from(
-    new Set([
-      0,
-      ...run.events.map((e) => e.t),
-      ...run.milestones.map((m) => m.tSec),
-      total,
-    ])
+    new Set([0, ...run.events.map(e => e.t), ...run.milestones.map(m => m.tSec), total])
   ).sort((a, b) => a - b);
 
   const rawSegs: { t0: number; t1: number; w: number; compressed: boolean }[] = [];
@@ -83,14 +78,19 @@ function buildActiveScale(run: BringupRunRecord): PiecewiseSegment[] {
     if (dt <= 0) continue;
     // Gaps >= 10 minutes (idle GPU eval plateaus) are compressed to a fixed gentle visual weight
     if (dt >= 600) {
-      rawSegs.push({ t0: times[i], t1: times[i + 1], w: 220 + Math.sqrt(dt) * 2.2, compressed: true });
+      rawSegs.push({
+        t0: times[i],
+        t1: times[i + 1],
+        w: 220 + Math.sqrt(dt) * 2.2,
+        compressed: true,
+      });
     } else {
       rawSegs.push({ t0: times[i], t1: times[i + 1], w: dt, compressed: false });
     }
   }
   const sumW = rawSegs.reduce((acc, s) => acc + s.w, 0) || 1;
   let u = 0;
-  return rawSegs.map((s) => {
+  return rawSegs.map(s => {
     const u0 = u;
     u += s.w / sumW;
     return { t0: s.t0, t1: s.t1, u0, u1: Math.min(1, u), compressed: s.compressed };
@@ -126,7 +126,7 @@ export default function BringupTrajectoryPlayer({
   const run: BringupRunRecord = useMemo(() => {
     if (singleRunProp) return singleRunProp;
     const targetId = lockedRunId || runId;
-    return availableRuns.find((r) => r.id === targetId) || availableRuns[0];
+    return availableRuns.find(r => r.id === targetId) || availableRuns[0];
   }, [singleRunProp, availableRuns, runId, lockedRunId]);
 
   // Honor initial URL ?run= when unlocked on /rsi
@@ -134,7 +134,7 @@ export default function BringupTrajectoryPlayer({
     if (isLocked || typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const qRun = params.get("run");
-    if (qRun && availableRuns.some((r) => r.id === qRun)) {
+    if (qRun && availableRuns.some(r => r.id === qRun)) {
       setRunId(qRun);
     }
     const onTrack = (e: Event) => {
@@ -171,7 +171,7 @@ export default function BringupTrajectoryPlayer({
     }
     const step = 0.004 * speed;
     const id = window.setInterval(() => {
-      setProgress((prev) => Math.min(1, prev + step));
+      setProgress(prev => Math.min(1, prev + step));
     }, 50);
     return () => window.clearInterval(id);
   }, [playing, speed, run.id]);
@@ -235,12 +235,12 @@ export default function BringupTrajectoryPlayer({
   }, [run, totalGates]);
 
   const visibleTicker = useMemo(() => {
-    const upToNow = allTickerLines.filter((l) => l.t <= currentT + 0.5);
+    const upToNow = allTickerLines.filter(l => l.t <= currentT + 0.5);
     return upToNow.slice(-4);
   }, [allTickerLines, currentT]);
 
   const reachedMilestones = useMemo(
-    () => run.milestones.filter((m) => m.tSec <= currentT + 0.5),
+    () => run.milestones.filter(m => m.tSec <= currentT + 0.5),
     [run, currentT]
   );
   const latestMilestone = reachedMilestones[reachedMilestones.length - 1] || null;
@@ -289,7 +289,10 @@ export default function BringupTrajectoryPlayer({
 
   // 2px-binned short ticks + long-duration (>=90s) execution bars
   const { binnedTicks, longBars } = useMemo(() => {
-    const bins = new Map<string, { lane: SwimlaneKind; x: number; count: number; subOnly: boolean }>();
+    const bins = new Map<
+      string,
+      { lane: SwimlaneKind; x: number; count: number; subOnly: boolean }
+    >();
     const bars: {
       t: number;
       d: number;
@@ -325,7 +328,7 @@ export default function BringupTrajectoryPlayer({
       // Place clean ticks at start, milestones (spaced >= 56px apart), and end
       const raw = [
         { t: 0, label: "00:00" },
-        ...run.milestones.map((m) => ({ t: m.tSec, label: m.timeLabel })),
+        ...run.milestones.map(m => ({ t: m.tSec, label: m.timeLabel })),
         { t: totalSec, label: fmtHHMM(totalSec) },
       ];
       const filtered: { t: number; label: string }[] = [];
@@ -516,7 +519,9 @@ export default function BringupTrajectoryPlayer({
               {fmtHHMM(totalSec)}
             </span>
 
-            <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "4px", alignItems: "center" }}>
+            <div
+              style={{ display: "inline-flex", flexWrap: "wrap", gap: "4px", alignItems: "center" }}
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -524,7 +529,7 @@ export default function BringupTrajectoryPlayer({
                     setProgress(0);
                     setPlaying(true);
                   } else {
-                    setPlaying((p) => !p);
+                    setPlaying(p => !p);
                   }
                 }}
                 aria-pressed={playing}
@@ -544,7 +549,7 @@ export default function BringupTrajectoryPlayer({
 
               <button
                 type="button"
-                onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
+                onClick={() => setSpeed(s => (s === 1 ? 2 : s === 2 ? 4 : 1))}
                 className="mono"
                 style={{
                   fontSize: "11px",
@@ -562,7 +567,7 @@ export default function BringupTrajectoryPlayer({
 
               <button
                 type="button"
-                onClick={() => setTimeScale((m) => (m === "linear" ? "active" : "linear"))}
+                onClick={() => setTimeScale(m => (m === "linear" ? "active" : "linear"))}
                 aria-pressed={timeScale === "active"}
                 className="mono"
                 style={{
@@ -622,16 +627,16 @@ export default function BringupTrajectoryPlayer({
             userSelect: "none",
             touchAction: "pan-y",
           }}
-          onPointerDown={(e) => {
+          onPointerDown={e => {
             e.currentTarget.setPointerCapture(e.pointerId);
             setPlaying(false);
             setDragging(true);
             scrubToClientX(e.clientX);
           }}
-          onPointerMove={(e) => {
+          onPointerMove={e => {
             if (dragging) scrubToClientX(e.clientX);
           }}
-          onPointerUp={(e) => {
+          onPointerUp={e => {
             if (e.currentTarget.hasPointerCapture(e.pointerId)) {
               e.currentTarget.releasePointerCapture(e.pointerId);
             }
@@ -655,7 +660,7 @@ export default function BringupTrajectoryPlayer({
           {/* Subtle compressed plateau markers in Active mode */}
           {timeScale === "active" &&
             activeSegments
-              .filter((s) => s.compressed)
+              .filter(s => s.compressed)
               .map((s, idx) => {
                 const sx1 = padL + s.u0 * plotW;
                 const sx2 = padL + s.u1 * plotW;
@@ -752,7 +757,7 @@ export default function BringupTrajectoryPlayer({
           />
 
           {/* Milestone verification nodes */}
-          {run.milestones.map((m) => {
+          {run.milestones.map(m => {
             const reached = m.tSec <= currentT + 0.5;
             const isLatest = latestMilestone?.idx === m.idx;
             const isSel = selectedMilestone?.idx === m.idx;
@@ -768,16 +773,16 @@ export default function BringupTrajectoryPlayer({
                 role="button"
                 tabIndex={0}
                 aria-label={`Gate ${m.idx} of ${totalGates}: ${m.gate} at ${m.timeLabel}, ${m.metric}`}
-                onPointerDown={(e) => e.stopPropagation()}
+                onPointerDown={e => e.stopPropagation()}
                 onMouseEnter={() => setHoveredMilestone(m)}
                 onMouseLeave={() => setHoveredMilestone(null)}
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
                   setPlaying(false);
                   setSelectedMilestone(m);
                   setProgress(uOfTime(m.tSec));
                 }}
-                onKeyDown={(e) => {
+                onKeyDown={e => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setPlaying(false);
@@ -880,7 +885,7 @@ export default function BringupTrajectoryPlayer({
           })}
 
           {/* 2px-binned activity barcode ticks */}
-          {binnedTicks.map((tk) => {
+          {binnedTicks.map(tk => {
             const lIdx =
               tk.lane === "read" ? 0 : tk.lane === "edit" ? 1 : tk.lane === "run" ? 2 : 3;
             const yTop = laneStartY + lIdx * lanePitch;
@@ -986,7 +991,8 @@ export default function BringupTrajectoryPlayer({
           </div>
         ) : (
           <div style={{ minWidth: 0, flex: 1, color: "var(--ink-3)" }}>
-            <span className="mono">[{fmtHHMM(currentT)}]</span> {activePhase} (click any gate node or drag timeline to inspect)
+            <span className="mono">[{fmtHHMM(currentT)}]</span> {activePhase} (click any gate node
+            or drag timeline to inspect)
           </div>
         )}
         {selectedMilestone && (
@@ -1105,7 +1111,7 @@ export default function BringupTrajectoryPlayer({
         {!isLocked ? (
           <>
             <div className="bringup-target-pills">
-              {availableRuns.map((item) => {
+              {availableRuns.map(item => {
                 const active = item.id === run.id;
                 return (
                   <button
@@ -1165,17 +1171,23 @@ export default function BringupTrajectoryPlayer({
             </div>
           </>
         ) : (
-          <div className="mono" style={{ fontSize: "11.5px", color: "var(--ink-3)", lineHeight: 1.55 }}>
+          <div
+            className="mono"
+            style={{ fontSize: "11.5px", color: "var(--ink-3)", lineHeight: 1.55 }}
+          >
             {run.telemetry.turns > 0 ? (
               <>
-                {run.activeSplitLabel} · {run.telemetry.turns} turns · {run.telemetry.rawToolCalls} tool calls (
-                {run.telemetry.loggedActions} logged: read {run.telemetry.laneCounts.read} · edit{" "}
-                {run.telemetry.laneCounts.edit} · run {run.telemetry.laneCounts.run} · profile{" "}
-                {run.telemetry.laneCounts.profile}) · {run.telemetry.uncachedInputM.toFixed(2)}M uncached in (
+                {run.activeSplitLabel} · {run.telemetry.turns} turns · {run.telemetry.rawToolCalls}{" "}
+                tool calls ({run.telemetry.loggedActions} logged: read{" "}
+                {run.telemetry.laneCounts.read} · edit {run.telemetry.laneCounts.edit} · run{" "}
+                {run.telemetry.laneCounts.run} · profile {run.telemetry.laneCounts.profile}) ·{" "}
+                {run.telemetry.uncachedInputM.toFixed(2)}M uncached in (
                 {run.telemetry.cacheHitPct.toFixed(1)}% cache hit)
               </>
             ) : (
-              <>{run.activeSplitLabel} · {run.telemetry.modulesSummary}</>
+              <>
+                {run.activeSplitLabel} · {run.telemetry.modulesSummary}
+              </>
             )}
           </div>
         )}

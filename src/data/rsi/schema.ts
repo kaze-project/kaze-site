@@ -20,7 +20,7 @@ export interface ExperimentCatalogEntry {
 }
 
 function bringupSparkline(id: string): number[] {
-  const found = BRINGUP_TIMELINES.find((r) => r.id === id);
+  const found = BRINGUP_TIMELINES.find(r => r.id === id);
   return found ? found.sparkline : [0, 1];
 }
 

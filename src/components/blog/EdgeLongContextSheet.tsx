@@ -188,17 +188,32 @@ export default function EdgeLongContextSheet() {
         }}
       >
         <div style={{ minWidth: 0, flex: "1 1 240px" }}>
-          <div className="mono" style={{ fontSize: "11px", color: "var(--ink-3)", letterSpacing: "0.02em" }}>
+          <div
+            className="mono"
+            style={{ fontSize: "11px", color: "var(--ink-3)", letterSpacing: "0.02em" }}
+          >
             Figure 1 · Long-Context Scaling &amp; Elastic VMM Policy
           </div>
-          <div style={{ fontSize: "15px", fontWeight: 650, color: "var(--ink)", marginTop: "3px", lineHeight: 1.3 }}>
+          <div
+            style={{
+              fontSize: "15px",
+              fontWeight: 650,
+              color: "var(--ink)",
+              marginTop: "3px",
+              lineHeight: 1.3,
+            }}
+          >
             {tab === "scaling"
               ? "Cold Prefill & Deep Decode Across 4K → 512K (DFlash2, T = 0)"
               : "Same-Binary A/B Flip: KV-First (≤ 512K) vs. Experts-First (1M)"}
           </div>
         </div>
 
-        <div role="tablist" aria-label="Long-context figure views" style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+        <div
+          role="tablist"
+          aria-label="Long-context figure views"
+          style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}
+        >
           {(
             [
               ["scaling", "4K → 512K Scaling"],
@@ -246,7 +261,7 @@ export default function EdgeLongContextSheet() {
               color: "var(--ink-2)",
             }}
           >
-            {CURVES.map((c) => (
+            {CURVES.map(c => (
               <span key={c.id} style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
                 <span
                   style={{
@@ -257,7 +272,12 @@ export default function EdgeLongContextSheet() {
                     display: "inline-block",
                   }}
                 />
-                <span style={{ fontWeight: c.id === "kern-edge" ? 650 : 450, color: c.id === "kern-edge" ? "var(--ink)" : "var(--ink-2)" }}>
+                <span
+                  style={{
+                    fontWeight: c.id === "kern-edge" ? 650 : 450,
+                    color: c.id === "kern-edge" ? "var(--ink)" : "var(--ink-2)",
+                  }}
+                >
                   {c.name}
                 </span>
               </span>
@@ -273,25 +293,82 @@ export default function EdgeLongContextSheet() {
             }}
           >
             {/* Panel A: Cold Prefill */}
-            <div style={{ background: "var(--paper)", border: "1px solid var(--rule)", borderRadius: "4px", padding: "10px 10px 6px" }}>
-              <div className="mono" style={{ fontSize: "11px", fontWeight: 600, color: "var(--ink)", marginBottom: "4px" }}>
+            <div
+              style={{
+                background: "var(--paper)",
+                border: "1px solid var(--rule)",
+                borderRadius: "4px",
+                padding: "10px 10px 6px",
+              }}
+            >
+              <div
+                className="mono"
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  color: "var(--ink)",
+                  marginBottom: "4px",
+                }}
+              >
                 A. Cold Prefill (tok/s, cache-busted)
               </div>
-              <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Cold prefill throughput from 4K to 512K">
+              <svg
+                viewBox={`0 0 ${W} ${H}`}
+                style={{ width: "100%", height: "auto", display: "block" }}
+                role="img"
+                aria-label="Cold prefill throughput from 4K to 512K"
+              >
                 {/* 256K cap zone */}
-                <rect x={pfCapX} y={padT} width={W - padR - pfCapX} height={plotH} fill="var(--data-rust-soft)" opacity="0.55" />
-                <line x1={pfCapX} y1={padT} x2={pfCapX} y2={padT + plotH} stroke="var(--data-rust)" strokeWidth="1" strokeDasharray="3 3" />
-                <text x={pfCapX - 4} y={padT + 11} textAnchor="end" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--data-rust)">
+                <rect
+                  x={pfCapX}
+                  y={padT}
+                  width={W - padR - pfCapX}
+                  height={plotH}
+                  fill="var(--data-rust-soft)"
+                  opacity="0.55"
+                />
+                <line
+                  x1={pfCapX}
+                  y1={padT}
+                  x2={pfCapX}
+                  y2={padT + plotH}
+                  stroke="var(--data-rust)"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <text
+                  x={pfCapX - 4}
+                  y={padT + 11}
+                  textAnchor="end"
+                  fontSize="8.5"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-rust)"
+                >
                   256K cap →
                 </text>
 
                 {/* Y grid */}
-                {[0, 3000, 6000, 9000, 12000].map((tick) => {
+                {[0, 3000, 6000, 9000, 12000].map(tick => {
                   const y = pfY(tick);
                   return (
                     <g key={tick}>
-                      <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="var(--rule)" strokeWidth="0.7" strokeDasharray={tick === 0 ? undefined : "2 3"} />
-                      <text x={padL - 5} y={y + 3} textAnchor="end" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ink-3)">
+                      <line
+                        x1={padL}
+                        y1={y}
+                        x2={W - padR}
+                        y2={y}
+                        stroke="var(--rule)"
+                        strokeWidth="0.7"
+                        strokeDasharray={tick === 0 ? undefined : "2 3"}
+                      />
+                      <text
+                        x={padL - 5}
+                        y={y + 3}
+                        textAnchor="end"
+                        fontSize="9"
+                        fontFamily="var(--font-mono)"
+                        fill="var(--ink-3)"
+                      >
                         {tick === 0 ? "0" : `${tick / 1000}K`}
                       </text>
                     </g>
@@ -300,31 +377,55 @@ export default function EdgeLongContextSheet() {
 
                 {/* X labels */}
                 {PF_LABELS.map((lbl, i) => (
-                  <text key={lbl} x={pfX(i)} y={H - 8} textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ink-3)">
+                  <text
+                    key={lbl}
+                    x={pfX(i)}
+                    y={H - 8}
+                    textAnchor="middle"
+                    fontSize="9"
+                    fontFamily="var(--font-mono)"
+                    fill="var(--ink-3)"
+                  >
                     {lbl}
                   </text>
                 ))}
 
                 {/* Curves */}
-                {CURVES.slice().reverse().map((c) => (
-                  <g key={c.id}>
-                    <polyline
-                      fill="none"
-                      stroke={c.color}
-                      strokeWidth={c.strokeWidth}
-                      strokeDasharray={c.dashed ? "4 3" : undefined}
-                      points={buildPoints(c.pf, pfX, pfY)}
-                    />
-                    {c.pf.map((v, i) =>
-                      v === null ? null : (
-                        <circle key={i} cx={pfX(i)} cy={pfY(v)} r={c.id === "kern-edge" ? 3.2 : 2.3} fill={c.color} />
-                      )
-                    )}
-                  </g>
-                ))}
+                {CURVES.slice()
+                  .reverse()
+                  .map(c => (
+                    <g key={c.id}>
+                      <polyline
+                        fill="none"
+                        stroke={c.color}
+                        strokeWidth={c.strokeWidth}
+                        strokeDasharray={c.dashed ? "4 3" : undefined}
+                        points={buildPoints(c.pf, pfX, pfY)}
+                      />
+                      {c.pf.map((v, i) =>
+                        v === null ? null : (
+                          <circle
+                            key={i}
+                            cx={pfX(i)}
+                            cy={pfY(v)}
+                            r={c.id === "kern-edge" ? 3.2 : 2.3}
+                            fill={c.color}
+                          />
+                        )
+                      )}
+                    </g>
+                  ))}
 
                 {/* Key annotations */}
-                <text x={pfX(3)} y={pfY(10624) - 7} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--data-green)">
+                <text
+                  x={pfX(3)}
+                  y={pfY(10624) - 7}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-green)"
+                >
                   10.6K
                 </text>
                 <text
@@ -338,32 +439,96 @@ export default function EdgeLongContextSheet() {
                 >
                   4,551
                 </text>
-                <text x={pfX(5) + 6} y={pfY(1528) + 3} textAnchor="start" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--data-slate)">
+                <text
+                  x={pfX(5) + 6}
+                  y={pfY(1528) + 3}
+                  textAnchor="start"
+                  fontSize="8.5"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-slate)"
+                >
                   1,528
                 </text>
               </svg>
             </div>
 
             {/* Panel B: Deep Decode */}
-            <div style={{ background: "var(--paper)", border: "1px solid var(--rule)", borderRadius: "4px", padding: "10px 10px 6px" }}>
-              <div className="mono" style={{ fontSize: "11px", fontWeight: 600, color: "var(--ink)", marginBottom: "4px" }}>
+            <div
+              style={{
+                background: "var(--paper)",
+                border: "1px solid var(--rule)",
+                borderRadius: "4px",
+                padding: "10px 10px 6px",
+              }}
+            >
+              <div
+                className="mono"
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  color: "var(--ink)",
+                  marginBottom: "4px",
+                }}
+              >
                 B. Deep Decode at Context Depth (tok/s)
               </div>
-              <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Deep decode throughput from Short to 512K">
+              <svg
+                viewBox={`0 0 ${W} ${H}`}
+                style={{ width: "100%", height: "auto", display: "block" }}
+                role="img"
+                aria-label="Deep decode throughput from Short to 512K"
+              >
                 {/* 256K cap zone */}
-                <rect x={decCapX} y={padT} width={W - padR - decCapX} height={plotH} fill="var(--data-rust-soft)" opacity="0.55" />
-                <line x1={decCapX} y1={padT} x2={decCapX} y2={padT + plotH} stroke="var(--data-rust)" strokeWidth="1" strokeDasharray="3 3" />
-                <text x={decCapX - 4} y={padT + plotH - 7} textAnchor="end" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--data-rust)">
+                <rect
+                  x={decCapX}
+                  y={padT}
+                  width={W - padR - decCapX}
+                  height={plotH}
+                  fill="var(--data-rust-soft)"
+                  opacity="0.55"
+                />
+                <line
+                  x1={decCapX}
+                  y1={padT}
+                  x2={decCapX}
+                  y2={padT + plotH}
+                  stroke="var(--data-rust)"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <text
+                  x={decCapX - 4}
+                  y={padT + plotH - 7}
+                  textAnchor="end"
+                  fontSize="8.5"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-rust)"
+                >
                   256K cap →
                 </text>
 
                 {/* Y grid */}
-                {[0, 140, 280, 420, 560].map((tick) => {
+                {[0, 140, 280, 420, 560].map(tick => {
                   const y = decY(tick);
                   return (
                     <g key={tick}>
-                      <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="var(--rule)" strokeWidth="0.7" strokeDasharray={tick === 0 ? undefined : "2 3"} />
-                      <text x={padL - 5} y={y + 3} textAnchor="end" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ink-3)">
+                      <line
+                        x1={padL}
+                        y1={y}
+                        x2={W - padR}
+                        y2={y}
+                        stroke="var(--rule)"
+                        strokeWidth="0.7"
+                        strokeDasharray={tick === 0 ? undefined : "2 3"}
+                      />
+                      <text
+                        x={padL - 5}
+                        y={y + 3}
+                        textAnchor="end"
+                        fontSize="9"
+                        fontFamily="var(--font-mono)"
+                        fill="var(--ink-3)"
+                      >
                         {tick}
                       </text>
                     </g>
@@ -372,37 +537,77 @@ export default function EdgeLongContextSheet() {
 
                 {/* X labels */}
                 {DEC_LABELS.map((lbl, i) => (
-                  <text key={lbl} x={decX(i)} y={H - 8} textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--ink-3)">
+                  <text
+                    key={lbl}
+                    x={decX(i)}
+                    y={H - 8}
+                    textAnchor="middle"
+                    fontSize="8.5"
+                    fontFamily="var(--font-mono)"
+                    fill="var(--ink-3)"
+                  >
                     {lbl}
                   </text>
                 ))}
 
                 {/* Curves */}
-                {CURVES.slice().reverse().map((c) => (
-                  <g key={c.id}>
-                    <polyline
-                      fill="none"
-                      stroke={c.color}
-                      strokeWidth={c.strokeWidth}
-                      strokeDasharray={c.dashed ? "4 3" : undefined}
-                      points={buildPoints(c.dec, decX, decY)}
-                    />
-                    {c.dec.map((v, i) =>
-                      v === null ? null : (
-                        <circle key={i} cx={decX(i)} cy={decY(v)} r={c.id === "kern-edge" ? 3.2 : 2.3} fill={c.color} />
-                      )
-                    )}
-                  </g>
-                ))}
+                {CURVES.slice()
+                  .reverse()
+                  .map(c => (
+                    <g key={c.id}>
+                      <polyline
+                        fill="none"
+                        stroke={c.color}
+                        strokeWidth={c.strokeWidth}
+                        strokeDasharray={c.dashed ? "4 3" : undefined}
+                        points={buildPoints(c.dec, decX, decY)}
+                      />
+                      {c.dec.map((v, i) =>
+                        v === null ? null : (
+                          <circle
+                            key={i}
+                            cx={decX(i)}
+                            cy={decY(v)}
+                            r={c.id === "kern-edge" ? 3.2 : 2.3}
+                            fill={c.color}
+                          />
+                        )
+                      )}
+                    </g>
+                  ))}
 
                 {/* Key annotations */}
-                <text x={decX(0) + 4} y={decY(493.5) - 7} textAnchor="start" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--data-green)">
+                <text
+                  x={decX(0) + 4}
+                  y={decY(493.5) - 7}
+                  textAnchor="start"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-green)"
+                >
                   494
                 </text>
-                <text x={decX(4)} y={decY(491.4) - 7} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--data-green)">
+                <text
+                  x={decX(4)}
+                  y={decY(491.4) - 7}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-green)"
+                >
                   491
                 </text>
-                <text x={decX(6) + 6} y={decY(408.3) + 3} textAnchor="start" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--data-green)">
+                <text
+                  x={decX(6) + 6}
+                  y={decY(408.3) + 3}
+                  textAnchor="start"
+                  fontSize="9.2"
+                  fontWeight="700"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-green)"
+                >
                   408
                 </text>
                 <text
@@ -415,27 +620,73 @@ export default function EdgeLongContextSheet() {
                 >
                   347
                 </text>
-                <text x={decX(6) + 6} y={decY(125.0) + 3} textAnchor="start" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--data-slate)">
+                <text
+                  x={decX(6) + 6}
+                  y={decY(125.0) + 3}
+                  textAnchor="start"
+                  fontSize="8.5"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--data-slate)"
+                >
                   125
                 </text>
               </svg>
             </div>
           </div>
 
-          <p style={{ fontSize: "12px", lineHeight: 1.55, color: "var(--ink-3)", margin: "10px 0 0" }}>
-            Measured with <code className="mono">llm-serving-bench v3.3</code> (<code className="mono">bs = 1</code>, <code className="mono">450 W</code>, <code className="mono">reasoning_effort = high</code>). <code className="mono">qwengine</code> caps static VRAM KV at 256K; <code className="mono">kern-edge</code> holds <strong>408.3 tok/s</strong> decode and <strong>147 ms</strong> follow-up TTFT at 512K.
+          <p
+            style={{
+              fontSize: "12px",
+              lineHeight: 1.55,
+              color: "var(--ink-3)",
+              margin: "10px 0 0",
+            }}
+          >
+            Measured with <code className="mono">llm-serving-bench v3.3</code> (
+            <code className="mono">bs = 1</code>, <code className="mono">450 W</code>,{" "}
+            <code className="mono">reasoning_effort = high</code>).{" "}
+            <code className="mono">qwengine</code> caps static VRAM KV at 256K;{" "}
+            <code className="mono">kern-edge</code> holds <strong>408.3 tok/s</strong> decode and{" "}
+            <strong>147 ms</strong> follow-up TTFT at 512K.
           </p>
         </div>
       ) : (
         <div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 18px", marginBottom: "12px", fontSize: "11.5px", color: "var(--ink-2)" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "8px 18px",
+              marginBottom: "12px",
+              fontSize: "11.5px",
+              color: "var(--ink-2)",
+            }}
+          >
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "var(--data-green)" }} />
-              <span>Default (<code className="mono">preserve_expert_cache = false</code>)</span>
+              <span
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "2px",
+                  background: "var(--data-green)",
+                }}
+              />
+              <span>
+                Default (<code className="mono">preserve_expert_cache = false</code>)
+              </span>
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "var(--data-navy)" }} />
-              <span><code className="mono">--preserve-expert-cache</code> (100% experts locked)</span>
+              <span
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "2px",
+                  background: "var(--data-navy)",
+                }}
+              />
+              <span>
+                <code className="mono">--preserve-expert-cache</code> (100% experts locked)
+              </span>
             </span>
           </div>
 
@@ -462,8 +713,18 @@ export default function EdgeLongContextSheet() {
                   </div>
                 )}
 
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px", marginBottom: "4px" }}>
-                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)" }}>{row.label}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    gap: "8px",
+                    marginBottom: "4px",
+                  }}
+                >
+                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)" }}>
+                    {row.label}
+                  </span>
                   <span
                     className="mono"
                     style={{
@@ -477,38 +738,89 @@ export default function EdgeLongContextSheet() {
                 </div>
 
                 {/* Bar 1: Default */}
-                <div style={{ display: "grid", gridTemplateColumns: "82px minmax(0, 1fr) 82px", alignItems: "center", gap: "8px", marginBottom: "3px" }}>
-                  <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>Default</span>
-                  <div style={{ height: "10px", background: "var(--paper-elevated)", borderRadius: "2px", overflow: "hidden" }}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "82px minmax(0, 1fr) 82px",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "3px",
+                  }}
+                >
+                  <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>
+                    Default
+                  </span>
+                  <div
+                    style={{
+                      height: "10px",
+                      background: "var(--paper-elevated)",
+                      borderRadius: "2px",
+                      overflow: "hidden",
+                    }}
+                  >
                     <div
                       style={{
                         width: `${row.defaultPct.toFixed(1)}%`,
                         height: "100%",
-                        background: row.winner === "default" ? "var(--data-green)" : "var(--data-slate)",
+                        background:
+                          row.winner === "default" ? "var(--data-green)" : "var(--data-slate)",
                         borderRadius: "2px",
                       }}
                     />
                   </div>
-                  <span className="mono" style={{ fontSize: "11px", textAlign: "right", fontWeight: row.winner === "default" ? 700 : 400, color: row.winner === "default" ? "var(--ink)" : "var(--ink-3)" }}>
+                  <span
+                    className="mono"
+                    style={{
+                      fontSize: "11px",
+                      textAlign: "right",
+                      fontWeight: row.winner === "default" ? 700 : 400,
+                      color: row.winner === "default" ? "var(--ink)" : "var(--ink-3)",
+                    }}
+                  >
                     {row.defaultVal}
                   </span>
                 </div>
 
                 {/* Bar 2: Preserve */}
-                <div style={{ display: "grid", gridTemplateColumns: "82px minmax(0, 1fr) 82px", alignItems: "center", gap: "8px" }}>
-                  <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>Preserve</span>
-                  <div style={{ height: "10px", background: "var(--paper-elevated)", borderRadius: "2px", overflow: "hidden" }}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "82px minmax(0, 1fr) 82px",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>
+                    Preserve
+                  </span>
+                  <div
+                    style={{
+                      height: "10px",
+                      background: "var(--paper-elevated)",
+                      borderRadius: "2px",
+                      overflow: "hidden",
+                    }}
+                  >
                     <div
                       style={{
                         width: `${row.preservePct.toFixed(1)}%`,
                         height: "100%",
-                        background: row.winner === "preserve" ? "var(--data-navy)" : "var(--data-slate)",
+                        background:
+                          row.winner === "preserve" ? "var(--data-navy)" : "var(--data-slate)",
                         opacity: row.winner === "preserve" ? 1 : 0.65,
                         borderRadius: "2px",
                       }}
                     />
                   </div>
-                  <span className="mono" style={{ fontSize: "11px", textAlign: "right", fontWeight: row.winner === "preserve" ? 700 : 400, color: row.winner === "preserve" ? "var(--ink)" : "var(--ink-3)" }}>
+                  <span
+                    className="mono"
+                    style={{
+                      fontSize: "11px",
+                      textAlign: "right",
+                      fontWeight: row.winner === "preserve" ? 700 : 400,
+                      color: row.winner === "preserve" ? "var(--ink)" : "var(--ink-3)",
+                    }}
+                  >
                     {row.preserveVal}
                   </span>
                 </div>
@@ -516,8 +828,18 @@ export default function EdgeLongContextSheet() {
             ))}
           </div>
 
-          <p style={{ fontSize: "12px", lineHeight: 1.55, color: "var(--ink-3)", margin: "12px 0 0" }}>
-            Controlled A/B on the exact same <code className="mono">kern-edge@638467d</code> binary. Below 512K, contiguous <code className="mono">1.73 MB</code> UVA expert bursts beat scattered PCIe reads into spilled tail KV; past 576K, KV spills regardless and keeping 100% of experts resident flips to a <strong>+32%</strong> win.
+          <p
+            style={{
+              fontSize: "12px",
+              lineHeight: 1.55,
+              color: "var(--ink-3)",
+              margin: "12px 0 0",
+            }}
+          >
+            Controlled A/B on the exact same <code className="mono">kern-edge@638467d</code> binary.
+            Below 512K, contiguous <code className="mono">1.73 MB</code> UVA expert bursts beat
+            scattered PCIe reads into spilled tail KV; past 576K, KV spills regardless and keeping
+            100% of experts resident flips to a <strong>+32%</strong> win.
           </p>
         </div>
       )}

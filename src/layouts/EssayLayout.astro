@@ -20,21 +20,13 @@ interface Props {
   headings?: Heading[];
 }
 
-const {
-  title,
-  subtitle,
-  date,
-  category,
-  readingTime,
-  artifact,
-  repo,
-  headings = [],
-} = Astro.props;
+const { title, subtitle, date, category, readingTime, artifact, repo, headings = [] } = Astro.props;
 
 const tocItems = headings.filter(
-  (h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label"
+  h => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label"
 );
 ---
+
 <BaseLayout
   title={title}
   description={subtitle || title}
@@ -46,9 +38,13 @@ const tocItems = headings.filter(
     <article class="essay-shell">
       <header class="essay-header">
         <div class="essay-meta">
-          <a href="/blog" class="essay-back">← Blog</a>
+          <a href="/blog" class="essay-back">
+            ← Blog
+          </a>
           <span>·</span>
-          <time datetime={date} style="font-variant-numeric: tabular-nums;">{formatDate(date)}</time>
+          <time datetime={date} style="font-variant-numeric: tabular-nums;">
+            {formatDate(date)}
+          </time>
           <span>·</span>
           <span>{category}</span>
           <span>·</span>
@@ -57,9 +53,7 @@ const tocItems = headings.filter(
 
         <h1 class="essay-title">{title}</h1>
 
-        {subtitle && (
-          <p class="essay-subtitle">{subtitle}</p>
-        )}
+        {subtitle && <p class="essay-subtitle">{subtitle}</p>}
 
         {(repo || artifact) && (
           <div class="essay-artifacts">
@@ -97,7 +91,7 @@ const tocItems = headings.filter(
         <details class="mobile-toc">
           <summary>On this page ({tocItems.length})</summary>
           <ul>
-            {tocItems.map((item) => (
+            {tocItems.map(item => (
               <li style={item.depth === 3 ? "padding-left: 12px;" : undefined}>
                 <a href={`#${item.slug}`}>{item.text}</a>
               </li>
@@ -118,7 +112,7 @@ const tocItems = headings.filter(
             <>
               <div class="essay-toc-title">On this page</div>
               <ul>
-                {tocItems.map((item) => (
+                {tocItems.map(item => (
                   <li style={item.depth === 3 ? "padding-left: 10px;" : undefined}>
                     <a href={`#${item.slug}`} data-toc-link={item.slug}>
                       {item.text}
@@ -135,7 +129,9 @@ const tocItems = headings.filter(
 
   <script is:inline>
     (function () {
-      var links = Array.prototype.slice.call(document.querySelectorAll(".essay-toc a[data-toc-link]"));
+      var links = Array.prototype.slice.call(
+        document.querySelectorAll(".essay-toc a[data-toc-link]")
+      );
       if (!links.length || !("IntersectionObserver" in window)) return;
       var targets = links
         .map(function (a) {
@@ -156,7 +152,9 @@ const tocItems = headings.filter(
 
       var observer = new IntersectionObserver(
         function (entries) {
-          var visible = entries.filter(function (e) { return e.isIntersecting; });
+          var visible = entries.filter(function (e) {
+            return e.isIntersecting;
+          });
           if (visible.length) {
             visible.sort(function (a, b) {
               return a.boundingClientRect.top - b.boundingClientRect.top;
@@ -167,7 +165,9 @@ const tocItems = headings.filter(
         { rootMargin: "-76px 0px -66% 0px", threshold: [0, 1] }
       );
 
-      targets.forEach(function (el) { observer.observe(el); });
+      targets.forEach(function (el) {
+        observer.observe(el);
+      });
     })();
   </script>
 </BaseLayout>

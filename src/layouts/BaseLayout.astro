@@ -21,12 +21,14 @@ const {
   noindex = false,
 } = Astro.props;
 
-const fullTitle = title === "KernML" ? "KernML — Built by agents. Built for agents." : `${title} · KernML`;
+const fullTitle =
+  title === "KernML" ? "KernML — Built by agents. Built for agents." : `${title} · KernML`;
 const siteOrigin = Astro.site ?? new URL("https://kernml.org");
 const cleanPath = Astro.url.pathname === "/" ? "/" : Astro.url.pathname.replace(/\/+$/, "");
 const canonicalUrl = new URL(cleanPath, siteOrigin).toString();
 const ogImageUrl = new URL(ogImage, siteOrigin).toString();
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -52,7 +54,10 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="KernML — Rethinking Inference Solutions in the Agent Era" />
+    <meta
+      property="og:image:alt"
+      content="KernML — Rethinking Inference Solutions in the Agent Era"
+    />
     {ogType === "article" && publishedTime && (
       <meta property="article:published_time" content={publishedTime} />
     )}
@@ -77,15 +82,17 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
             saved === "dark" || saved === "light"
               ? saved
               : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
+                ? "dark"
+                : "light";
           document.documentElement.setAttribute("data-theme", theme);
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link">
+      Skip to content
+    </a>
 
     <header class="masthead">
       <div class="masthead-inner">
@@ -94,14 +101,24 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
             <path fill="var(--mark-roof)" d="M0 0h16v3H8v5H3v8H0V0Z"></path>
             <path fill="currentColor" d="M16 16H5v-6h5V5h6v11Z"></path>
           </svg>
-          <span class="brand-wordmark">Kern<span class="brand-ml">ML</span></span>
+          <span class="brand-wordmark">
+            Kern<span class="brand-ml">ML</span>
+          </span>
         </a>
 
         <nav class="nav-links" aria-label="Primary">
-          <a href="/" aria-current={section === "philosophy" ? "page" : undefined}>Philosophy</a>
-          <a href="/rsi" aria-current={section === "rsi" ? "page" : undefined}>RSI</a>
-          <a href="/blog" aria-current={section === "blog" ? "page" : undefined}>Blog</a>
-          <a href="/docs" aria-current={section === "docs" ? "page" : undefined}>Docs</a>
+          <a href="/" aria-current={section === "philosophy" ? "page" : undefined}>
+            Philosophy
+          </a>
+          <a href="/rsi" aria-current={section === "rsi" ? "page" : undefined}>
+            RSI
+          </a>
+          <a href="/blog" aria-current={section === "blog" ? "page" : undefined}>
+            Blog
+          </a>
+          <a href="/docs" aria-current={section === "docs" ? "page" : undefined}>
+            Docs
+          </a>
         </nav>
 
         <button
@@ -112,10 +129,32 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
           aria-pressed="false"
           title="Toggle light / dark theme"
         >
-          <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            class="icon-moon"
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            class="icon-sun"
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
@@ -142,16 +181,26 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
         <div class="footer-group">
           <div class="footer-group-label">Runtimes</div>
           <div class="footer-group-links mono">
-            <a href="https://github.com/pegainfer-project/kern" target="_blank" rel="noopener">kern</a>
-            <a href="https://github.com/pegainfer-project/kern-omni" target="_blank" rel="noopener">kern-omni</a>
-            <a href="https://github.com/pegainfer-project/kern-edge" target="_blank" rel="noopener">kern-edge</a>
+            <a href="https://github.com/pegainfer-project/kern" target="_blank" rel="noopener">
+              kern
+            </a>
+            <a href="https://github.com/pegainfer-project/kern-omni" target="_blank" rel="noopener">
+              kern-omni
+            </a>
+            <a href="https://github.com/pegainfer-project/kern-edge" target="_blank" rel="noopener">
+              kern-edge
+            </a>
           </div>
         </div>
         <div class="footer-group">
           <div class="footer-group-label">Open Source</div>
           <div class="footer-group-links">
-            <a href="https://github.com/pegainfer-project" target="_blank" rel="noopener">GitHub ↗</a>
-            <a href="https://huggingface.co/Pegainfer" target="_blank" rel="noopener">Hugging Face ↗</a>
+            <a href="https://github.com/pegainfer-project" target="_blank" rel="noopener">
+              GitHub ↗
+            </a>
+            <a href="https://huggingface.co/Pegainfer" target="_blank" rel="noopener">
+              Hugging Face ↗
+            </a>
           </div>
         </div>
       </div>
@@ -171,11 +220,14 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
           };
           sync();
           btn.addEventListener("click", function () {
-            var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+            var cur =
+              document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
             var next = cur === "dark" ? "light" : "dark";
             document.documentElement.setAttribute("data-theme", next);
             sync();
-            try { localStorage.setItem("kernml-theme", next); } catch (e) {}
+            try {
+              localStorage.setItem("kernml-theme", next);
+            } catch (e) {}
           });
         }
       })();

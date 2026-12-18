@@ -23,7 +23,10 @@ const MANUALS: EngineManual[] = [
     chapters: [
       { title: "Quick Start", href: "https://kern.kernml.org/docs/getting-started/" },
       { title: "Manifest Contract", href: "https://kern.kernml.org/docs/concepts/artifact" },
-      { title: "vLLM & SGLang Integration", href: "https://kern.kernml.org/docs/guides/vllm-and-sglang" },
+      {
+        title: "vLLM & SGLang Integration",
+        href: "https://kern.kernml.org/docs/guides/vllm-and-sglang",
+      },
       { title: "CLI & Reference", href: "https://kern.kernml.org/docs/reference/cli" },
     ],
   },
@@ -52,13 +55,20 @@ const MANUALS: EngineManual[] = [
       "Five-tier workstation memory hierarchy built on the edge-schema v1 contract—static VRAM, elastic VMM, single-copy pinned DRAM, 6 µs stream doorbells, and direct NVMe.",
     chapters: [
       { title: "Five Physical Axioms", href: "https://edge.kernml.org/concepts/axioms" },
-      { title: "edge-schema v1 Reference", href: "https://edge.kernml.org/reference/manifest-edge" },
-      { title: "Whole-Graph Offload", href: "https://edge.kernml.org/concepts/whole-graph-offload" },
+      {
+        title: "edge-schema v1 Reference",
+        href: "https://edge.kernml.org/reference/manifest-edge",
+      },
+      {
+        title: "Whole-Graph Offload",
+        href: "https://edge.kernml.org/concepts/whole-graph-offload",
+      },
       { title: "Calibration Guide", href: "https://edge.kernml.org/guides/calibrate" },
     ],
   },
 ];
 ---
+
 <BaseLayout
   title="Documentation"
   description="Reference manuals and manifest specifications across the KernML runtime family."
@@ -91,19 +101,55 @@ const MANUALS: EngineManual[] = [
             </thead>
             <tbody>
               <tr>
-                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">kern</td>
-                <td>Datacenter GPU clusters — standalone (<code>kern-serve</code>) or inside vLLM and SGLang.</td>
-                <td style="white-space: nowrap; text-align: right;"><a href="https://kern.kernml.org" target="_blank" rel="noopener" class="docs-link">Manual ↗</a></td>
+                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                  kern
+                </td>
+                <td>
+                  Datacenter GPU clusters — standalone (<code>kern-serve</code>) or inside vLLM and
+                  SGLang.
+                </td>
+                <td style="white-space: nowrap; text-align: right;">
+                  <a
+                    href="https://kern.kernml.org"
+                    target="_blank"
+                    rel="noopener"
+                    class="docs-link"
+                  >
+                    Manual ↗
+                  </a>
+                </td>
               </tr>
               <tr>
-                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">kern-omni</td>
+                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                  kern-omni
+                </td>
                 <td>Real-time streaming TTS, full-duplex voice, and image generation.</td>
-                <td style="white-space: nowrap; text-align: right;"><a href="https://omni.kernml.org" target="_blank" rel="noopener" class="docs-link">Manual ↗</a></td>
+                <td style="white-space: nowrap; text-align: right;">
+                  <a
+                    href="https://omni.kernml.org"
+                    target="_blank"
+                    rel="noopener"
+                    class="docs-link"
+                  >
+                    Manual ↗
+                  </a>
+                </td>
               </tr>
               <tr>
-                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">kern-edge</td>
+                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                  kern-edge
+                </td>
                 <td>Single-workstation 35B–200B+ MoE serving across VRAM, DRAM, and NVMe.</td>
-                <td style="white-space: nowrap; text-align: right;"><a href="https://edge.kernml.org" target="_blank" rel="noopener" class="docs-link">Manual ↗</a></td>
+                <td style="white-space: nowrap; text-align: right;">
+                  <a
+                    href="https://edge.kernml.org"
+                    target="_blank"
+                    rel="noopener"
+                    class="docs-link"
+                  >
+                    Manual ↗
+                  </a>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -112,12 +158,15 @@ const MANUALS: EngineManual[] = [
 
       <!-- Per-Engine Manual Directory -->
       <div style="display: grid; gap: 22px;">
-        {MANUALS.map((m) => (
+        {MANUALS.map(m => (
           <section class="data-sheet-plain">
             <div class="manual-head">
               <div style="flex: 1 1 360px; min-width: 0;">
                 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;">
-                  <h2 class="mono" style="font-size: 19.5px; font-weight: 650; letter-spacing: -0.02em; margin: 0; color: var(--ink);">
+                  <h2
+                    class="mono"
+                    style="font-size: 19.5px; font-weight: 650; letter-spacing: -0.02em; margin: 0; color: var(--ink);"
+                  >
                     {m.name}
                   </h2>
                   <span style="font-size: 13px; color: var(--ink-3);">· {m.tagline}</span>
@@ -138,10 +187,12 @@ const MANUALS: EngineManual[] = [
             </div>
 
             <div class="chapter-grid">
-              {m.chapters.map((ch) => (
+              {m.chapters.map(ch => (
                 <a href={ch.href} target="_blank" rel="noopener" class="chapter-item">
                   <span>{ch.title}</span>
-                  <span class="chapter-arrow" aria-hidden="true">↗</span>
+                  <span class="chapter-arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </a>
               ))}
             </div>
@@ -232,7 +283,7 @@ const MANUALS: EngineManual[] = [
       color: var(--ink-2);
       transition: color 0.15s ease;
     }
-    .chapter-item:nth-last-child(-n+2) {
+    .chapter-item:nth-last-child(-n + 2) {
       border-bottom: none;
     }
     @media (max-width: 579px) {
@@ -246,7 +297,9 @@ const MANUALS: EngineManual[] = [
     .chapter-arrow {
       color: var(--ink-4);
       font-size: 12.5px;
-      transition: transform 0.15s ease, color 0.15s ease;
+      transition:
+        transform 0.15s ease,
+        color 0.15s ease;
     }
     .chapter-item:hover {
       color: var(--ink);

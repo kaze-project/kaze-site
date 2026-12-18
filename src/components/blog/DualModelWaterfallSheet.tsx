@@ -112,8 +112,8 @@ function ModelColumn({
   stages: StageRow[];
   compact: boolean;
 }) {
-  const preWall = stages.filter((s) => !s.afterWall);
-  const postWall = stages.filter((s) => s.afterWall);
+  const preWall = stages.filter(s => !s.afterWall);
+  const postWall = stages.filter(s => s.afterWall);
 
   const renderRow = (s: StageRow) => (
     <div key={s.code} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -383,7 +383,7 @@ export default function DualModelWaterfallSheet() {
             gap: "4px",
           }}
         >
-          {tabs.map((t) => {
+          {tabs.map(t => {
             const active = mode === t.id;
             return (
               <button
@@ -457,9 +457,11 @@ export default function DualModelWaterfallSheet() {
         }}
       >
         <span>
-          Same frozen <code style={{ fontFamily: "var(--font-mono)", fontSize: "11.5px" }}>kern 0.5.0</code> schema v7
-          runtime and calibrated <strong style={{ color: "var(--ink-2)" }}>229.98 GB/s</strong> LPDDR5X ceiling across
-          both architectures.
+          Same frozen{" "}
+          <code style={{ fontFamily: "var(--font-mono)", fontSize: "11.5px" }}>kern 0.5.0</code>{" "}
+          schema v7 runtime and calibrated{" "}
+          <strong style={{ color: "var(--ink-2)" }}>229.98 GB/s</strong> LPDDR5X ceiling across both
+          architectures.
         </span>
         <span className="mono" style={{ fontSize: "11px", color: "var(--ink-4)" }}>
           Sources: kern-qwen4-35b@d074954 · kern-ling3-flash@cfb6693

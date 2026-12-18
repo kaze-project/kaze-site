@@ -23,6 +23,7 @@ const stats = [
   },
 ];
 ---
+
 <RsiRunLayout
   title="Qwen3.8-27B Overnight RSI Loop"
   description="63 authentic agent measurements across three overnight rounds on Qwen3.8-27B inside vLLM (+16.6% requests/hr, −5.28% GPU-s)."
@@ -43,7 +44,11 @@ const stats = [
     <div class="prose-col">
       <h2>Nine two-hour agent worktrees</h2>
       <p>
-        In each round, <code>vLLM + kern</code> served one hour of AgentX coding traffic (<code>concurrency 24</code>, up to <code>256k</code> context) with <code>KERN_TRACE</code> logging every forward step. An orchestrator priced the traced steps via <code>kern bench --ablate</code> and dispatched three parallel workers onto disjoint kernel targets:
+        In each round, <code>vLLM + kern</code> served one hour of AgentX coding traffic (
+        <code>concurrency 24</code>, up to <code>256k</code> context) with <code>KERN_TRACE</code>{" "}
+        logging every forward step. An orchestrator priced the traced steps via{" "}
+        <code>kern bench --ablate</code> and dispatched three parallel workers onto disjoint kernel
+        targets:
       </p>
     </div>
 
@@ -62,19 +67,28 @@ const stats = [
             <td class="mono">R1 · gemm / gdn / ops</td>
             <td class="mono">42 + 29 + 27</td>
             <td class="mono">6 + 8 + 6</td>
-            <td>Folded GDN conv into decode step, faster prefill chunk &amp; small decode ops (−2.27% GPU-s); split-K GEMM routed via <code>when: rows &lt;= 16</code> (−4.08% cumulative).</td>
+            <td>
+              Folded GDN conv into decode step, faster prefill chunk &amp; small decode ops (−2.27%
+              GPU-s); split-K GEMM routed via <code>when: rows &lt;= 16</code> (−4.08% cumulative).
+            </td>
           </tr>
           <tr>
             <td class="mono">R2 · gemm / gateup / prefill</td>
             <td class="mono">20 + 23 + 23</td>
             <td class="mono">3 + 7 + 11</td>
-            <td>Fused residual + RMSNorm into down-proj epilogue, tuned <code>gate_up</code>/<code>in_proj</code> and packed prefill ops (−5.28% cumulative).</td>
+            <td>
+              Fused residual + RMSNorm into down-proj epilogue, tuned <code>gate_up</code>/
+              <code>in_proj</code> and packed prefill ops (−5.28% cumulative).
+            </td>
           </tr>
           <tr>
             <td class="mono">R3 · gateup / gemm / prefill</td>
             <td class="mono">14 + 16 + 16</td>
             <td class="mono">1 + 1 + 7</td>
-            <td>BF16 decode ops reached 85–98% of 7.04 TB/s HBM floor (~0.1% deltas each); operator stopped the loop cleanly by hand.</td>
+            <td>
+              BF16 decode ops reached 85–98% of 7.04 TB/s HBM floor (~0.1% deltas each); operator
+              stopped the loop cleanly by hand.
+            </td>
           </tr>
         </tbody>
       </table>
@@ -86,7 +100,11 @@ const stats = [
     <div class="prose-col">
       <h2>Online server comparison &amp; op ablation</h2>
       <p>
-        Three dedicated GB300 servers ran concurrently for 3,600 seconds under identical vLLM scheduler flags and random seed (<code>20260925</code>). Stock vLLM retained slightly tighter p99 tails (<code>62.1</code> vs <code>75.1 ms</code> ITL p99) because <code>kern</code> captures pure decode batches in CUDA graphs while executing mixed prefill-decode steps eagerly.
+        Three dedicated GB300 servers ran concurrently for 3,600 seconds under identical vLLM
+        scheduler flags and random seed (<code>20260925</code>). Stock vLLM retained slightly
+        tighter p99 tails (<code>62.1</code> vs <code>75.1 ms</code> ITL p99) because{" "}
+        <code>kern</code> captures pure decode batches in CUDA graphs while executing mixed
+        prefill-decode steps eagerly.
       </p>
     </div>
 
@@ -99,7 +117,15 @@ const stats = [
   <section class="prose-col prose">
     <h2>Methodology &amp; artifacts</h2>
     <p>
-      For full analysis of the harness mechanics—admitted-batch regression guards, <code>when</code> shape routing, leave-one-out ablation (<code>--ablate</code>), sub-additive merge behavior, and complete TTFT/ITL distributions—read <a href="/blog/overnight-rsi-qwen38">One Night, Zero Human Edits</a>. Published manifests and cubins live at <a href="https://huggingface.co/Pegainfer/kern-qwen38-sm103" target="_blank" rel="noopener"><code>Pegainfer/kern-qwen38-sm103</code> ↗</a>.
+      For full analysis of the harness mechanics—admitted-batch regression guards, <code>when</code>{" "}
+      shape routing, leave-one-out ablation (<code>--ablate</code>), sub-additive merge behavior,
+      and complete TTFT/ITL distributions—read{" "}
+      <a href="/blog/overnight-rsi-qwen38">One Night, Zero Human Edits</a>. Published manifests and
+      cubins live at{" "}
+      <a href="https://huggingface.co/Pegainfer/kern-qwen38-sm103" target="_blank" rel="noopener">
+        <code>Pegainfer/kern-qwen38-sm103</code> ↗
+      </a>
+      .
     </p>
   </section>
 </RsiRunLayout>

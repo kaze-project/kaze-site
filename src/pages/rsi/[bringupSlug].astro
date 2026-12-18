@@ -5,7 +5,7 @@ import RunEfficiencySheet from "../../components/rsi/RunEfficiencySheet";
 import { BRINGUP_TIMELINES, type BringupRunRecord } from "../../data/rsi/bringupTimelines";
 
 export function getStaticPaths() {
-  return BRINGUP_TIMELINES.filter((run) => !run.hasOwnPage).map((run) => ({
+  return BRINGUP_TIMELINES.filter(run => !run.hasOwnPage).map(run => ({
     params: { bringupSlug: run.slug },
     props: { run },
   }));
@@ -44,6 +44,7 @@ const stats = [
   },
 ];
 ---
+
 <RsiRunLayout
   title={run.title}
   description={metaDesc}
@@ -73,7 +74,9 @@ const stats = [
   {run.narrative.length > 0 && (
     <section class="prose-col prose" style="margin-bottom: 40px;">
       <h2>Architecture &amp; bring-up notes</h2>
-      {run.narrative.map((para) => <p>{para}</p>)}
+      {run.narrative.map(para => (
+        <p>{para}</p>
+      ))}
     </section>
   )}
 
@@ -82,7 +85,8 @@ const stats = [
     <div class="prose-col">
       <h2>Verification gate ledger</h2>
       <p>
-        Every stage cleared deterministic L0 math &amp; sanitizer checks, L1 reference-free runtime invariants, offline L2 GSM8K evaluation, and frozen anti-drift anchor verification:
+        Every stage cleared deterministic L0 math &amp; sanitizer checks, L1 reference-free runtime
+        invariants, offline L2 GSM8K evaluation, and frozen anti-drift anchor verification:
       </p>
     </div>
 
@@ -96,10 +100,12 @@ const stats = [
           </tr>
         </thead>
         <tbody>
-          {run.gatesTable.map((g) => (
+          {run.gatesTable.map(g => (
             <tr>
               <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">{g.gate}</td>
-              <td class="mono" style="font-size: 12px; color: var(--ink-2);">{g.command}</td>
+              <td class="mono" style="font-size: 12px; color: var(--ink-2);">
+                {g.command}
+              </td>
               <td>{g.result}</td>
             </tr>
           ))}
@@ -128,11 +134,17 @@ const stats = [
           </tr>
         </thead>
         <tbody>
-          {run.kernelsTable.map((k) => (
+          {run.kernelsTable.map(k => (
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">{k.module}</td>
-              <td class="mono" style="font-size: 12px; white-space: nowrap;">{k.target}</td>
-              <td class="mono" style="font-size: 12px; white-space: nowrap;">{k.loc}</td>
+              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                {k.module}
+              </td>
+              <td class="mono" style="font-size: 12px; white-space: nowrap;">
+                {k.target}
+              </td>
+              <td class="mono" style="font-size: 12px; white-space: nowrap;">
+                {k.loc}
+              </td>
               <td>{k.notes}</td>
             </tr>
           ))}
@@ -146,7 +158,9 @@ const stats = [
     <section class="prose-col prose">
       <h2>Caveats &amp; optimization headroom</h2>
       <ul>
-        {run.caveats.map((c) => <li>{c}</li>)}
+        {run.caveats.map(c => (
+          <li>{c}</li>
+        ))}
         {run.followUp && (
           <li>
             <strong>Subsequent optimization:</strong> {run.followUp.text}{" "}

@@ -16,8 +16,8 @@ export default function BenchExplorerSheet({
   defaultView = "vllm",
   views = ["vllm", "ablate"],
 }: Props) {
-  const allowedTabs = ALL_TABS.filter((t) => views.includes(t.id));
-  const initialView = views.includes(defaultView) ? defaultView : allowedTabs[0]?.id ?? "vllm";
+  const allowedTabs = ALL_TABS.filter(t => views.includes(t.id));
+  const initialView = views.includes(defaultView) ? defaultView : (allowedTabs[0]?.id ?? "vllm");
   const [view, setView] = useState<ViewKey>(initialView);
 
   return (
@@ -41,7 +41,9 @@ export default function BenchExplorerSheet({
           <div style={{ fontSize: "12px", fontWeight: 500, color: "var(--ink-3)" }}>
             Measured Benchmarks · Reproducible Artifacts
           </div>
-          <div style={{ fontSize: "15.5px", fontWeight: 650, color: "var(--ink)", marginTop: "2px" }}>
+          <div
+            style={{ fontSize: "15.5px", fontWeight: 650, color: "var(--ink)", marginTop: "2px" }}
+          >
             {view === "vllm"
               ? "Qwen3.8-27B Live AgentX Traffic (1 Hour, GB300, Concurrency 24)"
               : "Per-Op Ablation vs Naive Call Timing (decode-g16-r1-kv131072)"}
@@ -50,7 +52,7 @@ export default function BenchExplorerSheet({
 
         {allowedTabs.length > 1 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-            {allowedTabs.map((t) => {
+            {allowedTabs.map(t => {
               const active = view === t.id;
               return (
                 <button
@@ -106,7 +108,7 @@ export default function BenchExplorerSheet({
                 delta: "1.00× baseline",
                 color: "var(--data-slate)",
               },
-            ].map((row) => {
+            ].map(row => {
               const pct = (row.reqs / 1600) * 100;
               return (
                 <div key={row.name} style={{ display: "grid", gap: "5px" }}>
@@ -171,16 +173,41 @@ export default function BenchExplorerSheet({
       {view === "ablate" && (
         <div style={{ display: "grid", gap: "12px" }}>
           <div style={{ fontSize: "14px", color: "var(--ink-2)" }}>
-            Per-call timing overstates small kernels by ~2× because of timestamp overhead. <code className="mono" style={{ fontSize: "12.5px" }}>kern bench --ablate</code> re-times the real CUDA graph leaving one op out at a time to price true removable headroom:
+            Per-call timing overstates small kernels by ~2× because of timestamp overhead.{" "}
+            <code className="mono" style={{ fontSize: "12.5px" }}>
+              kern bench --ablate
+            </code>{" "}
+            re-times the real CUDA graph leaving one op out at a time to price true removable
+            headroom:
           </div>
           <div style={{ display: "grid", gap: "9px" }}>
             {[
-              { op: "attn (paged GQA + GDN, ~98% HBM floor)", ablate: 67.6, naive: 62.6, color: "var(--data-slate)" },
-              { op: "gemm_gate_up_silu (agent target #1)", ablate: 11.8, naive: 13.7, color: "var(--data-green)" },
-              { op: "gemm_n5120_norm (agent target #2)", ablate: 10.0, naive: 12.4, color: "var(--data-teal)" },
-              { op: "gdn_step (recurrent state update, target #3)", ablate: 4.1, naive: 3.8, color: "var(--data-amber)" },
+              {
+                op: "attn (paged GQA + GDN, ~98% HBM floor)",
+                ablate: 67.6,
+                naive: 62.6,
+                color: "var(--data-slate)",
+              },
+              {
+                op: "gemm_gate_up_silu (agent target #1)",
+                ablate: 11.8,
+                naive: 13.7,
+                color: "var(--data-green)",
+              },
+              {
+                op: "gemm_n5120_norm (agent target #2)",
+                ablate: 10.0,
+                naive: 12.4,
+                color: "var(--data-teal)",
+              },
+              {
+                op: "gdn_step (recurrent state update, target #3)",
+                ablate: 4.1,
+                naive: 3.8,
+                color: "var(--data-amber)",
+              },
               { op: "gemm_in_proj", ablate: 3.9, naive: 5.0, color: "var(--data-navy)" },
-            ].map((item) => (
+            ].map(item => (
               <div key={item.op} className="mono" style={{ fontSize: "12px" }}>
                 <div
                   style={{
@@ -197,8 +224,16 @@ export default function BenchExplorerSheet({
                     <span style={{ color: "var(--ink-3)" }}>(naive call mix: {item.naive}%)</span>
                   </span>
                 </div>
-                <div style={{ height: "11px", background: "var(--paper-elevated)", border: "1px solid var(--rule)" }}>
-                  <div style={{ width: `${item.ablate}%`, height: "100%", background: item.color }} />
+                <div
+                  style={{
+                    height: "11px",
+                    background: "var(--paper-elevated)",
+                    border: "1px solid var(--rule)",
+                  }}
+                >
+                  <div
+                    style={{ width: `${item.ablate}%`, height: "100%", background: item.color }}
+                  />
                 </div>
               </div>
             ))}

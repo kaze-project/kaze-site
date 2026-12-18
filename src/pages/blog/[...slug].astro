@@ -4,7 +4,7 @@ import EssayLayout from "../../layouts/EssayLayout.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
-  return posts.map((post) => ({
+  return posts.map(post => ({
     params: { slug: post.id },
     props: { post },
   }));
@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 ---
+
 <EssayLayout
   title={post.data.title}
   subtitle={post.data.subtitle}

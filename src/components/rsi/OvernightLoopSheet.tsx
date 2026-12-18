@@ -59,7 +59,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
       return;
     }
     const id = window.setInterval(() => {
-      setProgress((p) => Math.min(1, p + 0.012));
+      setProgress(p => Math.min(1, p + 0.012));
     }, 55);
     return () => window.clearInterval(id);
   }, [playing]);
@@ -75,7 +75,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  const Y_MAX = 2.0;  // +2% slower (regressions above +2% clipped with ▲ indicator)
+  const Y_MAX = 2.0; // +2% slower (regressions above +2% clipped with ▲ indicator)
   const Y_MIN = -6.2; // -6.2% GPU cost reduction
 
   const xOf = (t: number) => padL + ((Math.max(T0, Math.min(END, t)) - T0) / TOTAL_SEC) * plotW;
@@ -86,11 +86,11 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
 
   const utcClock = (t: number) => new Date(t * 1000).toISOString().slice(11, 16) + "Z";
 
-  const activeDeploys = LIVE.filter((p) => p.t <= currentT);
+  const activeDeploys = LIVE.filter(p => p.t <= currentT);
   const latestDeploy = activeDeploys[activeDeploys.length - 1] ?? LIVE[0];
 
   const liveStepPath = useMemo(() => {
-    const pts = LIVE.filter((p) => p.t <= currentT);
+    const pts = LIVE.filter(p => p.t <= currentT);
     if (pts.length === 0) return "";
     let d = `M ${xOf(pts[0].t).toFixed(1)} ${yOf(pts[0].y).toFixed(1)}`;
     for (let i = 1; i < pts.length; i++) {
@@ -119,7 +119,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
 
   const activeIdx = hoverIdx !== null ? hoverIdx : selectedIdx;
   const inspected = activeIdx !== null ? POINTS[activeIdx] : null;
-  const visiblePointsCount = POINTS.filter((p) => p.t <= currentT).length;
+  const visiblePointsCount = POINTS.filter(p => p.t <= currentT).length;
   const isFinished = progress >= 0.995;
 
   return (
@@ -143,7 +143,10 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
       >
         <div style={{ minWidth: 0, flex: "1 1 320px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            <span className="mono" style={{ fontSize: "14.5px", fontWeight: 600, color: "var(--ink)" }}>
+            <span
+              className="mono"
+              style={{ fontSize: "14.5px", fontWeight: 600, color: "var(--ink)" }}
+            >
               qwen3.8-27b · vllm-live-loop (Sep 25–26, 2026)
             </span>
             <button
@@ -153,7 +156,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
                   setProgress(0);
                   setPlaying(true);
                 } else {
-                  setPlaying((p) => !p);
+                  setPlaying(p => !p);
                 }
               }}
               aria-pressed={playing}
@@ -192,8 +195,16 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
               </button>
             )}
           </div>
-          <div style={{ fontSize: "12.5px", color: "var(--ink-3)", marginTop: "3px", lineHeight: 1.45 }}>
-            {visiblePointsCount} / {POINTS.length} recorded measurements · Filled = full 164k-step workload, Hollow = sub-bench projection, Diamond = regression
+          <div
+            style={{
+              fontSize: "12.5px",
+              color: "var(--ink-3)",
+              marginTop: "3px",
+              lineHeight: 1.45,
+            }}
+          >
+            {visiblePointsCount} / {POINTS.length} recorded measurements · Filled = full 164k-step
+            workload, Hollow = sub-bench projection, Diamond = regression
           </div>
         </div>
 
@@ -210,7 +221,10 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
           >
             {latestDeploy.y === 0 ? "0.00%" : `${latestDeploy.y.toFixed(2)}%`}
           </div>
-          <div className="mono" style={{ fontSize: "11.5px", color: "var(--ink-3)", marginTop: "4px" }}>
+          <div
+            className="mono"
+            style={{ fontSize: "11.5px", color: "var(--ink-3)", marginTop: "4px" }}
+          >
             served GPU-s delta · {utcClock(currentT)}
           </div>
         </div>
@@ -231,16 +245,16 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
           }}
           role="img"
           aria-label="63 authentic agent measurements across 3 overnight RSI rounds on Qwen3.8-27B showing -5.28% GPU cost reduction"
-          onPointerDown={(e) => {
+          onPointerDown={e => {
             e.currentTarget.setPointerCapture(e.pointerId);
             setPlaying(false);
             setDragging(true);
             scrubToClientX(e.clientX);
           }}
-          onPointerMove={(e) => {
+          onPointerMove={e => {
             if (dragging) scrubToClientX(e.clientX);
           }}
-          onPointerUp={(e) => {
+          onPointerUp={e => {
             if (e.currentTarget.hasPointerCapture(e.pointerId)) {
               e.currentTarget.releasePointerCapture(e.pointerId);
             }
@@ -249,7 +263,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
           onPointerCancel={() => setDragging(false)}
         >
           {/* Phase windows (SERVE vs AGENTS) with crisp dark-mode contrast */}
-          {PHASES.map((p) => {
+          {PHASES.map(p => {
             const x1 = xOf(p.s);
             const w = xOf(p.e) - x1;
             const isAgents = p.kind === "agents";
@@ -280,7 +294,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
           })}
 
           {/* Horizontal % gridlines including +2% clip ceiling */}
-          {[2, 0, -2, -4, -6].map((v) => (
+          {[2, 0, -2, -4, -6].map(v => (
             <g key={v}>
               <line
                 x1={padL}
@@ -305,7 +319,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
           ))}
 
           {/* UTC clock ticks */}
-          {hourTicks.map((t) => (
+          {hourTicks.map(t => (
             <text
               key={t}
               x={xOf(t)}
@@ -324,8 +338,8 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
 
           {/* Deploy milestone rings */}
           {LIVE.slice(1)
-            .filter((d) => d.t <= currentT)
-            .map((d) => (
+            .filter(d => d.t <= currentT)
+            .map(d => (
               <circle
                 key={d.t}
                 cx={xOf(d.t)}
@@ -343,7 +357,9 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
             const dim = filter !== "all" && pt.run !== filter;
             const isRegression = pt.y > 0;
             const isClipped = pt.y > Y_MAX;
-            const color = isRegression ? "var(--data-rust)" : RUN_COLORS[pt.run] ?? "var(--data-navy)";
+            const color = isRegression
+              ? "var(--data-rust)"
+              : (RUN_COLORS[pt.run] ?? "var(--data-navy)");
             const cx = xOf(pt.t);
             const cy = yOf(pt.y);
             const isFull = pt.kind === "full";
@@ -357,17 +373,17 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
                 role="button"
                 tabIndex={0}
                 aria-label={`Round ${pt.round} ${pt.run} ${pt.kind} at ${utcClock(pt.t)}: ${pt.y > 0 ? "+" : ""}${pt.y.toFixed(3)}%`}
-                onPointerDown={(e) => e.stopPropagation()}
+                onPointerDown={e => e.stopPropagation()}
                 onMouseEnter={() => setHoverIdx(i)}
                 onMouseLeave={() => setHoverIdx(null)}
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
-                  setSelectedIdx((prev) => (prev === i ? null : i));
+                  setSelectedIdx(prev => (prev === i ? null : i));
                 }}
-                onKeyDown={(e) => {
+                onKeyDown={e => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setSelectedIdx((prev) => (prev === i ? null : i));
+                    setSelectedIdx(prev => (prev === i ? null : i));
                   }
                 }}
               >
@@ -453,8 +469,15 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
               ({inspected.kind === "full" ? "full-workload score" : "projected sub-bench"}) at{" "}
               {utcClock(inspected.t)}
             </span>
-            <span style={{ fontWeight: 600, color: inspected.y <= 0 ? "var(--data-green)" : "var(--data-rust)" }}>
-              {inspected.y > 0 ? `+${inspected.y.toFixed(3)}% (regression)` : `${inspected.y.toFixed(3)}% GPU-s`}
+            <span
+              style={{
+                fontWeight: 600,
+                color: inspected.y <= 0 ? "var(--data-green)" : "var(--data-rust)",
+              }}
+            >
+              {inspected.y > 0
+                ? `+${inspected.y.toFixed(3)}% (regression)`
+                : `${inspected.y.toFixed(3)}% GPU-s`}
               {inspected.y > Y_MAX ? " · clipped at +2% axis" : ""}
             </span>
           </>
@@ -463,7 +486,9 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
             <span>
               Active deploy: <strong>{latestDeploy.label}</strong>
             </span>
-            <span>Hover or tap any point to inspect worktree &amp; delta · Drag plot to scrub time</span>
+            <span>
+              Hover or tap any point to inspect worktree &amp; delta · Drag plot to scrub time
+            </span>
           </>
         )}
       </div>
@@ -491,7 +516,7 @@ export default function OvernightLoopSheet({ showInspectLink = false }: Overnigh
               { id: "gdn", label: "gdn" },
               { id: "ops", label: "ops" },
             ] as { id: RunFilter; label: string }[]
-          ).map((f) => {
+          ).map(f => {
             const active = filter === f.id;
             return (
               <button

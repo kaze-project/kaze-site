@@ -18,25 +18,21 @@ interface Props {
   stats: StatCell[];
 }
 
-const {
-  title,
-  description,
-  date,
-  trackLabel,
-  hardware,
-  headline,
-  subtitle,
-  stats,
-} = Astro.props;
+const { title, description, date, trackLabel, hardware, headline, subtitle, stats } = Astro.props;
 ---
+
 <BaseLayout title={title} description={description} section="rsi">
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
     <!-- Unified Centered Header -->
     <header style="max-width: 740px; margin: 0 auto 36px; text-align: center;">
       <div class="rsi-meta">
-        <a href="/rsi" class="rsi-back">← All RSI Runs</a>
+        <a href="/rsi" class="rsi-back">
+          ← All RSI Runs
+        </a>
         <span aria-hidden="true">·</span>
-        <time datetime={isoDateStart(date)} style="font-variant-numeric: tabular-nums;">{formatDate(date)}</time>
+        <time datetime={isoDateStart(date)} style="font-variant-numeric: tabular-nums;">
+          {formatDate(date)}
+        </time>
         <span aria-hidden="true">·</span>
         <span>{trackLabel}</span>
         <span aria-hidden="true">·</span>
@@ -50,7 +46,7 @@ const {
     <!-- Unified 968px Wide Key Metrics Strip -->
     <section class="wide-col" style="margin-bottom: 28px;">
       <div class="stat-strip">
-        {stats.map((st) => (
+        {stats.map(st => (
           <div class="stat-cell">
             <div class="mono stat-num">{st.value}</div>
             <div class="stat-label">{st.label}</div>

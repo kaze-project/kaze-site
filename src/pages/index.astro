@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
+
 <BaseLayout title="KernML" section="philosophy">
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
     <!-- 1. Centered Title & Subtitle -->
@@ -9,34 +10,57 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         Built by agents. Built for agents.
       </h1>
       <p style="font-family: var(--font-serif); font-size: 19px; line-height: 1.58; color: var(--ink-3); margin: 0;">
-        Thin Rust runtimes and declarative manifests—giving every model, workload, and GPU a verified engine of its own.
+        Thin Rust runtimes and declarative manifests—giving every model, workload, and GPU a
+        verified engine of its own.
       </p>
     </header>
 
     <!-- 2. Opening Philosophy Prose + Inline 3-Part Package -->
     <section class="prose-col prose">
       <p>
-        Inference infrastructure in the agent era faces two simultaneous shifts: the workload has become stateful, multi-turn agent sessions dominated by prefix reuse and ragged bursts, and the engineers optimizing the stack now use coding agents. When code generation becomes cheap, generic optimizations depreciate fast—any public micro-kernel can be matched in hours. Durable performance comes from vertical specialization bound to real production traffic, exact hardware topology, and hard latency budgets.
+        Inference infrastructure in the agent era faces two simultaneous shifts: the workload has
+        become stateful, multi-turn agent sessions dominated by prefix reuse and ragged bursts, and
+        the engineers optimizing the stack now use coding agents. When code generation becomes
+        cheap, generic optimizations depreciate fast—any public micro-kernel can be matched in
+        hours. Durable performance comes from vertical specialization bound to real production
+        traffic, exact hardware topology, and hard latency budgets.
       </p>
       <p>
-        Today’s multi-million-line Python and C++ engines still pack <code>models × precisions × GPUs × parallelism × workloads</code> into one mutable codebase. They excel as shared upstream hosts for scheduling and ecosystem breadth, but they are hostile to autonomous optimization: agents waste context tracing dynamic indirection, and every edit threatens unrelated targets. Conversely, asking agents to generate a bespoke serving runtime from scratch for each model multiplies verification risk and sacrifices host compatibility.
+        Today’s multi-million-line Python and C++ engines still pack{" "}
+        <code>models × precisions × GPUs × parallelism × workloads</code> into one mutable codebase.
+        They excel as shared upstream hosts for scheduling and ecosystem breadth, but they are
+        hostile to autonomous optimization: agents waste context tracing dynamic indirection, and
+        every edit threatens unrelated targets. Conversely, asking agents to generate a bespoke
+        serving runtime from scratch for each model multiplies verification risk and sacrifices host
+        compatibility.
       </p>
       <p>
-        KernML takes a third path: <strong>freeze a thin, model-agnostic Rust runtime</strong> and compile every deployment target (<code>model × hardware × precision × workload</code>) into an owned, self-contained package—paired with deterministic verification oracles and roofline-guided agent skills:
+        KernML takes a third path: <strong>freeze a thin, model-agnostic Rust runtime</strong> and
+        compile every deployment target (<code>model × hardware × precision × workload</code>) into
+        an owned, self-contained package—paired with deterministic verification oracles and
+        roofline-guided agent skills:
       </p>
 
       <div class="artifact-ledger">
         <div class="artifact-row">
           <code class="mono artifact-key">manifest.json</code>
-          <span>Typed buffers, opaque persistent states, launch geometry, collectives, and serving protocol declared as flat data.</span>
+          <span>
+            Typed buffers, opaque persistent states, launch geometry, collectives, and serving
+            protocol declared as flat data.
+          </span>
         </div>
         <div class="artifact-row">
           <code class="mono artifact-key">kernels/*.cubin</code>
-          <span>Compiled device binaries—from CUDA, CuTe, Triton, FlashInfer, or coding agents—pinned by SHA-256.</span>
+          <span>
+            Compiled device binaries—from CUDA, CuTe, Triton, FlashInfer, or coding agents—pinned by
+            SHA-256.
+          </span>
         </div>
         <div class="artifact-row">
           <code class="mono artifact-key">weights/</code>
-          <span>The model’s unmodified Hugging Face checkpoint, bound directly by tensor name at load.</span>
+          <span>
+            The model’s unmodified Hugging Face checkpoint, bound directly by tensor name at load.
+          </span>
         </div>
       </div>
     </section>
@@ -45,16 +69,45 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <section class="prose-col prose">
       <h2>Flat declarative dataflow, frozen core, and deterministic gates</h2>
       <p>
-        Rather than hot-patching imperative Python or locking models behind rigid layer abstractions that block cross-layer fusion, KernML lowers the entire forward pass into a flat, typed call graph. Because every operator declares exact <code>in</code>/<code>out</code>/<code>inout</code> footprints, the runtime never branches on a model name and human review shifts from line-by-line kernel inspection to verifying isolation boundaries and oracle verdicts.
+        Rather than hot-patching imperative Python or locking models behind rigid layer abstractions
+        that block cross-layer fusion, KernML lowers the entire forward pass into a flat, typed call
+        graph. Because every operator declares exact <code>in</code>/<code>out</code>/
+        <code>inout</code> footprints, the runtime never branches on a model name and human review
+        shifts from line-by-line kernel inspection to verifying isolation boundaries and oracle
+        verdicts.
       </p>
       <p>
-        Autonomous agents readily exploit weak benchmarks—overfitting narrow shapes, skipping synchronization, or drifting silently across commits. Flat static dataflow gives the harness four deterministic defenses:
+        Autonomous agents readily exploit weak benchmarks—overfitting narrow shapes, skipping
+        synchronization, or drifting silently across commits. Flat static dataflow gives the harness
+        four deterministic defenses:
       </p>
       <ul>
-        <li><strong>Static memory &amp; stream proof (<code>kern verify</code>)</strong>: checks buffer bounds, launch geometry, and stream synchronization on CPU in milliseconds before touching a GPU.</li>
-        <li><strong>Span-local write-set isolation (<code>kern test</code>)</strong>: aligns reference and candidate graphs via longest-common-subsequence (LCS) diffing, isolates mutated or fused spans, and detects out-of-write-set memory corruption.</li>
-        <li><strong>Immutable KL anchor</strong>: gates end-to-end teacher-forced divergence against the frozen Day-0 baseline calibrated to its own self-replay noise floor, blocking gradual drift across commits.</li>
-        <li><strong>Live-traffic closure (<code>KERN_TRACE</code>)</strong>: compiles real production step shapes into weighted workloads while guarding performance across every admitted batch size.</li>
+        <li>
+          <strong>
+            Static memory &amp; stream proof (<code>kern verify</code>)
+          </strong>
+          : checks buffer bounds, launch geometry, and stream synchronization on CPU in milliseconds
+          before touching a GPU.
+        </li>
+        <li>
+          <strong>
+            Span-local write-set isolation (<code>kern test</code>)
+          </strong>
+          : aligns reference and candidate graphs via longest-common-subsequence (LCS) diffing,
+          isolates mutated or fused spans, and detects out-of-write-set memory corruption.
+        </li>
+        <li>
+          <strong>Immutable KL anchor</strong>: gates end-to-end teacher-forced divergence against
+          the frozen Day-0 baseline calibrated to its own self-replay noise floor, blocking gradual
+          drift across commits.
+        </li>
+        <li>
+          <strong>
+            Live-traffic closure (<code>KERN_TRACE</code>)
+          </strong>
+          : compiles real production step shapes into weighted workloads while guarding performance
+          across every admitted batch size.
+        </li>
       </ul>
     </section>
 
@@ -65,32 +118,101 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         aria-label="KernML three-stage pipeline: Model Package verified by Deterministic Oracles and executed by Thin Rust Runtimes"
         style="width: 100%; min-width: 540px; height: auto; display: block;"
       >
-        <rect x="1" y="5" width="204" height="84" rx="3" fill="var(--sheet)" stroke="var(--rule-strong)" stroke-width="1.2" />
-        <text x="15" y="29" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">1. Model Package</text>
-        <text x="15" y="51" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">manifest.json (flat DAG)</text>
-        <text x="15" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)">sha256 *.cubin + HF weights</text>
+        <rect
+          x="1"
+          y="5"
+          width="204"
+          height="84"
+          rx="3"
+          fill="var(--sheet)"
+          stroke="var(--rule-strong)"
+          stroke-width="1.2"
+        />
+        <text
+          x="15"
+          y="29"
+          font-family="var(--font-mono)"
+          font-size="11.5"
+          font-weight="600"
+          fill="var(--ink)"
+        >
+          1. Model Package
+        </text>
+        <text x="15" y="51" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">
+          manifest.json (flat DAG)
+        </text>
+        <text x="15" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)">
+          sha256 *.cubin + HF weights
+        </text>
 
         <line x1="205" y1="47" x2="225" y2="47" stroke="var(--ink-2)" stroke-width="1.2" />
         <polygon points="225,43.5 232,47 225,50.5" fill="var(--ink-2)" />
 
-        <rect x="234" y="5" width="232" height="84" rx="3" fill="var(--sheet)" stroke="var(--rule-strong)" stroke-width="1.2" />
-        <text x="248" y="29" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">2. Deterministic Oracles</text>
-        <text x="248" y="51" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">kern verify → static bounds (ms)</text>
-        <text x="248" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">kern test   → span frontier + KL</text>
+        <rect
+          x="234"
+          y="5"
+          width="232"
+          height="84"
+          rx="3"
+          fill="var(--sheet)"
+          stroke="var(--rule-strong)"
+          stroke-width="1.2"
+        />
+        <text
+          x="248"
+          y="29"
+          font-family="var(--font-mono)"
+          font-size="11.5"
+          font-weight="600"
+          fill="var(--ink)"
+        >
+          2. Deterministic Oracles
+        </text>
+        <text x="248" y="51" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">
+          kern verify → static bounds (ms)
+        </text>
+        <text x="248" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">
+          kern test → span frontier + KL
+        </text>
 
         <line x1="466" y1="47" x2="486" y2="47" stroke="var(--ink-2)" stroke-width="1.2" />
         <polygon points="486,43.5 493,47 486,50.5" fill="var(--ink-2)" />
 
-        <rect x="495" y="5" width="204" height="84" rx="3" fill="var(--sheet)" stroke="var(--rule-strong)" stroke-width="1.2" />
-        <text x="509" y="29" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">3. Thin Rust Runtimes</text>
-        <text x="509" y="51" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">kern-serve · vLLM · SGLang</text>
-        <text x="509" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)">kern-omni  · kern-edge</text>
+        <rect
+          x="495"
+          y="5"
+          width="204"
+          height="84"
+          rx="3"
+          fill="var(--sheet)"
+          stroke="var(--rule-strong)"
+          stroke-width="1.2"
+        />
+        <text
+          x="509"
+          y="29"
+          font-family="var(--font-mono)"
+          font-size="11.5"
+          font-weight="600"
+          fill="var(--ink)"
+        >
+          3. Thin Rust Runtimes
+        </text>
+        <text x="509" y="51" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-2)">
+          kern-serve · vLLM · SGLang
+        </text>
+        <text x="509" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)">
+          kern-omni · kern-edge
+        </text>
       </svg>
     </figure>
 
     <section class="prose-col prose">
       <figure style="margin: 0 0 22px;">
-        <pre class="mono" style="margin: 0; font-size: 12.2px; line-height: 1.65; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 20px; overflow-x: auto; color: var(--ink);">{`{
+        <pre
+          class="mono"
+          style="margin: 0; font-size: 12.2px; line-height: 1.65; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 20px; overflow-x: auto; color: var(--ink);"
+        >{`{
   "buffers": {
     "token_ids": { "dtype": "i64",  "shape": ["rows"],       "kind": "input" },
     "embed":     { "dtype": "bf16", "shape": [163840, 7168], "kind": "weight",
@@ -116,12 +238,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   }
 }`}</pre>
         <figcaption style="font-size: 13px; color: var(--ink-3); margin-top: 8px; line-height: 1.5;">
-          Excerpt from a Kimi-K3 <code>manifest.json</code>: typed buffers bound to Hugging Face weights, opaque paged KV (<code>kv</code>) and recurrent linear-attention (<code>kda</code>) states, and CUDA-graphed decode calls.
+          Excerpt from a Kimi-K3 <code>manifest.json</code>: typed buffers bound to Hugging Face
+          weights, opaque paged KV (<code>kv</code>) and recurrent linear-attention (
+          <code>kda</code>) states, and CUDA-graphed decode calls.
         </figcaption>
       </figure>
 
       <p>
-        Because modeling and device code meet only at typed op signatures, agents can work in parallel without conflict: six agents can optimize six kernels against a frozen ABI while another edits fusion boundaries or multi-GPU collectives in JSON. The verified package runs standalone with zero Python via <code>kern-serve</code>, or mounts directly as the forward pass inside unmodified vLLM and SGLang hosts.
+        Because modeling and device code meet only at typed op signatures, agents can work in
+        parallel without conflict: six agents can optimize six kernels against a frozen ABI while
+        another edits fusion boundaries or multi-GPU collectives in JSON. The verified package runs
+        standalone with zero Python via <code>kern-serve</code>, or mounts directly as the forward
+        pass inside unmodified vLLM and SGLang hosts.
       </p>
     </section>
 
@@ -129,7 +257,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <section class="prose-col prose">
       <h2>One philosophy across physical domains</h2>
       <p>
-        Datacenter GPU clusters, real-time 80 ms speech clocks, and single-workstation memory hierarchies obey fundamentally different physical invariants. Rather than forcing them into a single binary, KernML pairs each domain with a small, dedicated Rust runtime built on the same declarative contract.
+        Datacenter GPU clusters, real-time 80 ms speech clocks, and single-workstation memory
+        hierarchies obey fundamentally different physical invariants. Rather than forcing them into
+        a single binary, KernML pairs each domain with a small, dedicated Rust runtime built on the
+        same declarative contract.
       </p>
     </section>
 
@@ -146,22 +277,49 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </thead>
           <tbody>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">kern</td>
+              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                kern
+              </td>
               <td style="white-space: nowrap;">Datacenter LLM &amp; MoE</td>
-              <td>Static virtual memory (VMM) page &amp; slot pool, zero-copy radix prefix sharing, prefill/decode (P/D) stages, vLLM &amp; SGLang host plugins.</td>
-              <td style="white-space: nowrap; text-align: right;"><a href="https://kern.kernml.org" target="_blank" rel="noopener" class="table-link">Manual ↗</a></td>
+              <td>
+                Static virtual memory (VMM) page &amp; slot pool, zero-copy radix prefix sharing,
+                prefill/decode (P/D) stages, vLLM &amp; SGLang host plugins.
+              </td>
+              <td style="white-space: nowrap; text-align: right;">
+                <a href="https://kern.kernml.org" target="_blank" rel="noopener" class="table-link">
+                  Manual ↗
+                </a>
+              </td>
             </tr>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">kern-omni</td>
+              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                kern-omni
+              </td>
               <td style="white-space: nowrap;">Speech, full-duplex &amp; DiT</td>
-              <td>Single-process streaming codec TTS, drift-free 80 ms GPT-Live duplex clock, diffusion transformers (DiT), 128 live sessions / GB300.</td>
-              <td style="white-space: nowrap; text-align: right;"><a href="https://omni.kernml.org" target="_blank" rel="noopener" class="table-link">Manual ↗</a></td>
+              <td>
+                Single-process streaming codec TTS, drift-free 80 ms GPT-Live duplex clock,
+                diffusion transformers (DiT), 128 live sessions / GB300.
+              </td>
+              <td style="white-space: nowrap; text-align: right;">
+                <a href="https://omni.kernml.org" target="_blank" rel="noopener" class="table-link">
+                  Manual ↗
+                </a>
+              </td>
             </tr>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">kern-edge</td>
+              <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                kern-edge
+              </td>
               <td style="white-space: nowrap;">Single-PC 5-tier memory</td>
-              <td>Single-copy weights, elastic VMM, 6 µs <code>cuStreamWaitValue64</code> doorbells, whole-graph MoE &amp; 1M KV offload.</td>
-              <td style="white-space: nowrap; text-align: right;"><a href="https://edge.kernml.org" target="_blank" rel="noopener" class="table-link">Manual ↗</a></td>
+              <td>
+                Single-copy weights, elastic VMM, 6 µs <code>cuStreamWaitValue64</code> doorbells,
+                whole-graph MoE &amp; 1M KV offload.
+              </td>
+              <td style="white-space: nowrap; text-align: right;">
+                <a href="https://edge.kernml.org" target="_blank" rel="noopener" class="table-link">
+                  Manual ↗
+                </a>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -172,7 +330,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <section class="prose-col prose">
       <h2>Shipped model packages</h2>
       <p>
-        Each model target lives in its own repository—complete with manifest, compiled device binaries, and verification harness.
+        Each model target lives in its own repository—complete with manifest, compiled device
+        binaries, and verification harness.
       </p>
     </section>
 
@@ -188,39 +347,179 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </thead>
           <tbody>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Kimi-K3 (896 Experts)</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://github.com/pegainfer-project/kern-k3-pp-prefill" target="_blank" rel="noopener" class="table-link">kern-k3-pp-prefill ↗</a></td>
-              <td>24× GB300 P/D (1× 8-stage prefill + 2× 8-GPU TP8/EP8/DCP8 decode) on AgentX 256k c=64: <strong>23.4 ms inter-token latency (ITL) p50, 103.5 tok/s/GPU</strong>.</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                Kimi-K3 (896 Experts)
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://github.com/pegainfer-project/kern-k3-pp-prefill"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-k3-pp-prefill ↗
+                </a>
+              </td>
+              <td>
+                24× GB300 P/D (1× 8-stage prefill + 2× 8-GPU TP8/EP8/DCP8 decode) on AgentX 256k
+                c=64: <strong>23.4 ms inter-token latency (ITL) p50, 103.5 tok/s/GPU</strong>.
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">DeepSeek-V4.1-Flash</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://github.com/pegainfer-project/kern-dsv41-flash" target="_blank" rel="noopener" class="table-link">kern-dsv41-flash ↗</a></td>
-              <td>Single GB300 tray DP4 attention + EP4 MoE with 5-draft / 6-verify speculative <code>round</code>; dedicated manifests per GPU SKU.</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                DeepSeek-V4.1-Flash
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://github.com/pegainfer-project/kern-dsv41-flash"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-dsv41-flash ↗
+                </a>
+              </td>
+              <td>
+                Single GB300 tray DP4 attention + EP4 MoE with 5-draft / 6-verify speculative{" "}
+                <code>round</code>; dedicated manifests per GPU SKU.
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Qwen3.8-27B + DFlash2</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://huggingface.co/Pegainfer/kern-qwen38-sm103" target="_blank" rel="noopener" class="table-link">kern-qwen38-sm103 ↗</a></td>
-              <td>Brought up in <a href="/rsi/qwen38-dflash2-bringup" class="inline-ref">2h 18m</a> (1 human intervention); <a href="/rsi/qwen38-vllm-overnight" class="inline-ref">overnight Recursive Self-Improvement (RSI)</a> delivers <strong>+16.6% req/h in vLLM</strong> and <strong>+10.5% in SGLang</strong> (<a href="/blog/overnight-rsi-qwen38" class="inline-ref">blog</a>).</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                Qwen3.8-27B + DFlash2
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://huggingface.co/Pegainfer/kern-qwen38-sm103"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-qwen38-sm103 ↗
+                </a>
+              </td>
+              <td>
+                Brought up in{" "}
+                <a href="/rsi/qwen38-dflash2-bringup" class="inline-ref">
+                  2h 18m
+                </a>{" "}
+                (1 human intervention);{" "}
+                <a href="/rsi/qwen38-vllm-overnight" class="inline-ref">
+                  overnight Recursive Self-Improvement (RSI)
+                </a>{" "}
+                delivers <strong>+16.6% req/h in vLLM</strong> and <strong>+10.5% in SGLang</strong>{" "}
+                (
+                <a href="/blog/overnight-rsi-qwen38" class="inline-ref">
+                  blog
+                </a>
+                ).
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Qwen4-35B-A3B (RTX 4090)</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://github.com/pegainfer-project/kern-edge-qwen4-35b" target="_blank" rel="noopener" class="table-link">kern-edge-qwen4-35b ↗</a></td>
-              <td>Single RTX 4090 (24 GB, <code>bs=1</code>, 1M ctx): <strong>493.5 tok/s</strong> live decode, <strong>758–822 tok/s</strong> HumanEval, <strong>408.3 tok/s</strong> at 512K (<a href="/rsi/qwen4-35b-rtx4090-edge-bringup" class="inline-ref">bring-up</a> · <a href="/blog/rtx4090-24gb-cliff" class="inline-ref">blog</a>).</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                Qwen4-35B-A3B (RTX 4090)
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://github.com/pegainfer-project/kern-edge-qwen4-35b"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-edge-qwen4-35b ↗
+                </a>
+              </td>
+              <td>
+                Single RTX 4090 (24 GB, <code>bs=1</code>, 1M ctx): <strong>493.5 tok/s</strong>{" "}
+                live decode, <strong>758–822 tok/s</strong> HumanEval, <strong>408.3 tok/s</strong>{" "}
+                at 512K (
+                <a href="/rsi/qwen4-35b-rtx4090-edge-bringup" class="inline-ref">
+                  bring-up
+                </a>{" "}
+                ·{" "}
+                <a href="/blog/rtx4090-24gb-cliff" class="inline-ref">
+                  blog
+                </a>
+                ).
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Qwen4-35B-A3B (GB10)</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://github.com/pegainfer-project/kern-qwen4-35b" target="_blank" rel="noopener" class="table-link">kern-qwen4-35b ↗</a></td>
-              <td>Single DGX Spark GB10 (121 GB UMA): <strong>#1 across Code, Structured, C4 &amp; 8K–256K prefill</strong> on SparkModelBench (<a href="/rsi/qwen4-35b-gb10-bringup" class="inline-ref">bring-up</a> · <a href="/blog/beyond-kernel-search" class="inline-ref">blog</a>).</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                Qwen4-35B-A3B (GB10)
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://github.com/pegainfer-project/kern-qwen4-35b"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-qwen4-35b ↗
+                </a>
+              </td>
+              <td>
+                Single DGX Spark GB10 (121 GB UMA):{" "}
+                <strong>#1 across Code, Structured, C4 &amp; 8K–256K prefill</strong> on
+                SparkModelBench (
+                <a href="/rsi/qwen4-35b-gb10-bringup" class="inline-ref">
+                  bring-up
+                </a>{" "}
+                ·{" "}
+                <a href="/blog/beyond-kernel-search" class="inline-ref">
+                  blog
+                </a>
+                ).
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Ling-3.0-Flash (124B)</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://github.com/pegainfer-project/kern-ling3-flash" target="_blank" rel="noopener" class="table-link">kern-ling3-flash ↗</a></td>
-              <td>Brought up on GB10 in <a href="/rsi/ling3-flash-gb10-bringup" class="inline-ref">2h 48m</a> (94.31% GSM8K); <strong>1.68× faster 32K prefill</strong> and <strong>+53.9% faster MTP-3 decode (101.0 tok/s)</strong> than SGLang inside one CUDA Graph (<a href="/blog/beyond-kernel-search" class="inline-ref">blog</a>).</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                Ling-3.0-Flash (124B)
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://github.com/pegainfer-project/kern-ling3-flash"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-ling3-flash ↗
+                </a>
+              </td>
+              <td>
+                Brought up on GB10 in{" "}
+                <a href="/rsi/ling3-flash-gb10-bringup" class="inline-ref">
+                  2h 48m
+                </a>{" "}
+                (94.31% GSM8K); <strong>1.68× faster 32K prefill</strong> and{" "}
+                <strong>+53.9% faster MTP-3 decode (101.0 tok/s)</strong> than SGLang inside one
+                CUDA Graph (
+                <a href="/blog/beyond-kernel-search" class="inline-ref">
+                  blog
+                </a>
+                ).
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">PersonaPlex-7B &amp; Qwen3-TTS</td>
-              <td class="mono" style="white-space: nowrap;"><a href="https://github.com/pegainfer-project/kern-omni" target="_blank" rel="noopener" class="table-link">kern-omni ↗</a></td>
-              <td><strong>128 concurrent full-duplex sessions</strong> with zero playback stall; <a href="/blog/speech-and-full-duplex" class="inline-ref"><strong>6.6× faster first audio</strong></a> than vLLM-Omni (at c=64, identical 1+25 chunking).</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                PersonaPlex-7B &amp; Qwen3-TTS
+              </td>
+              <td class="mono" style="white-space: nowrap;">
+                <a
+                  href="https://github.com/pegainfer-project/kern-omni"
+                  target="_blank"
+                  rel="noopener"
+                  class="table-link"
+                >
+                  kern-omni ↗
+                </a>
+              </td>
+              <td>
+                <strong>128 concurrent full-duplex sessions</strong> with zero playback stall;{" "}
+                <a href="/blog/speech-and-full-duplex" class="inline-ref">
+                  <strong>6.6× faster first audio</strong>
+                </a>{" "}
+                than vLLM-Omni (at c=64, identical 1+25 chunking).
+              </td>
             </tr>
           </tbody>
         </table>

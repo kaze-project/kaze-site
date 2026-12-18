@@ -7,9 +7,10 @@ import { EXPERIMENT_CATALOG } from "../../data/rsi/schema";
 import { formatDate, isoDateStart } from "../../utils/formatDate";
 
 const totalCount = EXPERIMENT_CATALOG.length;
-const bringupCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "bringup").length;
-const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").length;
+const bringupCount = EXPERIMENT_CATALOG.filter(e => e.kind === "bringup").length;
+const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").length;
 ---
+
 <BaseLayout
   title="RSI"
   description="Recorded autonomous bring-up and overnight kernel optimization runs on verified KernML manifests with timestamped hardware measurements."
@@ -22,7 +23,8 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
         Recursive Self-Improvement
       </h1>
       <p style="font-family: var(--font-serif); font-size: 18.5px; line-height: 1.62; color: var(--ink-3); margin: 0;">
-        Autonomous engineering runs on verified manifests—from unattended model bring-up to overnight kernel optimization—recorded with raw timestamped measurements.
+        Autonomous engineering runs on verified manifests—from unattended model bring-up to
+        overnight kernel optimization—recorded with raw timestamped measurements.
       </p>
     </header>
 
@@ -71,7 +73,7 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
       </div>
 
       <div style="display: grid; gap: 20px;" id="exp-list">
-        {EXPERIMENT_CATALOG.map((exp) => {
+        {EXPERIMENT_CATALOG.map(exp => {
           const pts = exp.sparkline
             .map((v, idx) => {
               const x = 4 + (idx / Math.max(1, exp.sparkline.length - 1)) * 112;
@@ -91,7 +93,12 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
                 <div style="min-width: 0;">
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--ink-3); margin-bottom: 8px;">
                     <span class="track-badge mono">{exp.kindLabel}</span>
-                    <time datetime={isoDateStart(exp.date)} style="font-variant-numeric: tabular-nums;">{formatDate(exp.date)}</time>
+                    <time
+                      datetime={isoDateStart(exp.date)}
+                      style="font-variant-numeric: tabular-nums;"
+                    >
+                      {formatDate(exp.date)}
+                    </time>
                     <span aria-hidden="true">·</span>
                     <span>{exp.hardware}</span>
                   </div>
@@ -100,8 +107,15 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
                     {exp.title}
                   </h2>
 
-                  <div class="mono" style="font-size: 12px; color: var(--ink-3); margin-bottom: 10px; overflow-wrap: anywhere;">
-                    Target: <strong style="color: var(--ink-2); font-weight: 500;">{exp.targetModel}</strong> · Host: {exp.hostOrStack}
+                  <div
+                    class="mono"
+                    style="font-size: 12px; color: var(--ink-3); margin-bottom: 10px; overflow-wrap: anywhere;"
+                  >
+                    Target:{" "}
+                    <strong style="color: var(--ink-2); font-weight: 500;">
+                      {exp.targetModel}
+                    </strong>{" "}
+                    · Host: {exp.hostOrStack}
                   </div>
 
                   <p style="font-family: var(--font-serif); font-size: 16.5px; line-height: 1.62; color: var(--ink-2); margin: 0;">
@@ -111,16 +125,36 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
 
                 <div class="exp-card-right">
                   <div class="exp-card-metric">
-                    <div class="mono" style="font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);">
+                    <div
+                      class="mono"
+                      style="font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);"
+                    >
                       {exp.headlineMetric}
                     </div>
-                    <div class="mono" style="font-size: 11.5px; color: var(--ink-3); margin-top: 3px;">
+                    <div
+                      class="mono"
+                      style="font-size: 11.5px; color: var(--ink-3); margin-top: 3px;"
+                    >
                       {exp.secondaryMetric}
                     </div>
                   </div>
 
-                  <svg viewBox="0 0 120 34" width="120" height="34" aria-hidden="true" style="margin: 8px 0;">
-                    <line x1="4" y1="30" x2="116" y2="30" stroke="var(--rule)" stroke-width="1" stroke-dasharray="2 2" />
+                  <svg
+                    viewBox="0 0 120 34"
+                    width="120"
+                    height="34"
+                    aria-hidden="true"
+                    style="margin: 8px 0;"
+                  >
+                    <line
+                      x1="4"
+                      y1="30"
+                      x2="116"
+                      y2="30"
+                      stroke="var(--rule)"
+                      stroke-width="1"
+                      stroke-dasharray="2 2"
+                    />
                     <polyline fill="none" stroke={stroke} stroke-width="2" points={pts} />
                   </svg>
 
@@ -137,7 +171,8 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
     <section class="prose catalog-col">
       <h2>Three verification protocols</h2>
       <p>
-        Autonomous work on a model and hardware target follows three complementary protocols, each gated by its own physical objective:
+        Autonomous work on a model and hardware target follows three complementary protocols, each
+        gated by its own physical objective:
       </p>
 
       <div class="table-scroll">
@@ -151,15 +186,32 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
           <tbody>
             <tr>
               <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Bring-Up</td>
-              <td>Take a new model family—and its speculative draft—from scratch to numerical equivalence on target hardware, scored by wall-clock time, runtime lines touched, and token/time efficiency.</td>
+              <td>
+                Take a new model family—and its speculative draft—from scratch to numerical
+                equivalence on target hardware, scored by wall-clock time, runtime lines touched,
+                and token/time efficiency.
+              </td>
             </tr>
             <tr>
               <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Optimize</td>
-              <td>Drive a verified manifest toward its memory-bandwidth and compute floor on traced production shapes, merging only mutations that pass span-frontier checks and per-row KL bounds.</td>
+              <td>
+                Drive a verified manifest toward its memory-bandwidth and compute floor on traced
+                production shapes, merging only mutations that pass span-frontier checks and per-row
+                KL bounds.
+              </td>
             </tr>
             <tr>
-              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Arena <span class="mono" style="font-size: 11px; font-weight: 400; color: var(--ink-3);">(upcoming)</span></td>
-              <td>Run frontier models and agent harnesses head-to-head under identical GPU hours, frozen runtime, and workload traces to compare convergence curves and landed kernel diffs.</td>
+              <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">
+                Arena{" "}
+                <span class="mono" style="font-size: 11px; font-weight: 400; color: var(--ink-3);">
+                  (upcoming)
+                </span>
+              </td>
+              <td>
+                Run frontier models and agent harnesses head-to-head under identical GPU hours,
+                frozen runtime, and workload traces to compare convergence curves and landed kernel
+                diffs.
+              </td>
             </tr>
           </tbody>
         </table>
@@ -260,7 +312,10 @@ const optimizeCount = EXPERIMENT_CATALOG.filter((e) => e.kind === "optimize").le
       padding: 4px 11px;
       border-radius: 4px;
       cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      transition:
+        border-color 0.15s ease,
+        color 0.15s ease,
+        background-color 0.15s ease;
     }
     .filter-bar button:hover {
       border-color: var(--rule-strong);

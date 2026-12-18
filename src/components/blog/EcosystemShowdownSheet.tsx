@@ -14,13 +14,70 @@ interface AxisSpec {
 }
 
 const QWEN4_AXES: AxisSpec[] = [
-  { id: "code", label: "Code", unit: "tok/s", best: 194.0, kernVal: 194.0, kernDisplay: "194.0", kernRank: "#1" },
-  { id: "struct", label: "Struct", unit: "tok/s", best: 289.9, kernVal: 289.9, kernDisplay: "289.9", kernRank: "#1" },
-  { id: "prose", label: "Prose", unit: "tok/s", best: 109.4, kernVal: 107.2, kernDisplay: "107.2", kernRank: "#2" },
-  { id: "c8", label: "c8 Conc.", unit: "tok/s", best: 431.4, kernVal: 396.5, kernDisplay: "396.5", kernRank: "#3" },
-  { id: "pf32", label: "PF 32K", unit: "tok/s", best: 8286, kernVal: 8286, kernDisplay: "8,286", kernRank: "#1" },
-  { id: "pf256", label: "PF 256K", unit: "tok/s", best: 7500, kernVal: 7500, kernDisplay: "7,500", kernRank: "#1" },
-  { id: "c4", label: "1/C4 Wall", unit: "s", best: 15.71, lowerIsBetter: true, kernVal: 15.71, kernDisplay: "15.71s", kernRank: "#1" },
+  {
+    id: "code",
+    label: "Code",
+    unit: "tok/s",
+    best: 194.0,
+    kernVal: 194.0,
+    kernDisplay: "194.0",
+    kernRank: "#1",
+  },
+  {
+    id: "struct",
+    label: "Struct",
+    unit: "tok/s",
+    best: 289.9,
+    kernVal: 289.9,
+    kernDisplay: "289.9",
+    kernRank: "#1",
+  },
+  {
+    id: "prose",
+    label: "Prose",
+    unit: "tok/s",
+    best: 109.4,
+    kernVal: 107.2,
+    kernDisplay: "107.2",
+    kernRank: "#2",
+  },
+  {
+    id: "c8",
+    label: "c8 Conc.",
+    unit: "tok/s",
+    best: 431.4,
+    kernVal: 396.5,
+    kernDisplay: "396.5",
+    kernRank: "#3",
+  },
+  {
+    id: "pf32",
+    label: "PF 32K",
+    unit: "tok/s",
+    best: 8286,
+    kernVal: 8286,
+    kernDisplay: "8,286",
+    kernRank: "#1",
+  },
+  {
+    id: "pf256",
+    label: "PF 256K",
+    unit: "tok/s",
+    best: 7500,
+    kernVal: 7500,
+    kernDisplay: "7,500",
+    kernRank: "#1",
+  },
+  {
+    id: "c4",
+    label: "1/C4 Wall",
+    unit: "s",
+    best: 15.71,
+    lowerIsBetter: true,
+    kernVal: 15.71,
+    kernDisplay: "15.71s",
+    kernRank: "#1",
+  },
 ];
 
 interface CompetitorEngine {
@@ -35,31 +92,71 @@ const COMPETITORS: CompetitorEngine[] = [
     id: "vllm-lex4",
     name: "vLLM Lex4",
     color: "var(--data-navy)",
-    vals: { code: 159.0, struct: 277.4, prose: 91.3, c8: 406.1, pf32: 7088, pf256: 6428, c4: 18.56 },
+    vals: {
+      code: 159.0,
+      struct: 277.4,
+      prose: 91.3,
+      c8: 406.1,
+      pf32: 7088,
+      pf256: 6428,
+      c4: 18.56,
+    },
   },
   {
     id: "vllm-12p",
     name: "vLLM 12p",
     color: "var(--data-teal)",
-    vals: { code: 160.5, struct: 265.0, prose: 85.2, c8: 431.4, pf32: 6194, pf256: 5667, c4: 20.81 },
+    vals: {
+      code: 160.5,
+      struct: 265.0,
+      prose: 85.2,
+      c8: 431.4,
+      pf32: 6194,
+      pf256: 5667,
+      c4: 20.81,
+    },
   },
   {
     id: "basalt",
     name: "Basalt BE",
     color: "var(--data-amber)",
-    vals: { code: 191.1, struct: 287.8, prose: 109.4, c8: 198.8, pf32: null, pf256: null, c4: 27.19 },
+    vals: {
+      code: 191.1,
+      struct: 287.8,
+      prose: 109.4,
+      c8: 198.8,
+      pf32: null,
+      pf256: null,
+      c4: 27.19,
+    },
   },
   {
     id: "sglang",
     name: "SGLang 27p",
     color: "var(--data-rust)",
-    vals: { code: 176.3, struct: 263.9, prose: 92.6, c8: 375.2, pf32: 3889, pf256: null, c4: 28.42 },
+    vals: {
+      code: 176.3,
+      struct: 263.9,
+      prose: 92.6,
+      c8: 375.2,
+      pf32: 3889,
+      pf256: null,
+      c4: 28.42,
+    },
   },
   {
     id: "rad",
     name: "RAD v0.77",
     color: "var(--data-slate)",
-    vals: { code: 166.2, struct: 259.0, prose: 104.9, c8: 344.2, pf32: 6696, pf256: 5617, c4: 21.44 },
+    vals: {
+      code: 166.2,
+      struct: 259.0,
+      prose: 104.9,
+      c8: 344.2,
+      pf32: 6696,
+      pf256: 5617,
+      c4: 21.44,
+    },
   },
   {
     id: "llamacpp",
@@ -157,10 +254,12 @@ export default function EcosystemShowdownSheet() {
   const [tab, setTab] = useState<ShowdownTab>("qwen4");
   const [selectedComp, setSelectedComp] = useState<string>("vllm-lex4");
 
-  const activeComp = COMPETITORS.find((c) => c.id === selectedComp) ?? COMPETITORS[0];
+  const activeComp = COMPETITORS.find(c => c.id === selectedComp) ?? COMPETITORS[0];
 
   // Build SVG polyline points (y in 0..700 space, 100 per row, centered at 50 + idx*100)
-  const kernPoints = QWEN4_AXES.map((ax, i) => `${normPct(ax, ax.kernVal).toFixed(1)},${50 + i * 100}`).join(" ");
+  const kernPoints = QWEN4_AXES.map(
+    (ax, i) => `${normPct(ax, ax.kernVal).toFixed(1)},${50 + i * 100}`
+  ).join(" ");
 
   return (
     <figure
@@ -215,7 +314,11 @@ export default function EcosystemShowdownSheet() {
           </div>
         </div>
 
-        <div role="tablist" aria-label="Ecosystem comparison model" style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+        <div
+          role="tablist"
+          aria-label="Ecosystem comparison model"
+          style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}
+        >
           <button
             type="button"
             role="tab"
@@ -283,10 +386,13 @@ export default function EcosystemShowdownSheet() {
               borderBottom: "1px solid var(--rule)",
             }}
           >
-            <span className="mono" style={{ fontSize: "11px", color: "var(--ink-3)", marginRight: "2px" }}>
+            <span
+              className="mono"
+              style={{ fontSize: "11px", color: "var(--ink-3)", marginRight: "2px" }}
+            >
               Highlight peer:
             </span>
-            {COMPETITORS.map((c) => {
+            {COMPETITORS.map(c => {
               const active = c.id === selectedComp;
               return (
                 <button
@@ -314,7 +420,9 @@ export default function EcosystemShowdownSheet() {
 
           {/* Scroll-protected 7-axis dot-strip container */}
           <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", width: "100%" }}>
-            <div style={{ minWidth: "460px", display: "flex", flexDirection: "column", gap: "8px" }}>
+            <div
+              style={{ minWidth: "460px", display: "flex", flexDirection: "column", gap: "8px" }}
+            >
               {/* Axis Scale Header */}
               <div
                 className="mono"
@@ -328,7 +436,14 @@ export default function EcosystemShowdownSheet() {
                 }}
               >
                 <span>Axis</span>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "0 2px", whiteSpace: "nowrap" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    padding: "0 2px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   <span>0%</span>
                   <span>25%</span>
                   <span>50%</span>
@@ -349,7 +464,7 @@ export default function EcosystemShowdownSheet() {
               >
                 {/* Left column: Axis labels */}
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                  {QWEN4_AXES.map((ax) => (
+                  {QWEN4_AXES.map(ax => (
                     <div
                       key={ax.id}
                       style={{
@@ -386,7 +501,7 @@ export default function EcosystemShowdownSheet() {
                       overflow: "visible",
                     }}
                   >
-                    {[0, 25, 50, 75, 100].map((x) => (
+                    {[0, 25, 50, 75, 100].map(x => (
                       <line
                         key={x}
                         x1={x}
@@ -429,7 +544,7 @@ export default function EcosystemShowdownSheet() {
                     return (
                       <div key={`dots-${ax.id}`}>
                         {/* Muted peer dots */}
-                        {COMPETITORS.map((c) => {
+                        {COMPETITORS.map(c => {
                           const val = c.vals[ax.id];
                           if (val === null) return null;
                           const isSel = c.id === selectedComp;
@@ -477,7 +592,7 @@ export default function EcosystemShowdownSheet() {
 
                 {/* Right column: kern exact value + rank */}
                 <div className="mono" style={{ display: "flex", flexDirection: "column" }}>
-                  {QWEN4_AXES.map((ax) => (
+                  {QWEN4_AXES.map(ax => (
                     <div
                       key={`val-${ax.id}`}
                       style={{
@@ -524,22 +639,44 @@ export default function EcosystemShowdownSheet() {
               alignItems: "center",
             }}
           >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontWeight: 600, color: "var(--ink)" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--data-navy)", display: "inline-block" }} />
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                fontWeight: 600,
+                color: "var(--ink)",
+              }}
+            >
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: "var(--data-navy)",
+                  display: "inline-block",
+                }}
+              />
               {activeComp.name}:
             </span>
-            {QWEN4_AXES.map((ax) => (
+            {QWEN4_AXES.map(ax => (
               <span key={`cmp-${ax.id}`}>
                 {ax.label}{" "}
-                <strong style={{ color: "var(--ink)" }}>{fmtVal(ax, activeComp.vals[ax.id])}</strong>
+                <strong style={{ color: "var(--ink)" }}>
+                  {fmtVal(ax, activeComp.vals[ax.id])}
+                </strong>
               </span>
             ))}
           </div>
 
-          <div className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)", lineHeight: 1.45 }}>
+          <div
+            className="mono"
+            style={{ fontSize: "10.5px", color: "var(--ink-3)", lineHeight: 1.45 }}
+          >
             <strong style={{ color: "var(--ink-2)" }}>Honest trade-off:</strong> Staggered C4{" "}
             <code>max_gap_s</code> is 4.45 s under default <code>max_chunk=4096</code> (tunable via{" "}
-            <code>--chunk 2048</code>/<code>1024</code> without recompiling); warm zero-JIT startup is 4.3–5.0 s.
+            <code>--chunk 2048</code>/<code>1024</code> without recompiling); warm zero-JIT startup
+            is 4.3–5.0 s.
           </div>
         </div>
       )}
@@ -571,22 +708,46 @@ export default function EcosystemShowdownSheet() {
             }}
           >
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "9px", height: "9px", background: "var(--data-green)", display: "inline-block", borderRadius: "1px" }} />
+              <span
+                style={{
+                  width: "9px",
+                  height: "9px",
+                  background: "var(--data-green)",
+                  display: "inline-block",
+                  borderRadius: "1px",
+                }}
+              />
               <strong>kern master@cfb6693</strong> (W4/FP6 + Tree-4)
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "9px", height: "9px", background: "var(--data-teal)", display: "inline-block", borderRadius: "1px" }} />
+              <span
+                style={{
+                  width: "9px",
+                  height: "9px",
+                  background: "var(--data-teal)",
+                  display: "inline-block",
+                  borderRadius: "1px",
+                }}
+              />
               kern Stage 2 (FP8 linear)
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "9px", height: "9px", background: "var(--data-slate)", display: "inline-block", borderRadius: "1px" }} />
+              <span
+                style={{
+                  width: "9px",
+                  height: "9px",
+                  background: "var(--data-slate)",
+                  display: "inline-block",
+                  borderRadius: "1px",
+                }}
+              />
               Full Fixed SGLang (Humming + FP8 + MTP-3)
             </span>
           </div>
 
           {/* 5 Grouped Metric Rows */}
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            {LING3_ROWS.map((row) => (
+            {LING3_ROWS.map(row => (
               <div key={row.label} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                 <div
                   style={{
@@ -598,8 +759,13 @@ export default function EcosystemShowdownSheet() {
                   }}
                 >
                   <div>
-                    <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)" }}>{row.label}</span>
-                    <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)", marginLeft: "6px" }}>
+                    <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)" }}>
+                      {row.label}
+                    </span>
+                    <span
+                      className="mono"
+                      style={{ fontSize: "10.5px", color: "var(--ink-3)", marginLeft: "6px" }}
+                    >
                       {row.sublabel}
                     </span>
                   </div>
@@ -619,7 +785,12 @@ export default function EcosystemShowdownSheet() {
                 {/* 3 stacked thin bars */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                   {[
-                    { pct: row.finalPct, val: row.finalLabel, color: "var(--data-green)", bold: true },
+                    {
+                      pct: row.finalPct,
+                      val: row.finalLabel,
+                      color: "var(--data-green)",
+                      bold: true,
+                    },
                     { pct: row.s2Pct, val: row.s2Label, color: "var(--data-teal)", bold: false },
                     { pct: row.sglPct, val: row.sglLabel, color: "var(--data-slate)", bold: false },
                   ].map((b, bi) => (
@@ -676,11 +847,12 @@ export default function EcosystemShowdownSheet() {
               color: "var(--ink-2)",
             }}
           >
-            <strong style={{ color: "var(--ink)" }}>Honest caveat (shared-prefix TTFT):</strong> SGLang leads 5-shot
-            shared-prefix TTFT at <strong>211–229 ms</strong> vs. <code>kern</code>&apos;s <strong>345–357 ms</strong>{" "}
-            via its 256-token Mamba Radix Cache (uncached SGLang is 372 ms). Each <code>kern</code> speculative round
-            executes as 1 unified CUDA Graph (635 kernels, 0 eager, 0.56% idle) vs. SGLang&apos;s 2 graphs + 139 eager
-            kernels + 71 memcpys.
+            <strong style={{ color: "var(--ink)" }}>Honest caveat (shared-prefix TTFT):</strong>{" "}
+            SGLang leads 5-shot shared-prefix TTFT at <strong>211–229 ms</strong> vs.{" "}
+            <code>kern</code>&apos;s <strong>345–357 ms</strong> via its 256-token Mamba Radix Cache
+            (uncached SGLang is 372 ms). Each <code>kern</code> speculative round executes as 1
+            unified CUDA Graph (635 kernels, 0 eager, 0.56% idle) vs. SGLang&apos;s 2 graphs + 139
+            eager kernels + 71 memcpys.
           </div>
         </div>
       )}

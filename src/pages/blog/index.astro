@@ -16,6 +16,7 @@ const posts = (await getCollection("blog")).sort((a, b) => {
   return a.id.localeCompare(b.id);
 });
 ---
+
 <BaseLayout
   title="Blog"
   description="Engineering posts on inference systems, autonomous optimization, and reproducible hardware results from KernML."
@@ -28,32 +29,44 @@ const posts = (await getCollection("blog")).sort((a, b) => {
           Blog
         </h1>
         <p style="font-family: var(--font-serif); font-size: 18.5px; line-height: 1.62; color: var(--ink-3); margin: 0;">
-          Engineering posts on inference systems, autonomous optimization, and reproducible hardware results.
+          Engineering posts on inference systems, autonomous optimization, and reproducible hardware
+          results.
         </p>
       </header>
 
       <div style="border-top: 1.5px solid var(--ink);">
-        {posts.map((post) => (
+        {posts.map(post => (
           <a
             href={`/blog/${post.id}`}
             class="blog-entry"
             style="display: block; text-decoration: none; padding: 28px 0; border-bottom: 1px solid var(--rule);"
           >
             <div style="font-size: 13px; color: var(--ink-3); margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-              <time datetime={post.data.date} style="color: var(--ink-2); font-variant-numeric: tabular-nums;">{formatDate(post.data.date)}</time>
+              <time
+                datetime={post.data.date}
+                style="color: var(--ink-2); font-variant-numeric: tabular-nums;"
+              >
+                {formatDate(post.data.date)}
+              </time>
               <span>·</span>
               <span>{post.data.category}</span>
               <span>·</span>
               <span>{post.data.readingTime}</span>
             </div>
 
-            <h2 class="blog-entry-title" style="font-size: 21.5px; font-weight: 630; letter-spacing: -0.024em; line-height: 1.3; margin: 0 0 8px; color: var(--ink);">
+            <h2
+              class="blog-entry-title"
+              style="font-size: 21.5px; font-weight: 630; letter-spacing: -0.024em; line-height: 1.3; margin: 0 0 8px; color: var(--ink);"
+            >
               {post.data.title}
             </h2>
             <p style="font-family: var(--font-serif); font-size: 17px; line-height: 1.66; color: var(--ink-2); margin: 0 0 10px;">
               {post.data.summary}
             </p>
-            <span class="blog-read-link" style="font-size: 13px; font-weight: 550; color: var(--ink);">
+            <span
+              class="blog-read-link"
+              style="font-size: 13px; font-weight: 550; color: var(--ink);"
+            >
               Read post →
             </span>
           </a>

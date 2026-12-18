@@ -173,19 +173,34 @@ export default function EdgeShowdownSheet() {
         }}
       >
         <div style={{ minWidth: 0, flex: "1 1 240px" }}>
-          <div className="mono" style={{ fontSize: "11px", color: "var(--ink-3)", letterSpacing: "0.02em" }}>
+          <div
+            className="mono"
+            style={{ fontSize: "11px", color: "var(--ink-3)", letterSpacing: "0.02em" }}
+          >
             Figure 3 · Four-Engine RTX 4090 Showdown (bs = 1)
           </div>
-          <div style={{ fontSize: "15px", fontWeight: 650, color: "var(--ink)", marginTop: "3px", lineHeight: 1.3 }}>
+          <div
+            style={{
+              fontSize: "15px",
+              fontWeight: 650,
+              color: "var(--ink)",
+              marginTop: "3px",
+              lineHeight: 1.3,
+            }}
+          >
             {tab === "decode"
               ? "Single-Stream Decode Throughput & GSM8K-200 Verification"
               : tab === "ttft"
-              ? "Interactive & Prefix-Cached Follow-Up TTFT (Log Scale, Lower Is Better)"
-              : "Peak VRAM, Host RSS Footprint & Cold Boot Latency"}
+                ? "Interactive & Prefix-Cached Follow-Up TTFT (Log Scale, Lower Is Better)"
+                : "Peak VRAM, Host RSS Footprint & Cold Boot Latency"}
           </div>
         </div>
 
-        <div role="tablist" aria-label="Engine comparison views" style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+        <div
+          role="tablist"
+          aria-label="Engine comparison views"
+          style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}
+        >
           {(
             [
               ["decode", "Decode & GSM8K"],
@@ -232,10 +247,17 @@ export default function EdgeShowdownSheet() {
           color: "var(--ink-2)",
         }}
       >
-        {ENGINES.map((e) => (
+        {ENGINES.map(e => (
           <span key={e.id} style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: e.color }} />
-            <span style={{ fontWeight: e.id === "kern" ? 650 : 450, color: e.id === "kern" ? "var(--ink)" : "var(--ink-2)" }}>
+            <span
+              style={{ width: "10px", height: "10px", borderRadius: "2px", background: e.color }}
+            />
+            <span
+              style={{
+                fontWeight: e.id === "kern" ? 650 : 450,
+                color: e.id === "kern" ? "var(--ink)" : "var(--ink-2)",
+              }}
+            >
               {e.name}
             </span>
           </span>
@@ -246,14 +268,26 @@ export default function EdgeShowdownSheet() {
       {tab === "decode" && (
         <div>
           <div style={{ display: "grid", gap: "12px" }}>
-            {DECODE_GROUPS.map((g) => (
+            {DECODE_GROUPS.map(g => (
               <div key={g.label}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px", marginBottom: "4px" }}>
-                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)" }}>{g.label}</span>
-                  <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>{g.sub}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    gap: "8px",
+                    marginBottom: "4px",
+                  }}
+                >
+                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)" }}>
+                    {g.label}
+                  </span>
+                  <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>
+                    {g.sub}
+                  </span>
                 </div>
                 <div style={{ display: "grid", gap: "3px" }}>
-                  {ENGINES.map((e) => {
+                  {ENGINES.map(e => {
                     const val = g.vals[e.id];
                     const pct = (val / g.max) * 100;
                     const plainPct = (e.plainM1 / g.max) * 100;
@@ -268,10 +302,25 @@ export default function EdgeShowdownSheet() {
                           gap: "8px",
                         }}
                       >
-                        <span className="mono" style={{ fontSize: "10.5px", color: isKern ? "var(--ink)" : "var(--ink-3)", fontWeight: isKern ? 650 : 400 }}>
+                        <span
+                          className="mono"
+                          style={{
+                            fontSize: "10.5px",
+                            color: isKern ? "var(--ink)" : "var(--ink-3)",
+                            fontWeight: isKern ? 650 : 400,
+                          }}
+                        >
                           {e.name}
                         </span>
-                        <div style={{ position: "relative", height: "10px", background: "var(--paper-elevated)", borderRadius: "2px", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            position: "relative",
+                            height: "10px",
+                            background: "var(--paper-elevated)",
+                            borderRadius: "2px",
+                            overflow: "hidden",
+                          }}
+                        >
                           <div
                             style={{
                               width: `${pct.toFixed(1)}%`,
@@ -295,7 +344,15 @@ export default function EdgeShowdownSheet() {
                             }}
                           />
                         </div>
-                        <span className="mono" style={{ fontSize: "11px", textAlign: "right", fontWeight: isKern ? 700 : 450, color: isKern ? "var(--ink)" : "var(--ink-2)" }}>
+                        <span
+                          className="mono"
+                          style={{
+                            fontSize: "11px",
+                            textAlign: "right",
+                            fontWeight: isKern ? 700 : 450,
+                            color: isKern ? "var(--ink)" : "var(--ink-2)",
+                          }}
+                        >
                           {val.toFixed(1)}
                         </span>
                       </div>
@@ -317,7 +374,7 @@ export default function EdgeShowdownSheet() {
               borderTop: "1px solid var(--rule)",
             }}
           >
-            {ENGINES.map((e) => (
+            {ENGINES.map(e => (
               <div
                 key={e.id}
                 style={{
@@ -330,17 +387,33 @@ export default function EdgeShowdownSheet() {
                 <div className="mono" style={{ fontSize: "11px", fontWeight: 650, color: e.color }}>
                   {e.name}
                 </div>
-                <div className="mono" style={{ fontSize: "11px", color: "var(--ink)", marginTop: "2px" }}>
+                <div
+                  className="mono"
+                  style={{ fontSize: "11px", color: "var(--ink)", marginTop: "2px" }}
+                >
                   GSM8K: <strong>{e.gsmAcc}</strong> · {e.gsmWall}
                 </div>
-                <div className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)", marginTop: "1px" }}>
+                <div
+                  className="mono"
+                  style={{ fontSize: "10.5px", color: "var(--ink-3)", marginTop: "1px" }}
+                >
                   Plain M=1: {e.plainM1} tok/s
                 </div>
               </div>
             ))}
           </div>
-          <p style={{ fontSize: "11.5px", lineHeight: 1.5, color: "var(--ink-3)", margin: "10px 0 0" }}>
-            Values in <code className="mono">tok/s</code> (<code className="mono">bs = 1</code>, identical on-disk NVFP4 + DFlash2 checkpoints). Vertical white tick inside each bar marks that engine&apos;s non-speculative Plain <code className="mono">M = 1</code> speed.
+          <p
+            style={{
+              fontSize: "11.5px",
+              lineHeight: 1.5,
+              color: "var(--ink-3)",
+              margin: "10px 0 0",
+            }}
+          >
+            Values in <code className="mono">tok/s</code> (<code className="mono">bs = 1</code>,
+            identical on-disk NVFP4 + DFlash2 checkpoints). Vertical white tick inside each bar
+            marks that engine&apos;s non-speculative Plain <code className="mono">M = 1</code>{" "}
+            speed.
           </p>
         </div>
       )}
@@ -349,13 +422,20 @@ export default function EdgeShowdownSheet() {
       {tab === "ttft" && (
         <div>
           <div style={{ display: "grid", gap: "14px" }}>
-            {TTFT_GROUPS.map((g) => (
+            {TTFT_GROUPS.map(g => (
               <div key={g.label}>
-                <div style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--ink)", marginBottom: "5px" }}>
+                <div
+                  style={{
+                    fontSize: "12.5px",
+                    fontWeight: 600,
+                    color: "var(--ink)",
+                    marginBottom: "5px",
+                  }}
+                >
                   {g.label}
                 </div>
                 <div style={{ display: "grid", gap: "4px" }}>
-                  {ENGINES.map((e) => {
+                  {ENGINES.map(e => {
                     const ms = g.vals[e.id];
                     const isKern = e.id === "kern";
                     const isCliff = ms !== null && ms >= 10000;
@@ -369,10 +449,24 @@ export default function EdgeShowdownSheet() {
                           gap: "8px",
                         }}
                       >
-                        <span className="mono" style={{ fontSize: "10.5px", color: isKern ? "var(--ink)" : "var(--ink-3)", fontWeight: isKern ? 650 : 400 }}>
+                        <span
+                          className="mono"
+                          style={{
+                            fontSize: "10.5px",
+                            color: isKern ? "var(--ink)" : "var(--ink-3)",
+                            fontWeight: isKern ? 650 : 400,
+                          }}
+                        >
                           {e.name}
                         </span>
-                        <div style={{ height: "11px", background: "var(--paper-elevated)", borderRadius: "2px", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            height: "11px",
+                            background: "var(--paper-elevated)",
+                            borderRadius: "2px",
+                            overflow: "hidden",
+                          }}
+                        >
                           {ms !== null && (
                             <div
                               style={{
@@ -391,7 +485,14 @@ export default function EdgeShowdownSheet() {
                             fontSize: "11px",
                             textAlign: "right",
                             fontWeight: isKern || isCliff ? 700 : 450,
-                            color: ms === null ? "var(--ink-4)" : isCliff ? "var(--data-rust)" : isKern ? "var(--data-green)" : "var(--ink-2)",
+                            color:
+                              ms === null
+                                ? "var(--ink-4)"
+                                : isCliff
+                                  ? "var(--data-rust)"
+                                  : isKern
+                                    ? "var(--data-green)"
+                                    : "var(--ink-2)",
                           }}
                         >
                           {fmtMs(ms)}
@@ -403,8 +504,19 @@ export default function EdgeShowdownSheet() {
               </div>
             ))}
           </div>
-          <p style={{ fontSize: "12px", lineHeight: 1.55, color: "var(--ink-3)", margin: "12px 0 0" }}>
-            Logarithmic scale from <code className="mono">10 ms</code> to <code className="mono">200 s</code>. <code className="mono">kern-edge</code> keeps every follow-up under <strong>150 ms</strong> through 512K via DRAM prefix caching; <code className="mono">Extensa</code> recomputes long follow-ups (<code className="mono">41.7 s / 125.8 s</code>).
+          <p
+            style={{
+              fontSize: "12px",
+              lineHeight: 1.55,
+              color: "var(--ink-3)",
+              margin: "12px 0 0",
+            }}
+          >
+            Logarithmic scale from <code className="mono">10 ms</code> to{" "}
+            <code className="mono">200 s</code>. <code className="mono">kern-edge</code> keeps every
+            follow-up under <strong>150 ms</strong> through 512K via DRAM prefix caching;{" "}
+            <code className="mono">Extensa</code> recomputes long follow-ups (
+            <code className="mono">41.7 s / 125.8 s</code>).
           </p>
         </div>
       )}
@@ -413,7 +525,7 @@ export default function EdgeShowdownSheet() {
       {tab === "footprint" && (
         <div>
           <div style={{ display: "grid", gap: "12px" }}>
-            {ENGINES.map((e) => {
+            {ENGINES.map(e => {
               const isKern = e.id === "kern";
               return (
                 <div
@@ -425,30 +537,92 @@ export default function EdgeShowdownSheet() {
                     padding: "10px 12px",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px", marginBottom: "7px" }}>
-                    <span className="mono" style={{ fontSize: "12.5px", fontWeight: 700, color: e.color }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "baseline",
+                      gap: "8px",
+                      marginBottom: "7px",
+                    }}
+                  >
+                    <span
+                      className="mono"
+                      style={{ fontSize: "12.5px", fontWeight: 700, color: e.color }}
+                    >
                       {e.name}
                     </span>
                     <span className="mono" style={{ fontSize: "11px", color: "var(--ink-3)" }}>
-                      Cold boot: <strong style={{ color: "var(--ink)" }}>{e.boot.toFixed(2)} s</strong>
+                      Cold boot:{" "}
+                      <strong style={{ color: "var(--ink)" }}>{e.boot.toFixed(2)} s</strong>
                     </span>
                   </div>
 
                   {/* Peak VRAM out of 24 GiB */}
-                  <div style={{ display: "grid", gridTemplateColumns: "68px minmax(0, 1fr) 86px", alignItems: "center", gap: "8px", marginBottom: "5px" }}>
-                    <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>Peak VRAM</span>
-                    <div style={{ position: "relative", height: "10px", background: "var(--paper-elevated)", borderRadius: "2px", overflow: "hidden" }}>
-                      <div style={{ width: `${(e.vram / 24.0) * 100}%`, height: "100%", background: e.color, borderRadius: "2px" }} />
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "68px minmax(0, 1fr) 86px",
+                      alignItems: "center",
+                      gap: "8px",
+                      marginBottom: "5px",
+                    }}
+                  >
+                    <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>
+                      Peak VRAM
+                    </span>
+                    <div
+                      style={{
+                        position: "relative",
+                        height: "10px",
+                        background: "var(--paper-elevated)",
+                        borderRadius: "2px",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${(e.vram / 24.0) * 100}%`,
+                          height: "100%",
+                          background: e.color,
+                          borderRadius: "2px",
+                        }}
+                      />
                     </div>
-                    <span className="mono" style={{ fontSize: "11px", textAlign: "right", fontWeight: isKern ? 700 : 450, color: "var(--ink)" }}>
+                    <span
+                      className="mono"
+                      style={{
+                        fontSize: "11px",
+                        textAlign: "right",
+                        fontWeight: isKern ? 700 : 450,
+                        color: "var(--ink)",
+                      }}
+                    >
                       {e.vram.toFixed(2)} / 24 G
                     </span>
                   </div>
 
                   {/* Peak Host RSS out of 50 GiB */}
-                  <div style={{ display: "grid", gridTemplateColumns: "68px minmax(0, 1fr) 86px", alignItems: "center", gap: "8px" }}>
-                    <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>Host RSS</span>
-                    <div style={{ position: "relative", height: "10px", background: "var(--paper-elevated)", borderRadius: "2px", overflow: "hidden" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "68px minmax(0, 1fr) 86px",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)" }}>
+                      Host RSS
+                    </span>
+                    <div
+                      style={{
+                        position: "relative",
+                        height: "10px",
+                        background: "var(--paper-elevated)",
+                        borderRadius: "2px",
+                        overflow: "hidden",
+                      }}
+                    >
                       <div
                         style={{
                           width: `${(e.rssRaw / 50.0) * 100}%`,
@@ -472,10 +646,14 @@ export default function EdgeShowdownSheet() {
                         />
                       )}
                     </div>
-                    <span className="mono" style={{ fontSize: "11px", textAlign: "right", color: "var(--ink-2)" }}>
+                    <span
+                      className="mono"
+                      style={{ fontSize: "11px", textAlign: "right", color: "var(--ink-2)" }}
+                    >
                       {e.rssKew ? (
                         <span>
-                          <strong style={{ color: "var(--data-green)" }}>{e.rssKew}G</strong> <span style={{ color: "var(--ink-3)" }}>({e.rssRaw}G)</span>
+                          <strong style={{ color: "var(--data-green)" }}>{e.rssKew}G</strong>{" "}
+                          <span style={{ color: "var(--ink-3)" }}>({e.rssRaw}G)</span>
                         </span>
                       ) : (
                         `${e.rssRaw.toFixed(1)} GiB`
@@ -486,8 +664,18 @@ export default function EdgeShowdownSheet() {
               );
             })}
           </div>
-          <p style={{ fontSize: "12px", lineHeight: 1.55, color: "var(--ink-3)", margin: "10px 0 0" }}>
-            <code className="mono">kern-edge</code> has the lowest peak VRAM (<strong>22.45 GiB</strong>). Packing the derived weights into a read-only <code className="mono">.kew</code> file cuts host RSS from <code className="mono">45.6 GiB</code> (raw safetensors) to <strong>17.7 GiB</strong>.
+          <p
+            style={{
+              fontSize: "12px",
+              lineHeight: 1.55,
+              color: "var(--ink-3)",
+              margin: "10px 0 0",
+            }}
+          >
+            <code className="mono">kern-edge</code> has the lowest peak VRAM (
+            <strong>22.45 GiB</strong>). Packing the derived weights into a read-only{" "}
+            <code className="mono">.kew</code> file cuts host RSS from{" "}
+            <code className="mono">45.6 GiB</code> (raw safetensors) to <strong>17.7 GiB</strong>.
           </p>
         </div>
       )}

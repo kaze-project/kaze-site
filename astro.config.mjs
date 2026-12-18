@@ -12,7 +12,7 @@ export default defineConfig({
     mdx(),
     react(),
     sitemap({
-      filter: (page) => !page.endsWith("/404"),
+      filter: page => !page.endsWith("/404"),
     }),
   ],
   markdown: {

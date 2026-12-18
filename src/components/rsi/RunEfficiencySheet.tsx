@@ -85,8 +85,16 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
           >
             Time &amp; Token Efficiency Breakdown · {runLabel}
           </div>
-          <div style={{ fontSize: "12.5px", color: "var(--ink-3)", marginTop: "2px", lineHeight: 1.45 }}>
-            Wall-clock share by category (left) and ranked session/subagent segments sorted longest → shortest (right)
+          <div
+            style={{
+              fontSize: "12.5px",
+              color: "var(--ink-3)",
+              marginTop: "2px",
+              lineHeight: 1.45,
+            }}
+          >
+            Wall-clock share by category (left) and ranked session/subagent segments sorted longest
+            → shortest (right)
           </div>
         </div>
 
@@ -108,8 +116,8 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
             <>
               <span style={{ color: "var(--ink-4)" }}>·</span>
               <span>
-                <strong style={{ color: "var(--ink)" }}>{efficiency.nonCachedM.toFixed(2)}M</strong> non-cached tokens (
-                {telemetry.cacheHitPct.toFixed(1)}% cache hit)
+                <strong style={{ color: "var(--ink)" }}>{efficiency.nonCachedM.toFixed(2)}M</strong>{" "}
+                non-cached tokens ({telemetry.cacheHitPct.toFixed(1)}% cache hit)
               </span>
             </>
           ) : (
@@ -173,7 +181,7 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                 width={size}
                 height={size}
                 role="img"
-                aria-label={`Wall-clock category donut for ${runLabel}: ${cats.map((c) => `${c.label} ${c.pct}%`).join(", ")}`}
+                aria-label={`Wall-clock category donut for ${runLabel}: ${cats.map(c => `${c.label} ${c.pct}%`).join(", ")}`}
                 style={{ flexShrink: 0, display: "block", overflow: "visible" }}
               >
                 <circle
@@ -186,7 +194,7 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                   opacity="0.45"
                 />
                 <g transform={`rotate(-90 ${cx} ${cy})`}>
-                  {arcs.map((a) => {
+                  {arcs.map(a => {
                     const isActive = activeCatIdx === a.idx;
                     const dimmed = activeCatIdx !== null && !isActive;
                     return (
@@ -201,10 +209,13 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                         strokeDasharray={`${a.dashLen.toFixed(2)} ${circ.toFixed(2)}`}
                         strokeDashoffset={a.offset.toFixed(2)}
                         opacity={dimmed ? 0.35 : 0.94}
-                        style={{ cursor: "pointer", transition: "opacity 0.15s ease, stroke-width 0.15s ease" }}
+                        style={{
+                          cursor: "pointer",
+                          transition: "opacity 0.15s ease, stroke-width 0.15s ease",
+                        }}
                         onMouseEnter={() => setActiveCatIdx(a.idx)}
                         onMouseLeave={() => setActiveCatIdx(null)}
-                        onClick={() => setActiveCatIdx((prev) => (prev === a.idx ? null : a.idx))}
+                        onClick={() => setActiveCatIdx(prev => (prev === a.idx ? null : a.idx))}
                       >
                         <title>{`${a.label}: ${fmtDur(a.seconds)} (${a.pct}%)`}</title>
                       </circle>
@@ -245,7 +256,7 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                       type="button"
                       onMouseEnter={() => setActiveCatIdx(idx)}
                       onMouseLeave={() => setActiveCatIdx(null)}
-                      onClick={() => setActiveCatIdx((prev) => (prev === idx ? null : idx))}
+                      onClick={() => setActiveCatIdx(prev => (prev === idx ? null : idx))}
                       aria-pressed={isActive}
                       style={{
                         display: "flex",
@@ -262,7 +273,14 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                         fontFamily: "var(--font-sans)",
                       }}
                     >
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "7px", minWidth: 0 }}>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "7px",
+                          minWidth: 0,
+                        }}
+                      >
                         <span
                           style={{
                             width: "8px",
@@ -288,7 +306,9 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                         }}
                       >
                         {fmtDur(c.seconds)}{" "}
-                        <span style={{ color: "var(--ink-3)", fontWeight: 400 }}>({c.pct.toFixed(1)}%)</span>
+                        <span style={{ color: "var(--ink-3)", fontWeight: 400 }}>
+                          ({c.pct.toFixed(1)}%)
+                        </span>
                       </span>
                     </button>
                   );
@@ -327,22 +347,38 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                 }}
               >
                 <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>Uncached Input</span>
-                  <strong style={{ color: "var(--ink)" }}>{telemetry.uncachedInputM.toFixed(2)}M</strong>{" "}
-                  <span style={{ color: "var(--ink-3)" }}>({telemetry.cacheReadM.toFixed(1)}M cached)</span>
+                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
+                    Uncached Input
+                  </span>
+                  <strong style={{ color: "var(--ink)" }}>
+                    {telemetry.uncachedInputM.toFixed(2)}M
+                  </strong>{" "}
+                  <span style={{ color: "var(--ink-3)" }}>
+                    ({telemetry.cacheReadM.toFixed(1)}M cached)
+                  </span>
                 </div>
                 <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>Prompt Cache Hit</span>
-                  <strong style={{ color: "var(--ink)" }}>{telemetry.cacheHitPct.toFixed(1)}%</strong>{" "}
+                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
+                    Prompt Cache Hit
+                  </span>
+                  <strong style={{ color: "var(--ink)" }}>
+                    {telemetry.cacheHitPct.toFixed(1)}%
+                  </strong>{" "}
                   <span style={{ color: "var(--ink-3)" }}>({efficiency.compactions} compact)</span>
                 </div>
                 <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>Output Tokens</span>
+                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
+                    Output Tokens
+                  </span>
                   <strong style={{ color: "var(--ink)" }}>{telemetry.outputK.toFixed(1)}K</strong>{" "}
-                  <span style={{ color: "var(--ink-3)" }}>({efficiency.nonCachedM.toFixed(2)}M non-cached)</span>
+                  <span style={{ color: "var(--ink-3)" }}>
+                    ({efficiency.nonCachedM.toFixed(2)}M non-cached)
+                  </span>
                 </div>
                 <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>Agent Activity</span>
+                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
+                    Agent Activity
+                  </span>
                   <strong style={{ color: "var(--ink)" }}>{telemetry.turns}</strong> turns ·{" "}
                   <strong style={{ color: "var(--ink)" }}>{telemetry.rawToolCalls}</strong> tools
                 </div>
@@ -361,7 +397,8 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                 color: "var(--ink-3)",
               }}
             >
-              Pre-telemetry run (2026-08-31): wall-clock segments reflect verified UTC bring-up timestamps; LLM token counters were not recorded for this earlier session.
+              Pre-telemetry run (2026-08-31): wall-clock segments reflect verified UTC bring-up
+              timestamps; LLM token counters were not recorded for this earlier session.
             </div>
           )}
         </div>
@@ -388,13 +425,21 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
             <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)", minWidth: 0 }}>
               Ranked Execution Segments (Longest → Shortest)
             </span>
-            <span className="mono" style={{ fontSize: "10.5px", color: "var(--ink-3)", flexShrink: 0, whiteSpace: "nowrap" }}>
+            <span
+              className="mono"
+              style={{
+                fontSize: "10.5px",
+                color: "var(--ink-3)",
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+              }}
+            >
               share of {fmtDur(totalSec)}
             </span>
           </div>
 
           <div style={{ display: "grid", gap: "10px" }}>
-            {segs.map((seg) => {
+            {segs.map(seg => {
               const barColor = CAT_COLOR[seg.category] || "var(--data-teal)";
               const widthPct = Math.max(2, Math.min(100, seg.pct));
               return (
@@ -408,7 +453,15 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                       fontSize: "12px",
                     }}
                   >
-                    <span style={{ color: "var(--ink)", fontWeight: 550, minWidth: 0, flex: "1 1 auto", lineHeight: 1.35 }}>
+                    <span
+                      style={{
+                        color: "var(--ink)",
+                        fontWeight: 550,
+                        minWidth: 0,
+                        flex: "1 1 auto",
+                        lineHeight: 1.35,
+                      }}
+                    >
                       {seg.label}
                       {seg.isSubagent && (
                         <span
@@ -440,7 +493,9 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                       }}
                     >
                       {fmtDur(seg.seconds)}{" "}
-                      <span style={{ color: "var(--ink-3)", fontWeight: 400 }}>({seg.pct.toFixed(1)}%)</span>
+                      <span style={{ color: "var(--ink-3)", fontWeight: 400 }}>
+                        ({seg.pct.toFixed(1)}%)
+                      </span>
                     </span>
                   </div>
 
@@ -474,7 +529,8 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                   >
                     {efficiency.hasTokenTelemetry && seg.tools > 0 && (
                       <span style={{ color: "var(--ink-2)" }}>
-                        {seg.tools} tools · {seg.uncachedK.toFixed(0)}K in · {seg.outputK.toFixed(0)}K out —{" "}
+                        {seg.tools} tools · {seg.uncachedK.toFixed(0)}K in ·{" "}
+                        {seg.outputK.toFixed(0)}K out —{" "}
                       </span>
                     )}
                     <span>{seg.note}</span>

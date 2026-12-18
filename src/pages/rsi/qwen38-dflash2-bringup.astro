@@ -1,15 +1,19 @@
 ---
 import RsiRunLayout from "../../layouts/RsiRunLayout.astro";
-import { BringupTimelineSheet, MarginTiesSheet } from "../../components/rsi/BringupObservatorySheet";
+import {
+  BringupTimelineSheet,
+  MarginTiesSheet,
+} from "../../components/rsi/BringupObservatorySheet";
 import RunEfficiencySheet from "../../components/rsi/RunEfficiencySheet";
 import { BRINGUP_TIMELINES } from "../../data/rsi/bringupTimelines";
 
-const qwen38Run = BRINGUP_TIMELINES.find((r) => r.id === "qwen38-dflash2-gb300")!;
+const qwen38Run = BRINGUP_TIMELINES.find(r => r.id === "qwen38-dflash2-gb300")!;
 
 const stats = [
   {
     value: "2h 18m",
-    label: "Wall-clock to verified speculative engine (12:02Z → 14:20Z, surviving two GPU node evictions)",
+    label:
+      "Wall-clock to verified speculative engine (12:02Z → 14:20Z, surviving two GPU node evictions)",
   },
   {
     value: "+49 LoC",
@@ -21,6 +25,7 @@ const stats = [
   },
 ];
 ---
+
 <RsiRunLayout
   title="Qwen3.8-27B + DFlash2 Unattended Bring-Up"
   description="Minute-by-minute timeline, stage efficiency breakdown, and 1,000-step BF16 logit margin verification for bringing up Qwen3.8-27B + DFlash2 in 2h 18m."
@@ -50,15 +55,27 @@ const stats = [
   <section class="prose-col prose">
     <h2>Two captures in, two manifests out</h2>
     <p>
-      Starting from a written brief with environment paths filled in, the agent captured kernel launches from reference vLLM 0.28 runs (200 cubins for target, 173 for speculative), pinned 25 device binaries by SHA-256, hand-wrote 6 small glue kernels (&lt;150 lines each), and emitted <code>gen_qwen35.py</code> (1,417 lines) generating both <code>qwen3.8-27b.json</code> and <code>qwen3.8-27b-dflash2.json</code>.
+      Starting from a written brief with environment paths filled in, the agent captured kernel
+      launches from reference vLLM 0.28 runs (200 cubins for target, 173 for speculative), pinned 25
+      device binaries by SHA-256, hand-wrote 6 small glue kernels (&lt;150 lines each), and emitted{" "}
+      <code>gen_qwen35.py</code> (1,417 lines) generating both <code>qwen3.8-27b.json</code> and{" "}
+      <code>qwen3.8-27b-dflash2.json</code>.
     </p>
     <p>
-      The only 49 lines added to <code>kern</code> itself were model-agnostic primitives: fixed-size state buffers (<code>State.bytes</code>), static offset bounds checking, multi-shard safetensors loading, and speculative block-size metadata. Under DFlash2 speculation, each GDN recurrent layer keeps 8 checkpoint pages (one per verified row); the next round simply resumes from the last accepted row and overwrites rejected pages—zero rollback kernels required.
+      The only 49 lines added to <code>kern</code> itself were model-agnostic primitives: fixed-size
+      state buffers (<code>State.bytes</code>), static offset bounds checking, multi-shard
+      safetensors loading, and speculative block-size metadata. Under DFlash2 speculation, each GDN
+      recurrent layer keeps 8 checkpoint pages (one per verified row); the next round simply resumes
+      from the last accepted row and overwrites rejected pages—zero rollback kernels required.
     </p>
 
     <h2>Every divergence was a BF16 tie</h2>
     <p>
-      Outputs were not bit-identical to the reference stack, so the agent automatically bisected the forward pass (<code>13:20Z–13:37Z</code>). It isolated the discrepancy to a single unpinned cuBLAS GEMM (<code>M=43, N=96</code>) where 4 of 4,128 values differed by 1 ULP due to algorithm selection. At <code>13:37Z</code>, the sole human intervention relaxed the acceptance gate from bit-exactness to near-tie agreement:
+      Outputs were not bit-identical to the reference stack, so the agent automatically bisected the
+      forward pass (<code>13:20Z–13:37Z</code>). It isolated the discrepancy to a single unpinned
+      cuBLAS GEMM (<code>M=43, N=96</code>) where 4 of 4,128 values differed by 1 ULP due to
+      algorithm selection. At <code>13:37Z</code>, the sole human intervention relaxed the
+      acceptance gate from bit-exactness to near-tie agreement:
     </p>
   </section>
 
@@ -92,9 +109,13 @@ const stats = [
           </tr>
           <tr>
             <td>DFlash2 speculative decode</td>
-            <td class="mono"><strong>178 tok/s</strong></td>
+            <td class="mono">
+              <strong>178 tok/s</strong>
+            </td>
             <td class="mono">176 tok/s</td>
-            <td>At parity out of the box (<strong>2.61</strong> vs 2.46 accepted tokens/round).</td>
+            <td>
+              At parity out of the box (<strong>2.61</strong> vs 2.46 accepted tokens/round).
+            </td>
           </tr>
         </tbody>
       </table>
@@ -102,8 +123,22 @@ const stats = [
 
     <div class="prose-col">
       <ul>
-        <li><strong>Scope:</strong> Single GPU, batch 1 bring-up verification across 5 prose prompts × 200 decode steps (1,000 tokens); subsequent multi-batch live-traffic optimization is recorded in the <a href="/rsi/qwen38-vllm-overnight">Overnight RSI Loop →</a>.</li>
-        <li><strong>Published package:</strong> Manifests and SHA-256 cubins are archived at <a href="https://huggingface.co/Pegainfer/kern-qwen38-sm103" target="_blank" rel="noopener"><code>Pegainfer/kern-qwen38-sm103</code> ↗</a>.</li>
+        <li>
+          <strong>Scope:</strong> Single GPU, batch 1 bring-up verification across 5 prose prompts ×
+          200 decode steps (1,000 tokens); subsequent multi-batch live-traffic optimization is
+          recorded in the <a href="/rsi/qwen38-vllm-overnight">Overnight RSI Loop →</a>.
+        </li>
+        <li>
+          <strong>Published package:</strong> Manifests and SHA-256 cubins are archived at{" "}
+          <a
+            href="https://huggingface.co/Pegainfer/kern-qwen38-sm103"
+            target="_blank"
+            rel="noopener"
+          >
+            <code>Pegainfer/kern-qwen38-sm103</code> ↗
+          </a>
+          .
+        </li>
       </ul>
     </div>
   </section>
