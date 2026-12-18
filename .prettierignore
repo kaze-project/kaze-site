@@ -12,5 +12,6 @@
 !README.md
 !AGENTS.md
 
-# Preserve hand-authored MDX math and component spacing
+# Preserve hand-authored MDX math/spacing and compact trace telemetry JSON
 *.mdx
+src/content/rsi/*/trace.json

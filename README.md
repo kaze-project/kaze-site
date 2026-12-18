@@ -23,8 +23,9 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 
 - `src/pages/` — Top-level routes (`/`, `/rsi`, `/blog`, `/docs`), custom `404`, and dynamic run/post templates
 - `src/content/blog/` — MDX blog posts validated by `src/content.config.ts`
+- `src/content/rsi/` — Self-contained RSI run records (`<slug>/{index.mdx,trace.json}`) and submission contract (`TEMPLATE.md`)
 - `src/components/{blog,rsi}/` — Interactive graph-paper React figures and trajectory players
-- `src/data/rsi/` — Typed trajectory timelines, overnight benchmarks, and experiment catalog
+- `src/data/rsi/contract.ts` — Strict Zod schemas and eager trace loader for all RSI tracks
 - `src/layouts/` & `src/styles/` — Shared chrome (`BaseLayout`, `EssayLayout`, `RsiRunLayout`) and `editorial.css`
 - `public/` — Favicons, OG social card, `robots.txt`, and adaptive light/dark brand lockups (`public/brand/`)
 

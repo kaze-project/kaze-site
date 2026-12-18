@@ -16,4 +16,39 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const rsi = defineCollection({
+  loader: glob({ pattern: "*/index.mdx", base: "./src/content/rsi" }),
+  schema: z.object({
+    track: z.enum(["bringup", "optimize", "arena"]),
+    title: z.string(),
+    shortLabel: z.string(),
+    repo: z.string(),
+    repoLabel: z.string(),
+    runtime: z.string(),
+    targetModel: z.string(),
+    hardware: z.string(),
+    hardwareShort: z.string(),
+    agent: z.string(),
+    autonomy: z.string().optional(),
+    date: z.string(),
+    headlineMetric: z.string(),
+    secondaryMetric: z.string(),
+    summary: z.string(),
+    stats: z
+      .array(
+        z.object({
+          value: z.string(),
+          label: z.string(),
+        })
+      )
+      .length(3),
+    blogPost: z
+      .object({
+        title: z.string(),
+        href: z.string(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { blog, rsi };

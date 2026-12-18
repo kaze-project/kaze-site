@@ -29,7 +29,7 @@ pnpm preview       # Preview production dist/ locally
 - **Clarity & conciseness**: Keep code, prose, and documentation logically structured, direct, and free of filler or redundant abstractions. Remove dead code, unused props, and obsolete branches instead of keeping compatibility leftovers.
 - **Self-contained comments**: Every comment must explain the local contract or non-obvious invariant in plain, concise English. Do not reference chat history, transient tickets, or unrelated files.
 - **Blog frontmatter & headings**: Posts in `src/content/blog/*.mdx` must satisfy `src/content.config.ts` (`category` enum: `Architecture | Optimization | Multimodal`). Keep titles concise and thesis-driven (place detailed metrics in `subtitle`/`summary`), and keep `##`/`###` headings plain text without inline LaTeX so the right-hand TOC renders cleanly.
-- **RSI timeline parity**: Keep bring-up metadata, schema labels, and summaries synchronized across `src/data/rsi/bringupTimelines.ts`, `src/data/rsi/schema.ts`, and `src/pages/docs/index.astro`.
+- **RSI run template**: Each RSI record lives in its own folder under `src/content/rsi/<slug>/` (`index.mdx` + Zod-validated `trace.json`). Follow `src/content/rsi/TEMPLATE.md` when adding Bring-Up, Optimize, or Arena runs; `/rsi` and `/rsi/<slug>` discover folders automatically.
 - **Verification**: Always run `pnpm lint`, `pnpm format:check`, `pnpm check`, and `pnpm build` after changes. For layout, theme, or SVG edits, inspect both light/dark themes and desktop (`1360px+`) / mobile (`375px`) viewports for zero overflow or label overlap.
 
 ## Git Commit Rules
