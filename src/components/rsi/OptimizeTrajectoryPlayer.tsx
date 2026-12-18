@@ -406,6 +406,7 @@ export default function OptimizeTrajectoryPlayer({
     }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
+      url.searchParams.delete("run");
       url.searchParams.set("opt", nextSlug);
       window.history.replaceState({}, "", url.toString());
     }

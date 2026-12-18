@@ -377,6 +377,7 @@ export default function BringupTrajectoryPlayer({
     }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
+      url.searchParams.delete("opt");
       url.searchParams.set("run", nextSlug);
       window.history.replaceState({}, "", url.toString());
     }
