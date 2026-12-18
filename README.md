@@ -12,12 +12,12 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 
 ## Site Topology
 
-| Pillar | Route | Scope |
-| :--- | :--- | :--- |
-| **Philosophy** | `/` | First-principles architecture, flat manifest contract, and shipped model packages |
-| **RSI** | `/rsi` | Interactive bring-up and overnight optimization trajectories with verified gate ledgers |
-| **Blog** | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and multimodal serving |
-| **Docs** | `/docs` | Runtime selection matrix routing to dedicated subdomain manuals (`kern`, `omni`, `edge`) |
+| Pillar         | Route   | Scope                                                                                       |
+| :------------- | :------ | :------------------------------------------------------------------------------------------ |
+| **Philosophy** | `/`     | First-principles architecture, flat manifest contract, and shipped model packages           |
+| **RSI**        | `/rsi`  | Interactive bring-up and overnight optimization trajectories with verified gate ledgers     |
+| **Blog**       | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and multimodal serving |
+| **Docs**       | `/docs` | Runtime selection matrix routing to dedicated subdomain manuals (`kern`, `omni`, `edge`)    |
 
 ## Repository Layout
 
@@ -32,20 +32,22 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:4321
-pnpm check    # Astro + TypeScript static check
-pnpm build    # Static output to dist/
-pnpm preview  # Serve built output locally
+pnpm dev           # http://localhost:4321
+pnpm lint          # ESLint check
+pnpm format:check  # Prettier format check
+pnpm check         # Astro + TypeScript static check
+pnpm build         # Static output to dist/
+pnpm preview       # Serve built output locally
 ```
 
 ## Deployment (Cloudflare Pages)
 
-| Setting | Value |
-| :--- | :--- |
-| Repository | `pegainfer-project/kernml.org` |
-| Build command | `pnpm build` |
-| Build output directory | `dist` |
-| Custom domain | `kernml.org` |
+| Setting                | Value                          |
+| :--------------------- | :----------------------------- |
+| Repository             | `pegainfer-project/kernml.org` |
+| Build command          | `pnpm build`                   |
+| Build output directory | `dist`                         |
+| Custom domain          | `kernml.org`                   |
 
 ## License
 

@@ -8,10 +8,12 @@ Static site built with Astro 5, MDX, React 19 Islands, and KaTeX (`site: https:/
 
 ```bash
 pnpm install
-pnpm dev      # Local dev server (http://localhost:4321)
-pnpm check    # Astro + TypeScript check (must exit with 0 errors, 0 warnings, 0 hints)
-pnpm build    # Production static build into dist/
-pnpm preview  # Preview production dist/ locally
+pnpm dev           # Local dev server (http://localhost:4321)
+pnpm lint          # ESLint check
+pnpm format:check  # Prettier format check (run pnpm format to fix)
+pnpm check         # Astro + TypeScript check (must exit with 0 errors, 0 warnings, 0 hints)
+pnpm build         # Production static build into dist/
+pnpm preview       # Preview production dist/ locally
 ```
 
 ## Architecture & Editorial Invariants
@@ -28,7 +30,7 @@ pnpm preview  # Preview production dist/ locally
 - **Self-contained comments**: Every comment must explain the local contract or non-obvious invariant in plain, concise English. Do not reference chat history, transient tickets, or unrelated files.
 - **Blog frontmatter & headings**: Posts in `src/content/blog/*.mdx` must satisfy `src/content.config.ts` (`category` enum: `Architecture | Optimization | Multimodal`). Keep titles concise and thesis-driven (place detailed metrics in `subtitle`/`summary`), and keep `##`/`###` headings plain text without inline LaTeX so the right-hand TOC renders cleanly.
 - **RSI timeline parity**: Keep bring-up metadata, schema labels, and summaries synchronized across `src/data/rsi/bringupTimelines.ts`, `src/data/rsi/schema.ts`, and `src/pages/docs/index.astro`.
-- **Verification**: Always run `pnpm check` and `pnpm build` after changes. For layout, theme, or SVG edits, inspect both light/dark themes and desktop (`1360px+`) / mobile (`375px`) viewports for zero overflow or label overlap.
+- **Verification**: Always run `pnpm lint`, `pnpm format:check`, `pnpm check`, and `pnpm build` after changes. For layout, theme, or SVG edits, inspect both light/dark themes and desktop (`1360px+`) / mobile (`375px`) viewports for zero overflow or label overlap.
 
 ## Git Commit Rules
 

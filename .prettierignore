@@ -1,0 +1,16 @@
+# Ignore everything by default
+/*
+
+# Format tracked source and configuration files only
+!/src
+!/.github
+!astro.config.mjs
+!eslint.config.js
+!package.json
+!tsconfig.json
+!.prettierrc
+!README.md
+!AGENTS.md
+
+# Preserve hand-authored MDX math and component spacing
+*.mdx
