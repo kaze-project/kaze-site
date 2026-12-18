@@ -1,0 +1,66 @@
+---
+track: "optimize"
+title: "Qwen4-35B + DFlash2 5.45× Heterogeneous Optimization on RTX 4090"
+shortLabel: "Qwen4-35B · RTX 4090"
+repo: "pegainfer-project/kern-edge-qwen4-35b"
+repoLabel: "kern-edge-qwen4-35b"
+runtime: "kern-edge v0.1 · edge-schema v1"
+targetModel: "Qwen4-35B-A3B-NVFP4 + DFlash2 (block=8, 1M ctx)"
+hardware: "1× RTX 4090 24 GB (sm_89) + AVX-512 CPU + NVMe"
+hardwareShort: "RTX 4090 24 GB (sm_89) + AVX-512 CPU + NVMe"
+agent: "Gemini 4 Neon · Antigravity"
+autonomy: "one-shot"
+date: "2026-12-12"
+headlineMetric: "5.45× (+445%)"
+secondaryMetric: "422.3 tok/s GSM8K · 7h 28m"
+summary: "Multi-lane autonomous roofline campaign on RTX 4090: 8 landed commits and 7 gate-rejected attempts raised weighted serve.toml 5.45× (190.2 → 1,038.6 tok/s), lifted full GSM8K-1319 live decode 4.53× to 422.3 tok/s (97.42%), and unlocked elastic 1M-context inference."
+stats:
+  - value: "5.45×"
+    label: "Weighted serve.toml speedup (190.2 → 1,038.6 tok/s · 8 landed)"
+  - value: "422.3 tok/s"
+    label: "Full GSM8K-1319 live decode (4.53× · 97.42% · AL = 5.96)"
+  - value: "10.72M"
+    label: "Non-cached tokens (1.34M / landing · 8h 01m wall · 10h 41m agent)"
+blogPost:
+  title: "Beating the RTX 4090 24 GB Cliff"
+  href: "/blog/rtx4090-24gb-cliff"
+---
+
+## Workload & optimization contract
+
+This autonomous campaign started directly from the verified `kern-edge-qwen4-35b` bring-up baseline (`ae9f61e5`) on a single 24 GB RTX 4090 (`sm_89`, 906 GB/s cold-L2 VRAM, 173.2 TFLOPS BF16, 25.3 GB/s PCIe Gen4×16, 27.3 GB/s GPU-local AVX-512 DRAM, 4.5 GB/s `O_DIRECT` NVMe). Four parallel worker lanes (`gpu-moe`, `qsa-gdn`, `hc-dflash`, `fusion-vmm`) edited disjoint kernel modules while a serialized gatekeeper verified every submission against five non-negotiable gates:
+
+- **Primary objective (`serve.toml`)**: 2-round thermal-prewarmed ABBA geomean across `prefill_1k`, `prefill_4k`, `spec_ctx4k`, `spec_ctx16k`, and `spec_ctx32k` (`+0.50%` minimum gain per micro/macro landing).
+- **Regression guard (`guard.toml`)**: `guard_prefill_256`, `guard_decode_ctx1k`, and `guard_decode_ctx40k` (max `-2.00%` regression allowed; final campaign gained 3.94× with zero regressions).
+- **Anti-drift anchor & sanitizers**: Frozen 17-position bring-up logits anchor (`min_cos = 0.9891`, `max_kl_sym = 0.0323`, 0 top-1 flips), 5/5 bit-exact L1 invariants on both `default` and `spec_decode`, 0 B SASS register spills across all 65 CUDA functions, and zero `memcheck`/`synccheck`/`racecheck` hazards.
+
+Seven candidate submissions were rejected automatically—catching two logit-drift bugs, one `prefill_chunk_invariance` failure, one `-3.84%` guard regression, one negative ABBA delta, one noisy ABBA pair, and one compile error—before merging to main.
+
+## Landed iterations & measured gains
+
+| # | Lane | Commit | Delta | `serve.toml` | Key Change |
+| ---: | :--- | :--- | ---: | ---: | :--- |
+| 1 | `qsa-gdn` | `04be26ab` | +8.05% | 205.95 tok/s | Vectorized QSA indexer (8.9×), sparse GQA attention, GDN batch recurrence |
+| 2 | `gpu-moe` | `626c83de` | +281.43% | 770.46 tok/s | Expert-grouped NVFP4 BF16 MMA + `prmt` unpack + 0-conflict GEMV + bitonic LRU |
+| 3 | `gpu-moe` | `abbb7bcb` | +0.16% | 773.21 tok/s | Keep `assign_cnt <= 8` on Path 1 GEMV for bit-exact `prefill_chunk_invariance` |
+| 4 | `hc-dflash` | `1af586a7` | +7.19% | 828.07 tok/s | Vectorized `uint4` HC/PLE & DFlash2 kernels, 0-spill Cody-Waite RoPE |
+| 5 | `qsa-gdn` | `ee6881f6` | +9.51% | 909.63 tok/s | 2-BF16 MMA GQA-8 attention (6.5×), 128-SM split indexer, 4-way V-split GDN |
+| 6 | `fusion-vmm` | `d7ea59a2` | +8.94% | 990.79 tok/s | Weight `bind` concat (−180 GEMMs), fused HC MMA/router/DFlash2 (−45% graph nodes) |
+| 7 | `fusion-vmm` | `dd4a8dbb` | +4.80% | 1,038.85 tok/s | On-the-fly RoPE, elastic 128K → 1M dual-tier KV/idx, 10,240-slot expert cache (88.8%) |
+| 8 | `gpu-moe` | `3795e135` | +0.01% | 1,038.64 tok/s | Unified 4.7–5.1× AVX-512 CPU MoE (2.52× at 2 GiB VRAM) & offload controls |
+
+| Scenario / Metric | Baseline (`ae9f61e5`) | Optimized (`07fb5a53`) | Speedup |
+| :--- | ---: | ---: | ---: |
+| `prefill_1k` / `prefill_4k` | 3,164 ms / 22,012 ms | 221.1 ms / 894.5 ms | 14.31× / 24.61× |
+| `spec_ctx4k` / `spec_ctx32k` | 45.96 ms / 45.47 ms | 12.67 ms / 12.59 ms | 3.63× / 3.61× |
+| `serve.toml` weighted geomean | 190.28 tok/s | 1,036.36 tok/s | 5.45× (+444.7%) |
+| `guard.toml` weighted geomean | 54.94 tok/s | 216.25 tok/s | 3.94× (0 regressions) |
+| Cold-miss `spec_ctx16k` (`--pre-evict`) | 166.95 ms | 21.60 ms (370.4 raw tok/s) | 7.73× |
+| Elastic `128K` VRAM / `1M` VRAM+DRAM | OOM (40K cap) | 25.68 ms (311.5 tok/s) / 52.85 ms (151.4 tok/s) | Unlocked |
+| Full GSM8K-1319 live decode | 93.27 tok/s (97.65%) | 422.30 tok/s (97.42%, `AL = 5.96`) | 4.53× |
+
+## Caveats & remaining headroom
+
+- **Falsified hypotheses**: Hardware copy-engine `dma` matched UVA's 24.5 GB/s PCIe bandwidth while adding 0.154 ms/step host doorbell latency (−0.93% warm, −2.5% cold). Per-32-dim FP8 KV quantization tripped the frozen logits bound (`max_kl_sym = 0.109 > 0.04`). Fast-math `__expf` and single-BF16 QSA `P @ V` amplified across 40 layers of discrete 256-expert routing (`max_kl_sym = 0.052`) and were rejected in favor of exact IEEE `expf` and 2-BF16 residual `P = P_hi + P_lo`.
+- **Remaining physical bottlenecks at campaign stop**: `prefill_4k` still carried 369.5 ms of random-4K `O_DIRECT` NVMe PLE IOPS overhead, and 11.25% of MoE experts spilled out of VRAM under 88.75% cache residency.
+- **Subsequent rounds**: Moving PLE to host RAM, quantizing dense projections to load-time `Q8_0` b128, and compressing the QSA indexer to FP8 pushed `prefill_4k` to 11,937 tok/s, achieved 100% VRAM expert residency (0.00 GB PCIe cold-miss traffic), and reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/rtx4090-24gb-cliff)).

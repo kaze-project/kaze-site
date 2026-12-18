@@ -1,0 +1,192 @@
+{
+  "track": "optimize",
+  "durationSec": 95640,
+  "durationLabel": "26h 34m",
+  "activeSplitLabel": "21 landed (13 bit-exact + 8 tiered-KL) · 9 rejected · 3 lanes",
+  "workloadSpec": "124B Ling-3.0-Flash serve.toml (20 scenarios) + guard.toml · 46,449-pos frozen anchor · GB10",
+  "headlineVerdict": "−60.4%",
+  "headlineUnit": "2.52× serve.toml (100.2 → 39.7 ms)",
+  "metricLabel": "serve.toml (ms)",
+  "metricUnit": "ms",
+  "direction": "down",
+  "baselineValue": 100.15,
+  "finalValue": 39.68,
+  "baselineLabel": "Bring-up d5227da8",
+  "sparkline": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.428,
+    0.472,
+    0.508,
+    0.518,
+    0.571,
+    0.724,
+    0.762,
+    0.779,
+    0.788,
+    0.794,
+    0.858,
+    0.956,
+    0.973,
+    0.99,
+    0.994,
+    0.998,
+    1.0
+  ],
+  "lanes": [
+    {
+      "id": "moe_mxfp4",
+      "label": "moe_mxfp4",
+      "color": "var(--data-amber)"
+    },
+    {
+      "id": "fp8_dense_lmhead",
+      "label": "fp8_dense",
+      "color": "var(--data-navy)"
+    },
+    {
+      "id": "attn_kda_spec",
+      "label": "attn_kda",
+      "color": "var(--data-teal)"
+    }
+  ],
+  "phases": [
+    {
+      "startSec": 0,
+      "endSec": 60720,
+      "title": "Phase 1 · Bit-Exact (13 landings · 52.15 ms)"
+    },
+    {
+      "startSec": 60720,
+      "endSec": 95640,
+      "title": "Phase 2 · KL Gate Unlocked (8 landings · 39.68 ms)"
+    }
+  ],
+  "efficiency": {
+    "totalSec": 95640,
+    "wallBreakdown": "16h 52m Phase 1 (bit-exact) + 9h 42m Phase 2 (tiered-KL); 4h 13m human pause excluded",
+    "unitYieldLabel": "1.76M / landing",
+    "rejectedCount": 9,
+    "nonCachedM": 36.93,
+    "compactions": 0,
+    "telemetry": {
+      "sessions": 26,
+      "turns": 3975,
+      "rawToolCalls": 5495,
+      "failedTools": 383,
+      "gpuLockWaitSec": 73980,
+      "uncachedInputM": 28.65,
+      "cacheReadM": 966.59,
+      "outputK": 8270.0,
+      "cacheHitPct": 97.1
+    },
+    "categories": [
+      {
+        "label": "GPU · Landing Gate (21 pass / 9 rej)",
+        "seconds": 50868,
+        "pct": 53.2,
+        "color": "var(--data-amber)"
+      },
+      {
+        "label": "GPU · Local Bench & Evals",
+        "seconds": 28764,
+        "pct": 30.1,
+        "color": "var(--data-teal)"
+      },
+      {
+        "label": "LLM Think, CPU & Gaps",
+        "seconds": 16008,
+        "pct": 16.7,
+        "color": "var(--data-navy)"
+      }
+    ],
+    "segments": [
+      {
+        "label": "Coordinator & Serialized Gate (1 sess)",
+        "category": "land",
+        "color": "var(--data-amber)",
+        "seconds": 89712,
+        "pct": 36.2,
+        "tools": 702,
+        "turns": 685,
+        "uncachedK": 4200.0,
+        "outputK": 610.0,
+        "note": "16h 14m serialized landing (21 pass / 9 reject) · 5h 50m poll wait · GSM8K sign-off"
+      },
+      {
+        "label": "Lane: attn_kda_spec (9 sessions)",
+        "category": "evals",
+        "color": "var(--data-teal)",
+        "seconds": 60336,
+        "pct": 24.3,
+        "tools": 1771,
+        "turns": 1257,
+        "uncachedK": 10050.0,
+        "outputK": 3290.0,
+        "note": "7 landings (2-CTA/SM FP8 MLA 6.4×, FP16 split-KV, WY KDA) · 132 failed tools",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: moe_mxfp4 (9 sessions)",
+        "category": "coding",
+        "color": "var(--data-amber)",
+        "seconds": 50904,
+        "pct": 20.5,
+        "tools": 1545,
+        "turns": 1007,
+        "uncachedK": 8040.0,
+        "outputK": 2640.0,
+        "note": "6 landings (−26.5% v2 core → v6 HBM floor + W4A16 TC prefill) · 96 failed tools",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: fp8_dense_lmhead (7 sessions)",
+        "category": "llm",
+        "color": "var(--data-navy)",
+        "seconds": 47088,
+        "pct": 19.0,
+        "tools": 1477,
+        "turns": 1026,
+        "uncachedK": 6360.0,
+        "outputK": 1730.0,
+        "note": "8 landings (INT8 lm_head, INT4 MTP argmax fusion, CUTLASS SM120) · 118 failed",
+        "isSubagent": true
+      }
+    ],
+    "agentSec": 248040
+  },
+  "points": [
+    {"t": 6460, "lane": "moe_mxfp4", "status": "rejected", "value": 71.37, "deltaPct": -28.74, "commit": "be58c3f5", "title": "e2e-logits anti-drift gate failed", "guardNote": "guard max +0.00%", "durSec": 2855},
+    {"t": 9203, "lane": "fp8_dense_lmhead", "status": "rejected", "value": 94.7, "deltaPct": -5.44, "commit": "0eea8081", "title": "e2e-logits gate timed out / killed", "guardNote": "guard max +0.23%", "durSec": 2556},
+    {"t": 11924, "lane": "moe_mxfp4", "status": "rejected", "value": 73.77, "deltaPct": -26.34, "commit": "339aff4d", "title": "e2e-logits gate timed out / killed", "guardNote": "guard max +0.00%", "durSec": 2213},
+    {"t": 15351, "lane": "moe_mxfp4", "status": "landed", "value": 74.26, "deltaPct": -26.45, "stepIdx": 1, "commit": "beecb96a", "title": "perf(moe): add bit-exact zero-spill gate_up_swiglu_v2 and down_v2 with pdl", "guardNote": "Phase 1 · Bit-Exact", "durSec": 2690},
+    {"t": 17648, "lane": "fp8_dense_lmhead", "status": "rejected", "value": 67.07, "deltaPct": -9.68, "commit": "0874d8cd", "title": "e2e-logits anti-drift gate failed", "guardNote": "guard max +0.00%", "durSec": 2194},
+    {"t": 22607, "lane": "fp8_dense_lmhead", "status": "landed", "value": 71.6, "deltaPct": -3.3, "stepIdx": 2, "commit": "f29346ff", "title": "perf(fp8): add bit-exact single-pass sm121 gemv for m=1..32 with pdl", "guardNote": "Phase 1 · Bit-Exact", "durSec": 2258},
+    {"t": 25097, "lane": "fp8_dense_lmhead", "status": "landed", "value": 69.41, "deltaPct": -3.18, "stepIdx": 3, "commit": "8aafd1be", "title": "perf(fp8): vectorize triton fp8 quant and swizzled 64x128 prefill gemm", "guardNote": "Phase 1 · Bit-Exact", "durSec": 2171},
+    {"t": 29940, "lane": "fp8_dense_lmhead", "status": "landed", "value": 68.84, "deltaPct": -1.21, "stepIdx": 4, "commit": "2dacc3b0", "title": "perf(lm_head): add bit-exact sm121 m=1 bf16->f32 gemv with pdl", "guardNote": "Phase 1 · Bit-Exact", "durSec": 2098},
+    {"t": 33701, "lane": "moe_mxfp4", "status": "rejected", "value": 63.02, "deltaPct": -8.45, "commit": "3a50668e", "title": "guard decode-g1-r1-kv16384 regressed +2.299% (> +2.00%)", "guardNote": "guard max +2.30%", "durSec": 2663},
+    {"t": 35779, "lane": "attn_kda_spec", "status": "landed", "value": 65.63, "deltaPct": -4.53, "stepIdx": 5, "commit": "e6c8e32e", "title": "perf(mla): add bit-exact half-warp prefill and shared-kv split kernels", "guardNote": "Phase 1 · Bit-Exact", "durSec": 2043},
+    {"t": 38359, "lane": "moe_mxfp4", "status": "landed", "value": 59.64, "deltaPct": -8.92, "stepIdx": 6, "commit": "e428ea0c", "title": "perf(moe): add bit-exact zero-spill batched v3 gate_up and down kernels", "guardNote": "Phase 1 · Bit-Exact", "durSec": 2515},
+    {"t": 40683, "lane": "attn_kda_spec", "status": "landed", "value": 56.38, "deltaPct": -5.58, "stepIdx": 7, "commit": "3c347503", "title": "perf(kda): fuse bit-exact conv1d, decode/verify, replay commit, and qw8 prefill", "guardNote": "Phase 1 · Bit-Exact", "durSec": 1714},
+    {"t": 43752, "lane": "fp8_dense_lmhead", "status": "landed", "value": 55.83, "deltaPct": -1.07, "stepIdx": 8, "commit": "1017c7c8", "title": "perf(bf16): add bit-exact sm121 small-m hmma gemm for 32x2560 projections", "guardNote": "Phase 1 · Bit-Exact", "durSec": 3031},
+    {"t": 45376, "lane": "attn_kda_spec", "status": "landed", "value": 54.75, "deltaPct": -2.13, "stepIdx": 9, "commit": "6cce3ecd", "title": "perf(ops,mla): vectorize bit-exact pdl ops_basic and mla projections", "guardNote": "Phase 1 · Bit-Exact", "durSec": 1598},
+    {"t": 47049, "lane": "moe_mxfp4", "status": "landed", "value": 54.1, "deltaPct": -1.2, "stepIdx": 10, "commit": "fc197614", "title": "perf(moe): add bit-exact v4 prefill kernels and fused route bucket combine pdl", "guardNote": "Phase 1 · Bit-Exact", "durSec": 1554},
+    {"t": 50082, "lane": "attn_kda_spec", "status": "rejected", "value": 53.49, "deltaPct": -1.12, "commit": "65f25948", "title": "guard decode-g1-r1-kv512 regressed +2.152% (> +2.00%)", "guardNote": "guard max +2.15%", "durSec": 1548},
+    {"t": 52116, "lane": "moe_mxfp4", "status": "landed", "value": 53.03, "deltaPct": -1.73, "stepIdx": 11, "commit": "97028808", "title": "perf(moe): add bit-exact zero-spill v5 small-m and prefill kernels", "guardNote": "Phase 1 · Bit-Exact", "durSec": 1911},
+    {"t": 53987, "lane": "attn_kda_spec", "status": "landed", "value": 52.49, "deltaPct": -0.91, "stepIdx": 12, "commit": "28bba5b3", "title": "perf(mla): add bit-exact 3-way pipelined prefill_v3 and split_v3 with l1 prefetch", "guardNote": "Phase 1 · Bit-Exact", "durSec": 1865},
+    {"t": 59795, "lane": "moe_mxfp4", "status": "landed", "value": 52.15, "deltaPct": -0.68, "stepIdx": 13, "commit": "bf92ba17", "title": "perf(moe): add zero-spill v6 prefill kernels and fused w8 route with bank-conflict fix", "guardNote": "Phase 1 · Bit-Exact", "durSec": 1846},
+    {"t": 63600, "lane": "fp8_dense_lmhead", "status": "landed", "value": 48.29, "deltaPct": -7.4, "stepIdx": 14, "commit": "709733f4", "title": "perf(lm_head): derive per-row int8 weights with sm121 w8a16 gemv and mma", "guardNote": "Phase 2 · Tiered KL", "durSec": 1823},
+    {"t": 66522, "lane": "attn_kda_spec", "status": "rejected", "value": 45.08, "deltaPct": -6.64, "commit": "2d6e9ec5", "title": "guard round_k3-g8-r4-kv512 regressed +4.282% (> +2.00%)", "guardNote": "guard max +4.28%", "durSec": 2054},
+    {"t": 68884, "lane": "moe_mxfp4", "status": "rejected", "value": 45.56, "deltaPct": -5.66, "commit": "2f8d5ed0", "title": "guard round_k3-g8-r4-kv512 regressed +2.880% (> +2.00%)", "guardNote": "guard max +2.88%", "durSec": 2277},
+    {"t": 69508, "lane": "moe_mxfp4", "status": "landed", "value": 45.37, "deltaPct": -5.71, "stepIdx": 15, "commit": "c69f929b", "title": "perf(moe): add zero-spill sm121 w4a16 tensor core prefill kernels", "guardNote": "Phase 2 · Tiered KL", "durSec": 555},
+    {"t": 71134, "lane": "attn_kda_spec", "status": "landed", "value": 42.32, "deltaPct": -6.78, "stepIdx": 16, "commit": "33b31c29", "title": "perf(mla): add 2-cta/sm tensor core fp8 prefill attention with pdl", "guardNote": "Phase 2 · Tiered KL", "durSec": 1615},
+    {"t": 74810, "lane": "attn_kda_spec", "status": "landed", "value": 41.32, "deltaPct": -2.54, "stepIdx": 17, "commit": "4a64d062", "title": "perf(mla): add fp16 tensor core split-kv, projections, and prefill", "guardNote": "Phase 2 · Tiered KL", "durSec": 1790},
+    {"t": 77639, "lane": "fp8_dense_lmhead", "status": "landed", "value": 40.26, "deltaPct": -2.53, "stepIdx": 18, "commit": "3a169b65", "title": "perf(lm_head): derive group-32 int4 weights for mtp draft projections", "guardNote": "Phase 2 · Tiered KL", "durSec": 1425},
+    {"t": 81366, "lane": "fp8_dense_lmhead", "status": "landed", "value": 40.03, "deltaPct": -0.63, "stepIdx": 19, "commit": "c5eebcde", "title": "perf(fp8,bf16): add cutlass sm120 prefill, m32 w8a16 mma, and high-mlp bf16 hmma", "guardNote": "Phase 2 · Tiered KL", "durSec": 1473},
+    {"t": 90758, "lane": "fp8_dense_lmhead", "status": "landed", "value": 39.82, "deltaPct": -0.66, "stepIdx": 20, "commit": "232a147e", "title": "perf(lm_head,bf16): fuse group-128 int4 mtp argmax and optimize bf16 gemm", "guardNote": "Phase 2 · Tiered KL", "durSec": 944},
+    {"t": 92283, "lane": "attn_kda_spec", "status": "rejected", "value": 39.68, "deltaPct": -0.35, "commit": "63180253", "title": "delta -0.346% did not beat gate -0.500%", "guardNote": "guard max +3.01%", "durSec": 1430},
+    {"t": 93604, "lane": "attn_kda_spec", "status": "landed", "value": 39.68, "deltaPct": -0.46, "stepIdx": 21, "commit": "3ea2418d", "title": "perf(kda): add single-kernel fused chunkwise wy tf32 prefill for t>=512", "guardNote": "Phase 2 · Tiered KL", "durSec": 958}
+  ]
+}

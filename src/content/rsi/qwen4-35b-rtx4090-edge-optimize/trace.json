@@ -1,0 +1,200 @@
+{
+  "track": "optimize",
+  "durationSec": 26891,
+  "durationLabel": "7h 28m",
+  "activeSplitLabel": "8 landed · 7 gate-rejected · 9 sessions (1 coord + 8 lanes)",
+  "workloadSpec": "workloads/serve.toml (5 scenarios) + guard.toml · RTX 4090 24 GB · frozen SHA-256 logits anchor",
+  "headlineVerdict": "5.45×",
+  "headlineUnit": "+444.7% serve.toml (190.2 → 1,038.6 tok/s)",
+  "metricLabel": "serve.toml (tok/s)",
+  "metricUnit": "tok/s",
+  "direction": "up",
+  "baselineValue": 190.16,
+  "finalValue": 1038.64,
+  "baselineLabel": "Bring-up ae9f61e5",
+  "sparkline": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.019,
+    0.019,
+    0.684,
+    0.752,
+    0.752,
+    0.752,
+    0.848,
+    0.848,
+    0.848,
+    0.944,
+    0.944,
+    0.944,
+    0.944,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "lanes": [
+    {
+      "id": "gpu-moe",
+      "label": "gpu-moe",
+      "color": "var(--data-green)"
+    },
+    {
+      "id": "qsa-gdn",
+      "label": "qsa-gdn",
+      "color": "var(--data-navy)"
+    },
+    {
+      "id": "hc-dflash",
+      "label": "hc-dflash",
+      "color": "var(--data-amber)"
+    },
+    {
+      "id": "fusion-vmm",
+      "label": "fusion-vmm",
+      "color": "var(--data-teal)"
+    }
+  ],
+  "phases": [
+    {
+      "startSec": 0,
+      "endSec": 10200,
+      "title": "Round 1 · Micro-Kernels & NVFP4 MMA"
+    },
+    {
+      "startSec": 10200,
+      "endSec": 18600,
+      "title": "Round 2 · QSA/GDN MMA & GEMM Fusion"
+    },
+    {
+      "startSec": 18600,
+      "endSec": 26891,
+      "title": "Tier A · Elastic 1M VMM & AVX-512 Offload"
+    }
+  ],
+  "efficiency": {
+    "totalSec": 28860,
+    "wallBreakdown": "7h 28m multi-lane loop + 33m full GSM8K-1319 sign-off",
+    "unitYieldLabel": "1.34M / landing",
+    "rejectedCount": 7,
+    "nonCachedM": 10.72,
+    "compactions": 6,
+    "telemetry": {
+      "sessions": 9,
+      "turns": 1112,
+      "rawToolCalls": 1476,
+      "failedTools": 98,
+      "gpuLockWaitSec": 3144,
+      "uncachedInputM": 7.99,
+      "cacheReadM": 322.3,
+      "outputK": 2731.9,
+      "cacheHitPct": 97.6
+    },
+    "categories": [
+      {
+        "label": "LLM Think, CPU & Gaps",
+        "seconds": 16572,
+        "pct": 57.4,
+        "color": "var(--data-navy)"
+      },
+      {
+        "label": "GPU · Local Bench & Evals",
+        "seconds": 8676,
+        "pct": 30.1,
+        "color": "var(--data-teal)"
+      },
+      {
+        "label": "GPU · Landing Gate (8 pass / 7 rej)",
+        "seconds": 3612,
+        "pct": 12.5,
+        "color": "var(--data-amber)"
+      }
+    ],
+    "segments": [
+      {
+        "label": "Lane: gpu-moe (3 sessions)",
+        "category": "coding",
+        "color": "var(--data-green)",
+        "seconds": 10644,
+        "pct": 27.7,
+        "tools": 354,
+        "turns": 303,
+        "uncachedK": 2254.0,
+        "outputK": 748.7,
+        "note": "3 landings (+281.4% MMA core + chunk fix + AVX-512 CPU) · 21m GPU lock wait",
+        "isSubagent": true
+      },
+      {
+        "label": "Coordinator & Serialized Gate (1 sess)",
+        "category": "land",
+        "color": "var(--data-amber)",
+        "seconds": 8525,
+        "pct": 22.1,
+        "tools": 266,
+        "turns": 197,
+        "uncachedK": 1513.6,
+        "outputK": 284.6,
+        "note": "58m serialized landing (8 pass / 7 reject) + 24m GSM8K-1319 & anchor sign-off"
+      },
+      {
+        "label": "Lane: fusion-vmm (2 sessions)",
+        "category": "evals",
+        "color": "var(--data-teal)",
+        "seconds": 8125,
+        "pct": 21.1,
+        "tools": 455,
+        "turns": 319,
+        "uncachedK": 2167.0,
+        "outputK": 774.9,
+        "note": "2 landings (+8.9% graph fusion + +4.8% elastic 1M VMM) · 0m GPU lock wait",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: qsa-gdn (2 sessions)",
+        "category": "llm",
+        "color": "var(--data-navy)",
+        "seconds": 7667,
+        "pct": 19.9,
+        "tools": 296,
+        "turns": 212,
+        "uncachedK": 1528.0,
+        "outputK": 661.3,
+        "note": "2 landings (+8.1% indexer + +9.5% 2-BF16 MMA QSA & 4-way GDN) · 14m lock wait",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: hc-dflash (1 session)",
+        "category": "bench",
+        "color": "var(--data-amber)",
+        "seconds": 3526,
+        "pct": 9.2,
+        "tools": 103,
+        "turns": 76,
+        "uncachedK": 470.0,
+        "outputK": 203.1,
+        "note": "1 landing (+7.2% vectorized HC/PLE & DFlash2) · 12m lock wait · 3 rejected early",
+        "isSubagent": true
+      }
+    ],
+    "agentSec": 38487
+  },
+  "points": [
+    {"t": 2878, "lane": "hc-dflash", "origLane": "gpu-hc-dflash", "status": "rejected", "value": 190.16, "deltaPct": 0.0, "commit": "f3af7a64", "title": "build_or_exec_error: build/exec failed (rc=1)", "guardNote": "guard worst +0.00%"},
+    {"t": 3408, "lane": "hc-dflash", "origLane": "gpu-hc-dflash", "status": "rejected", "value": 194.48, "deltaPct": 2.27, "commit": "f3af7a64", "title": "frozen logits anti-drift gate failed", "guardNote": "guard worst -1.21%", "durSec": 502},
+    {"t": 6708, "lane": "qsa-gdn", "origLane": "gpu-gdn-qsa", "status": "landed", "value": 205.95, "deltaPct": 8.05, "stepIdx": 1, "commit": "04be26ab", "title": "perf(cuda): optimize qsa indexer, sparse attn, and gdn kernels", "guardNote": "VRAM +0 MiB · RSS +6 MiB", "durSec": 635},
+    {"t": 7389, "lane": "hc-dflash", "origLane": "gpu-hc-dflash", "status": "rejected", "value": 203.09, "deltaPct": -1.39, "commit": "7fdb7ee8", "title": "bench_failed: throughput delta -1.39% < min_gain +0.50%", "guardNote": "guard worst +1.42%", "durSec": 663},
+    {"t": 7773, "lane": "gpu-moe", "origLane": "gpu-moe-nvfp4", "status": "rejected", "value": 802.4, "deltaPct": 289.61, "commit": "f4a5f981", "title": "frozen logits anti-drift gate failed", "guardNote": "guard worst +102.83%", "durSec": 368},
+    {"t": 9009, "lane": "gpu-moe", "origLane": "gpu-moe-nvfp4", "status": "landed", "value": 770.46, "deltaPct": 281.43, "stepIdx": 2, "commit": "626c83de", "title": "perf(moe): optimize gpu nvfp4 mma, bit-exact gemv, and lru planner", "guardNote": "VRAM +0 MiB · RSS +7 MiB", "durSec": 370},
+    {"t": 9041, "lane": "hc-dflash", "origLane": "gpu-hc-dflash", "status": "rejected", "value": 770.46, "deltaPct": 0.0, "commit": "7fdb7ee8", "title": "L1 prefill_chunk_invariance failed", "guardNote": "guard worst +0.00%", "durSec": 18},
+    {"t": 9652, "lane": "gpu-moe", "origLane": "gpu-moe-nvfp4", "status": "rejected", "value": 772.31, "deltaPct": 0.24, "commit": "5a33f987", "title": "bench_failed: guard `guard_prefill_256` regressed -3.84% (limit -2.00%)", "guardNote": "guard worst -3.84%", "durSec": 91},
+    {"t": 9774, "lane": "gpu-moe", "origLane": "gpu-moe-nvfp4", "status": "landed", "value": 773.21, "deltaPct": 0.16, "stepIdx": 3, "commit": "abbb7bcb", "title": "fix(moe): keep cnt<=8 on path 1 for prefill chunk invariance", "guardNote": "VRAM +0 MiB · RSS +29 MiB", "durSec": 102},
+    {"t": 9939, "lane": "hc-dflash", "origLane": "gpu-hc-dflash", "status": "landed", "value": 828.07, "deltaPct": 7.19, "stepIdx": 4, "commit": "1af586a7", "title": "perf(cuda): vectorize and pipeline dflash2 and hyperconnection kernels", "guardNote": "VRAM +0 MiB · RSS +7 MiB", "durSec": 153},
+    {"t": 14374, "lane": "qsa-gdn", "origLane": "r2-qsa-gdn", "status": "landed", "value": 909.63, "deltaPct": 9.51, "stepIdx": 5, "commit": "ee6881f6", "title": "perf(qsa,gdn): mma gqa attn, split-sm indexer, and 4-way vsplit gdn", "guardNote": "VRAM +0 MiB · RSS +6 MiB", "durSec": 152},
+    {"t": 18528, "lane": "fusion-vmm", "origLane": "r2-gemm-fusion", "status": "landed", "value": 990.79, "deltaPct": 8.94, "stepIdx": 6, "commit": "d7ea59a2", "title": "perf(qwen4): concat gemm weights and fuse hc, router, out_proj, dflash", "guardNote": "VRAM +0 MiB · RSS +5 MiB", "durSec": 151},
+    {"t": 23024, "lane": "fusion-vmm", "origLane": "tiera-elastic-1m", "status": "landed", "value": 1038.85, "deltaPct": 4.8, "stepIdx": 7, "commit": "dd4a8dbb", "title": "perf(tier-a): add elastic 1m kv, otf rope, 10240 cache, 512 prefill", "guardNote": "VRAM +4066 MiB · RSS +443 MiB", "durSec": 156},
+    {"t": 26738, "lane": "gpu-moe", "origLane": "tiera-offload-cpu", "status": "rejected", "value": 1038.95, "deltaPct": 0.01, "commit": "c0077e8c", "title": "bench_failed: ABBA timing pairs inconsistent", "guardNote": "guard worst -0.08%", "durSec": 145},
+    {"t": 26857, "lane": "gpu-moe", "origLane": "tiera-offload-cpu", "status": "landed", "value": 1038.64, "deltaPct": 0.01, "stepIdx": 8, "commit": "3795e135", "title": "perf(moe): integrate avx512 cpu moe, offload controls, kv_state fix", "guardNote": "VRAM -8 MiB · RSS +40 MiB", "durSec": 106}
+  ]
+}

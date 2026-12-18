@@ -1,0 +1,185 @@
+{
+  "track": "optimize",
+  "durationSec": 41383,
+  "durationLabel": "11h 29m",
+  "activeSplitLabel": "14 landed · 3 rejected · 4 parallel lanes (23 sessions · 13h 24m incl. Step-0)",
+  "workloadSpec": "workloads/serve.toml (23 scenarios, 128K) + guard.toml (11 scenarios, 1M) · GB10 230 GB/s",
+  "headlineVerdict": "−55.9%",
+  "headlineUnit": "2.27× serve.toml (203.8 → 89.8 ms)",
+  "metricLabel": "serve.toml (ms)",
+  "metricUnit": "ms",
+  "direction": "down",
+  "baselineValue": 203.78,
+  "finalValue": 89.81,
+  "baselineLabel": "Step-0B 908c45d6",
+  "sparkline": [
+    0.0,
+    0.0,
+    0.0,
+    0.285,
+    0.374,
+    0.374,
+    0.388,
+    0.56,
+    0.573,
+    0.799,
+    0.811,
+    0.828,
+    0.895,
+    0.895,
+    0.915,
+    0.959,
+    0.992,
+    0.992,
+    0.992,
+    0.992,
+    1.0
+  ],
+  "lanes": [
+    {
+      "id": "qsa-longctx",
+      "label": "qsa-longctx",
+      "color": "var(--data-navy)"
+    },
+    {
+      "id": "gdn-hybrid",
+      "label": "gdn-hybrid",
+      "color": "var(--data-green)"
+    },
+    {
+      "id": "moe-nvfp4",
+      "label": "moe-nvfp4",
+      "color": "var(--data-amber)"
+    },
+    {
+      "id": "dflash-hc-glue",
+      "label": "dflash-hc",
+      "color": "var(--data-teal)"
+    }
+  ],
+  "efficiency": {
+    "totalSec": 48266,
+    "wallBreakdown": "1h 13m Step-0 icebreakers + 11h 29m multi-lane loop + 42m final sign-off",
+    "unitYieldLabel": "1.30M / landing",
+    "rejectedCount": 3,
+    "nonCachedM": 18.27,
+    "compactions": 8,
+    "telemetry": {
+      "sessions": 23,
+      "turns": 2389,
+      "rawToolCalls": 3266,
+      "failedTools": 197,
+      "gpuLockWaitSec": 49363,
+      "uncachedInputM": 14.25,
+      "cacheReadM": 528.21,
+      "outputK": 4023.0,
+      "cacheHitPct": 97.4
+    },
+    "categories": [
+      {
+        "label": "GPU · Landing Gate (14 pass / 3 rej)",
+        "seconds": 23933,
+        "pct": 49.6,
+        "color": "var(--data-amber)"
+      },
+      {
+        "label": "GPU · Local Bench & Evals",
+        "seconds": 17181,
+        "pct": 35.6,
+        "color": "var(--data-teal)"
+      },
+      {
+        "label": "LLM Think, CPU & Gaps",
+        "seconds": 7152,
+        "pct": 14.8,
+        "color": "var(--data-navy)"
+      }
+    ],
+    "segments": [
+      {
+        "label": "Coordinator & Serialized Gate (1 sess)",
+        "category": "land",
+        "color": "var(--data-amber)",
+        "seconds": 48179,
+        "pct": 33.5,
+        "tools": 417,
+        "turns": 421,
+        "uncachedK": 1628.1,
+        "outputK": 299.9,
+        "note": "6h 38m serialized landing (14 pass / 3 reject) · 4h 06m poll wait · 59m sign-off"
+      },
+      {
+        "label": "Lane: qsa-longctx (8 sessions)",
+        "category": "llm",
+        "color": "var(--data-navy)",
+        "seconds": 32992,
+        "pct": 23.0,
+        "tools": 1050,
+        "turns": 739,
+        "uncachedK": 4671.4,
+        "outputK": 1409.1,
+        "note": "6 landings (−34.1% cum: BF16 MMA QSA + 1M indexer) · 4h 44m GPU lock wait",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: gdn-hybrid (5 sessions)",
+        "category": "invariants",
+        "color": "var(--data-rust)",
+        "seconds": 24963,
+        "pct": 17.4,
+        "tools": 686,
+        "turns": 479,
+        "uncachedK": 3330.4,
+        "outputK": 984.1,
+        "note": "2 landings (−20.8% cum: BT=32 WY prefill + vec verify) · 3h 06m GPU lock wait",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: dflash-hc-glue (6 sessions)",
+        "category": "evals",
+        "color": "var(--data-teal)",
+        "seconds": 21990,
+        "pct": 15.3,
+        "tools": 575,
+        "turns": 404,
+        "uncachedK": 2164.8,
+        "outputK": 667.4,
+        "note": "4 landings (−12.2% cum: 4-stream HC MMA fusion + DFlash2) · 3h 36m lock wait",
+        "isSubagent": true
+      },
+      {
+        "label": "Lane: moe-nvfp4 (3 sessions)",
+        "category": "coding",
+        "color": "var(--data-green)",
+        "seconds": 15551,
+        "pct": 10.8,
+        "tools": 538,
+        "turns": 346,
+        "uncachedK": 2452.2,
+        "outputK": 662.5,
+        "note": "2 landings (−9.5% cum: load-time repack + BM=64 W13) · 1h 57m GPU lock wait",
+        "isSubagent": true
+      }
+    ],
+    "agentSec": 143676
+  },
+  "points": [
+    {"t": 5131, "lane": "qsa-longctx", "status": "landed", "value": 171.35, "deltaPct": -15.94, "stepIdx": 1, "commit": "66bc20f2", "title": "perf(qsa): upgrade prefill indexer to sm_121a bf16 mma and radix top512", "guardNote": "guard +0.00% · mean KL 0.0946", "durSec": 1982},
+    {"t": 7917, "lane": "dflash-hc-glue", "status": "landed", "value": 161.11, "deltaPct": -5.88, "stepIdx": 2, "commit": "a13665c5", "title": "perf(hc): fuse hc combine, grouped rmsnorm, and inj_proj across layers", "guardNote": "guard +0.00% · mean KL 0.0946", "durSec": 1800},
+    {"t": 11339, "lane": "dflash-hc-glue", "status": "landed", "value": 159.58, "deltaPct": -1.08, "stepIdx": 3, "commit": "44eb806c", "title": "perf(dflash): upgrade swa2048 attn to bf16 mma and vectorize topk/rope/conv", "guardNote": "guard +0.00% · mean KL 0.0946", "durSec": 2214},
+    {"t": 13249, "lane": "qsa-longctx", "status": "landed", "value": 139.97, "deltaPct": -12.31, "stepIdx": 4, "commit": "55fdf7a2", "title": "perf(qsa): upgrade prefill sparse attention to sm_121a bf16 mma", "guardNote": "guard +0.00% · mean KL 0.0960", "durSec": 1857},
+    {"t": 15811, "lane": "qsa-longctx", "status": "landed", "value": 138.47, "deltaPct": -1.2, "stepIdx": 5, "commit": "cbfb99e3", "title": "perf(qsa): replace decode and round topk512 with multi-cta smem radix select", "guardNote": "guard +0.00% · mean KL 0.0959", "durSec": 2484},
+    {"t": 15856, "lane": "gdn-hybrid", "status": "rejected", "value": 138.47, "deltaPct": 0.0, "commit": "1d4f3563", "title": "rebase merge conflict with concurrent landing", "guardNote": "rejected before merge"},
+    {"t": 15929, "lane": "gdn-hybrid", "status": "rejected", "value": 138.47, "deltaPct": 0.0, "commit": "98759e0b", "title": "rebase merge conflict with concurrent landing", "guardNote": "rejected before merge"},
+    {"t": 17555, "lane": "gdn-hybrid", "status": "landed", "value": 112.73, "deltaPct": -18.46, "stepIdx": 6, "commit": "9de6b0c2", "title": "perf(gdn): fuse conv1d and chunkwise wy tf32 tensor core prefill", "guardNote": "guard +0.00% · mean KL 0.0978", "durSec": 1570},
+    {"t": 19795, "lane": "dflash-hc-glue", "status": "landed", "value": 111.32, "deltaPct": -1.0, "stepIdx": 7, "commit": "85bcf53a", "title": "perf(hc,ple): fuse hc_gate_mix with tap/sh_gate and vectorize hc/ple ops", "guardNote": "guard +0.00% · mean KL 0.0977", "durSec": 1604},
+    {"t": 21310, "lane": "qsa-longctx", "status": "landed", "value": 109.38, "deltaPct": -2.04, "stepIdx": 8, "commit": "88969d81", "title": "perf(qsa): vectorize prep_write_kv and compress_k with exact inline rope", "guardNote": "guard +0.00% · mean KL 0.0977", "durSec": 1474},
+    {"t": 24427, "lane": "moe-nvfp4", "status": "landed", "value": 101.76, "deltaPct": -6.99, "stepIdx": 9, "commit": "62ff145b", "title": "perf(moe): repack nvfp4 weights, fuse route/swiglu-quant/w2-reduce, and dispatch by shape", "guardNote": "guard +0.00% · mean KL 0.0968", "durSec": 1566},
+    {"t": 24954, "lane": "qsa-longctx", "status": "rejected", "value": 101.76, "deltaPct": 0.0, "commit": "990da363", "title": "build_or_exec_error: kern bench failed (rc=1) for candidate bundle on workloads/serve.toml", "guardNote": "rejected before merge", "durSec": 356},
+    {"t": 28517, "lane": "gdn-hybrid", "status": "landed", "value": 99.55, "deltaPct": -2.34, "stepIdx": 10, "commit": "412aeacd", "title": "perf(gdn): upgrade wy prefill to bf16 mma and fuse bit-exact verify and decode", "guardNote": "guard +0.00% · mean KL 0.0958", "durSec": 1859},
+    {"t": 29884, "lane": "dflash-hc-glue", "status": "landed", "value": 94.44, "deltaPct": -4.21, "stepIdx": 11, "commit": "5a1dcf3d", "title": "perf(hc): fuse hc_down_silu, up gemm, and gate_mix with bf16 mma", "guardNote": "guard +0.00% · mean KL 0.0963", "durSec": 1307},
+    {"t": 31241, "lane": "moe-nvfp4", "status": "landed", "value": 92.89, "deltaPct": -2.47, "stepIdx": 12, "commit": "52893000", "title": "perf(moe): add bm64 w13, allreg l2-pinned w2, zero bank conflicts, and pdl", "guardNote": "guard +0.00% · mean KL 0.0960", "durSec": 1306},
+    {"t": 32552, "lane": "qsa-longctx", "status": "landed", "value": 90.77, "deltaPct": -1.52, "stepIdx": 13, "commit": "d255f7f9", "title": "perf(qsa): add round union bf16 tc split attention and grouped indexer score", "guardNote": "guard +0.00% · mean KL 0.0980", "durSec": 1281},
+    {"t": 41347, "lane": "qsa-longctx", "status": "landed", "value": 89.81, "deltaPct": -1.08, "stepIdx": 14, "commit": "936f3c34", "title": "perf(qsa): upgrade round indexer score to sm_121a bf16 mma", "guardNote": "guard +0.00% · mean KL 0.0968", "durSec": 1273}
+  ]
+}

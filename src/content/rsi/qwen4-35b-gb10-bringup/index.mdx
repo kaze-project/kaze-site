@@ -1,0 +1,64 @@
+---
+track: "bringup"
+title: "Qwen4-35B-A3B-NVFP4 + DFlash2 Speculative Bring-Up on GB10"
+shortLabel: "Qwen4-35B + DFlash2 · GB10"
+repo: "pegainfer-project/kern-qwen4-35b"
+repoLabel: "kern-qwen4-35b"
+runtime: "kern v0.5 · Schema v7"
+targetModel: "Qwen4-35B-A3B-NVFP4 + 5L DFlash2 (block=8)"
+hardware: "1× DGX Spark GB10 (sm_121a · 121 GB UMA)"
+hardwareShort: "DGX Spark GB10 · sm_121a · 121 GB UMA"
+agent: "Gemini 4 Neon · Antigravity"
+autonomy: "one-shot"
+date: "2026-12-09 → 10"
+headlineMetric: "99.5% GSM8K-200"
+secondaryMetric: "AL 5.73 · 7h 24m"
+summary: "Brought up Qwen4-35B-A3B-NVFP4 (4-stream Hyper-Connections, 128-shard PLE, 4×-compressed QSA, GDN) and its 8-token DFlash2 speculative draft with bit-exact hybrid state rollback on GB10."
+stats:
+  - value: "7h 24m"
+    label: "Autonomous wall-clock (~1h 37m coding & L0/L1, 5h 47m evals)"
+  - value: "99.5%"
+    label: "GSM8K-200 DFlash2 (199/200) · AL = 5.73 · 76,843-pos anchor"
+  - value: "3.13M"
+    label: "Non-cached tokens (97.2% cache hit · 489 tool calls)"
+blogPost:
+  title: "Hit the Roofline, Then Move It"
+  href: "/blog/beyond-kernel-search"
+---
+
+## Target & architecture
+
+`Qwen4-35B-A3B-NVFP4` packs four non-standard subsystems into one 40-layer backbone: 4-stream Hyper-Connections, a 19.07 GiB FP8 Layer-1 PLE table, 4×-compressed QSA block-sparse attention, and 30 FP32 GDN recurrent layers paired with a 5-layer DFlash2 drafter. All seven self-contained CUDA modules (4,098 kernel LoC, 0 B register spills) compiled directly to `sm_121a` cubins while dense BF16 projections ran at 95–106% HBM speed-of-light through `kern`'s built-in cuBLASLt externs.
+
+Two empirical checks caught subtle defects before full evaluation: `compute-sanitizer synccheck` eliminated two shared-memory WAR races, and a 10-second probe showed DFlash2 taps the `ahc.mix` stream boundary across layers `{20, 24, 28, 32, 36}` rather than the stream mean—lifting acceptance length from 2.94 to 5.73 with bit-exact hybrid state rollback across `nacc = 1..8`.
+
+| Property | Measured Configuration |
+| :--- | :--- |
+| Model topology | 40L (`10× [3 GDN + 1 QSA]`) · 256-choose-8 NVFP4 MoE · 4-stream HC · 19.07 GiB 128-shard PLE + 5L SWA-2048 draft |
+| Hardware ceiling | DGX Spark GB10 (`sm_121a`, 48 SMs, 121 GB UMA, 230 GB/s practical HBM read, 92.1 TFLOPS BF16) |
+| Compiled artifacts | 7 SHA-256-pinned `sm_121a` cubins · 4,098 kernel LoC · 0 B spills · 0 lines of `kern` runtime touched |
+| Repository | [`pegainfer-project/kern-qwen4-35b`](https://github.com/pegainfer-project/kern-qwen4-35b) |
+
+## Verification & compiled artifacts
+
+| Gate | Verification Scope | Measured Evidence |
+| :--- | :--- | :--- |
+| Static & SHA-256 pin | `scripts/build.py --arch sm_121a --pin && kern verify` | 7 cubin SHA-256s pinned · 0 register spills · manifest bounds PASS |
+| Level 0 & sanitizers | 15 operator tests + `compute-sanitizer` (`memcheck` & `synccheck`) | 15/15 PASS · 0 errors · bit-exact GDN/PLE rollback across `nacc = 1..8` |
+| Level 1 invariants | `pytest tests/invariants/test_invariants.py` (`rows=1` & `rows=8`) | 5/5 PASS across chunking, KV parity, CUDA Graph, and `bs=1/4/8` |
+| Level 2 GSM8K-200 | `tests/e2e/run_eval.py --limit 200` (Target & DFlash2) | Target: 99.0% (198/200) · DFlash2: 99.5% (199/200), `AL = 5.73` (+20% speed) |
+| Anchor & roofline | `kern test e2e-logits record` + analytical HBM/FLOPs roofline | 17 prompts / 76,843 pos (`median KL = 5.94e-15`, `mean KL = 1.11e-2`) · 67 ops across 24 scenarios |
+
+| Module | Target | Footprint | Implementation & Verification Notes |
+| :--- | :--- | :--- | :--- |
+| `qsa_ops.cu` | `NVCC sm_121a` | 759 LoC | `PAGE_SIZE=16` unified paging, 4× compressed QSA indexer, GQA-8 block-sparse attention |
+| `gdn_ops.cu` | `NVCC sm_121a` | 710 LoC | FP32 GDN linear attention + non-destructive rank-1 triplet verify & commit |
+| `dflash_ops.cu` | `NVCC sm_121a` | 626 LoC | `ahc.mix` 5-layer tap, 2,056-slot SWA-2048 ring, single-pass top-16, 8-row verify |
+| `ple_ops.cu` | `NVCC sm_121a` | 603 LoC | 128-shard 64-bit FP8 n-gram gather (19.07 GiB), dilated conv1d & rollback |
+| `moe_nvfp4` / `ops_basic` / `sampling` | `NVCC sm_121a` | 1,400 LoC | ModelOpt NVFP4 W4A4 group-16 MoE, 4-stream Hyper-Connections, SplitMix64 sampler |
+
+## Caveats & next steps
+
+- The bring-up baseline executes scalar NVFP4 MoE (86.4% of serving latency at 6.5–12.5% HBM SOL); effective batch-1 DFlash2 decode is 44–46 tok/s (124–131 ms/round) prior to SM121 block-scaled MMA optimization.
+- Level 2 acceptance evaluated the 200-sample GSM8K split (99.0% Target, 99.5% DFlash2) on GB10; the 7h 24m timeline stops at autonomous bring-up completion (00:46Z), excluding a separate follow-up session 3h 07m later configuring the 1M-context profile.
+- **Follow-up**: A 4-lane autonomous optimization loop cut weighted latency −55.9% and lifted live GSM8K throughput 14.47× to 337.7 tok/s ([view GB10 optimization run →](/rsi/qwen4-35b-gb10-optimize)); load-time compression and dynamic speculative trees then pushed this engine to #1 across Code, Structured, Staggered C4, and 8K–256K prefill on SparkModelBench ([read Hit the Roofline, Then Move It →](/blog/beyond-kernel-search)).
