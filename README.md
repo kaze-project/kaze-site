@@ -8,7 +8,7 @@
 
 **Rethinking Inference Solutions in the Agent Era.**
 
-Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https://github.com/pegainfer-project)): design philosophy, interactive RSI trajectory observatory, engineering blog, and runtime manual router. Built as a static site with Astro 5, MDX, React 19 Islands, and KaTeX.
+Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https://github.com/pegainfer-project)): design philosophy, interactive RSI trajectory observatory, engineering blog, and runtime manual router. Built as a static site with Astro 7, MDX, React 19 Islands, and KaTeX.
 
 ## Site Topology
 

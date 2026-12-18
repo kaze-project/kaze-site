@@ -6,7 +6,7 @@ permissions:
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
     types:
       - opened
@@ -35,7 +35,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version-file: ".node-version"
           cache: "pnpm"
 
       - name: Install dependencies

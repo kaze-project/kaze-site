@@ -4,7 +4,7 @@ Guidelines for autonomous agents and contributors working in `kernml.org`.
 
 ## Stack & Commands
 
-Static site built with Astro 5, MDX, React 19 Islands, and KaTeX (`site: https://kernml.org`, `trailingSlash: "never"`).
+Static site built with Astro 7, MDX, React 19 Islands, and KaTeX (`site: https://kernml.org`, `trailingSlash: "never"`).
 
 ```bash
 pnpm install
