@@ -1,0 +1,52 @@
+---
+title: "Speech Is Not Text With an Audio Suffix"
+subtitle: "Single-graph manifest execution for real-time voice: 6.6× faster first audio than vLLM-Omni and 128 stall-free full-duplex sessions on one GB300."
+date: "2026-10-24"
+category: "Multimodal"
+summary: "Serving streaming codec TTS, PersonaPlex-7B full-duplex voice, and HiDream-O1 DiT as single-graph kern manifests in one zero-IPC Rust loop: 6.6× faster first audio than vLLM-Omni and 128 stall-free live sessions."
+readingTime: "4 min read"
+repo: "pegainfer-project/kern-omni"
+---
+
+Retrofitting an autoregressive text server for speech usually produces a multi-process pipeline: a "talker" Python process emits discrete audio tokens into a shared-memory queue, a second `code2wav` process polls that queue every 10 ms to run a neural codec in small batches, and an HTTP worker copies PCM chunks out over IPC.
+
+A listener never hears tokens per second. A listener feels **time to first audio packet (TTFP)** and **whether playback ever underruns**.[^1] `kern-omni` is built around those two physical invariants: one Rust process, one engine loop, talker + code predictor + sampler + streaming codec compiled into a **single declarative `kern` manifest**, and PCM buffers handed to the HTTP/WebSocket layer by reference.
+
+## Apples-to-apples against vLLM-Omni
+
+We evaluated `kern-omni` against `vLLM-Omni` (`v0.30.0rc1`, configured with its strongest single-GPU high-concurrency MPS profile) on a single GB300 using vLLM-Omni's own nightly CI benchmark (`seed_tts_smoke`, streamed PCM, unbounded arrival rate across `c = 1, 8, 16, 64`). Chunk schedules denote `first + steady` codec frames per emitted packet (`1+25`: 1-frame first chunk followed by 25-frame steady chunks; `2+8`: 2-frame first chunk followed by 8-frame chunks), and Real-Time Factor (RTF) measures compute time divided by generated audio duration:
+
+| Concurrency | Engine & Chunk Schedule | TTFP Median / p99 | RTF | Audio-s / s | Continuity |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `c = 1` | `vLLM-Omni` (1+25, MPS) | 37 / 37 ms | 0.08 | 12.3 | 100% |
+| `c = 1` | `kern-omni` (1+25) | **6 / 7 ms** | 0.06 | 17.1 | 100% |
+| `c = 8` | `vLLM-Omni` (1+25, MPS) | 53 / 78 ms | 0.11 | 72.3 | 32% |
+| `c = 8` | `kern-omni` (1+25) | **14 / 30 ms** | 0.07 | **111.6** | **100%** |
+| `c = 8` | `kern-omni` (2+8 default) | 19 / 34 ms | 0.07 | 111.1 | **100%** |
+| `c = 16` | `vLLM-Omni` (1+25, MPS) | 62 / 123 ms | 0.13 | 115.6 | 9% |
+| `c = 16` | `kern-omni` (1+25) | **15 / 33 ms** | 0.08 | **201.0** | **100%** |
+| `c = 16` | `kern-omni` (2+8 default) | 22 / 30 ms | 0.08 | 196.5 | **100%** |
+| `c = 64` | `vLLM-Omni` (1+25, MPS) | 185 / 344 ms | 0.27 | 201.5 | 0% |
+| `c = 64` | `kern-omni` (1+25) | **28 / 54 ms (6.6×)** | 0.09 | **503.6 (2.5×)** | 59% |
+| `c = 64` | `kern-omni` (2+8 default) | 46 / 62 ms | **0.09** | **549.4** | **100%** |
+
+Two architectural differences explain the gap:
+
+1. **Zero polling on the first packet.** In `vLLM-Omni`, the first audio frame crosses three processes and a shared-memory connector sleeping 10 ms between polls (`connector_get_sleep_s`). In `kern-omni`, the streaming codec decodes the first frame inside the exact same CUDA graph launch that sampled its codebook tokens—cutting median TTFP at `c = 64` from **185 ms to 28 ms (6.6×)** and lifting throughput **2.5×** (`503.6` vs `201.5 audio-s/s`) under identical `1+25` chunking.
+2. **Batched single-frame streaming codec.** Because `kern-omni`'s codec maintains persistent per-sequence convolution/KV state in the manifest pool, every engine step decodes the newest frame across *all* active streams in one batched launch (`RTF 0.06 → 0.09` from `c = 1` to `64`). Streaming codecs also avoid redundant left-context recomputation on smaller chunks, so switching from `1+25` to `kern-omni`'s default `2+8` schedule eliminates inter-chunk gaps and sustains **549.4 audio-s/s at `c = 64` with 100% stall-free continuity** (versus `0%` continuity at `201.5 audio-s/s` when a separate codec process time-slices the GPU).
+
+## Full-duplex speech on a drift-free 80 ms clock
+
+Full-duplex conversational models such as **NVIDIA PersonaPlex-7B** diverge even further from text serving: every open session listens and speaks simultaneously for minutes at a time, consuming one inbound 80 ms audio frame and emitting one outbound 80 ms frame on every clock tick—whether the human is speaking or silent.[^2]
+
+In `kern-omni`, the entire duplex pipeline—Mimi audio encoder, Helium backbone, depth transformer (`depformer`), and Mimi streaming decoder—is expressed as one `kern` manifest (967 kernel calls). An explicit monotonic tick loop gathers inbound jitter-buffered PCM across all live WebSocket sessions and replays **one whole-pipeline CUDA graph per 80 ms tick**—completing 128 concurrent sessions in `15.0 / 15.9 ms` (p50 / p99), well inside the 80 ms budget (capacity is bounded by 1.5 GiB of fixed KV ring per session, not GPU compute):
+
+| Workload (1× GB300) | Concurrent Live Sessions | Tick Budget | Playback Stalls / Late Ticks |
+| :--- | :--- | :--- | :--- |
+| PersonaPlex-7B (GPT-Live WebSocket) | **128 simultaneous sessions** | 80.0 ms / tick | **0 underruns · 0 late ticks** |
+| Front-end zero-cost simulator floor | 4,096 concurrent streams | — | ~180k req/s · TTFP p99 0.3 ms |
+
+The same contract extends to non-autoregressive modalities: **HiDream-O1-Image** runs as a single `kern` manifest over sharded weights and GPU-tuned cuBLASLt GEMM descriptors, serving `POST /v1/images/generations` at `2048×2048` resolution from the same static binary.
+
+[^1]: In `vllm bench serve --omni`, stream continuity measures the fraction of concurrent utterances whose cumulative playback underrun stays within a 100 ms jitter budget.
+[^2]: `kern-omni` speaks OpenAI's GPT-Live WebSocket protocol (`GET /v1/live/sessions`), compatible out of the box with `client.live.connect()` in the official Python SDK.
