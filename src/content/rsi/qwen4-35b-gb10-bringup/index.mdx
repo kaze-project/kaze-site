@@ -23,7 +23,7 @@ stats:
     label: "Non-cached tokens (97.2% cache hit · 489 tool calls)"
 blogPost:
   title: "Hit the Roofline, Then Move It"
-  href: "/blog/beyond-kernel-search"
+  href: "/blog/moving-the-roofline"
 ---
 
 ## Target & architecture
@@ -61,4 +61,4 @@ Two empirical checks caught subtle defects before full evaluation: `compute-sani
 
 - The bring-up baseline executes scalar NVFP4 MoE (86.4% of serving latency at 6.5–12.5% HBM SOL); effective batch-1 DFlash2 decode is 44–46 tok/s (124–131 ms/round) prior to SM121 block-scaled MMA optimization.
 - Level 2 acceptance evaluated the 200-sample GSM8K split (99.0% Target, 99.5% DFlash2) on GB10; the 7h 24m timeline stops at autonomous bring-up completion (00:46Z), excluding a separate follow-up session 3h 07m later configuring the 1M-context profile.
-- **Follow-up**: A 4-lane autonomous optimization loop cut weighted latency −55.9% and lifted live GSM8K throughput 14.47× to 337.7 tok/s ([view GB10 optimization run →](/rsi/qwen4-35b-gb10-optimize)); load-time compression and dynamic speculative trees then pushed this engine to #1 across Code, Structured, Staggered C4, and 8K–256K prefill on SparkModelBench ([read Hit the Roofline, Then Move It →](/blog/beyond-kernel-search)).
+- **Follow-up**: A 4-lane autonomous optimization loop cut weighted latency −55.9% and lifted live GSM8K throughput 14.47× to 337.7 tok/s ([view GB10 optimization run →](/rsi/qwen4-35b-gb10-optimize)); load-time compression and dynamic speculative trees then pushed this engine to #1 across Code, Structured, Staggered C4, and 8K–256K prefill on SparkModelBench ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).

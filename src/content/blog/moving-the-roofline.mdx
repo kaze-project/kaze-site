@@ -1,0 +1,89 @@
+---
+title: "Hit the Roofline, Then Move It"
+summary: "Autonomous agents saturated GB10's 230 GB/s ceiling on Qwen4-35B and Ling-3.0-Flash in a day—then broke past it with selective compression and dynamic speculative trees."
+date: "2026-12-17"
+links:
+  - kind: "repo"
+    label: "pegainfer-project/kern-qwen4-35b"
+    href: "https://github.com/pegainfer-project/kern-qwen4-35b"
+  - kind: "repo"
+    label: "pegainfer-project/kern-ling3-flash"
+    href: "https://github.com/pegainfer-project/kern-ling3-flash"
+---
+
+import RooflineSheet from "../../components/blog/moving-the-roofline/RooflineSheet";
+import BreakthroughSheet from "../../components/blog/moving-the-roofline/BreakthroughSheet";
+import ShowdownSheet from "../../components/blog/moving-the-roofline/ShowdownSheet";
+
+With a frozen Rust runtime (`kern`) and a coding agent, bringing up a brand-new hybrid Mixture-of-Experts model no longer takes weeks of framework surgery. On a single NVIDIA DGX Spark (GB10), one autonomous agent built verified, zero-JIT engines for two completely different frontier architectures—124B [`kern-ling3-flash`](https://github.com/pegainfer-project/kern-ling3-flash) in **2h 48m** and [`kern-qwen4-35b`](https://github.com/pegainfer-project/kern-qwen4-35b) in **7h 24m**—without touching a line of the shared runtime.
+
+Over the next day, parallel agent loops pushed nearly every operator to GB10's calibrated **230 GB/s** unified-memory wall, cutting weighted latency by 56–60%. **Then kernel search hit a physical ceiling.** Breaking past it meant changing the roofline equation itself along two orthogonal axes—load-time weight & KV compression and same-budget dynamic speculative trees. Together they compounded super-multiplicatively: Qwen4-35B took **#1 across 5 of 7 SparkModelBench axes** (with zero weak axes across 21 engines), while Ling-3.0-Flash ran **1.70× faster on 32K prefill** and **53.9% faster on speculative decode** than full-strength SGLang on the exact same machine.
+
+## Act I: Two disjoint MoEs hit the 230 GB/s wall
+
+A single-model benchmark always invites suspicion that a harness was overfitted to one architecture. We ran the exact same `kern` 0.5.0 schema v7 runtime across two models with almost no architectural overlap:
+
+| Target (1× GB10 · 230 GB/s DRAM) | `kern-qwen4-35b` (Qwen4-35B-A3B + DFlash2) | `kern-ling3-flash` (Ling-3.0-Flash, 124B / 5.1B active) |
+| :--- | :--- | :--- |
+| **Layers & MoE** | 40L (30 GDN + 10 Top-512 QSA + 19.1 GiB PLE + 4-stream HC), 256 NVFP4 experts | 42L (35 KDA + 7 Gated MLA), 512 MXFP4 experts + FP8 shared expert |
+| **Drafter & context** | 5L parallel DFlash2 block-8 · 1M ctx | 1L autoregressive MTP-3 · 256K ctx |
+| **Stage 1 · Day-0 bring-up** | 7h 24m wall · 37.7 tok/s Code · 750.9 s C4 ([trace](/rsi/qwen4-35b-gb10-bringup)) | 2h 48m wall · 100.2 ms serve · 94.3% GSM8K ([trace](/rsi/ling3-flash-gb10-bringup)) |
+| **Stage 2 · Roofline kernel opt** | −55.9% weighted · 104.9 tok/s Code · 89.3% saturated ([trace](/rsi/qwen4-35b-gb10-optimize)) | −60.4% weighted · 86.0 tok/s MTP-3 · 4.99 s 32K TTFT ([trace](/rsi/ling3-flash-gb10-optimize)) |
+| **Stage 3–4 · Post-roofline final** | **194.0 tok/s Code (5.14×)** · **15.71 s C4 (47.8×)** · −40.2% 1M round | **101.0 tok/s MTP-3 (+53.9% SGLang)** · **4.97 s 32K TTFT** · 180K verified |
+
+Calibrating GB10 on-device set every constraint that followed. Sustained cold LPDDR5X read tops out at **229.98 GB/s** (84.2% of the 273 GB/s datasheet), L2 bandwidth collapses past **24 MiB** (locking `max_chunk = 4096` on both models), and steep Tensor Core ridges (400 FLOP/B for BF16, 850 FLOP/B for FP8) keep interactive decode—and even 4096-token routed MoE prefill—strictly memory-bandwidth bound.[^1]
+
+Because `kern` ships each model as a flat JSON call graph plus SHA-256 device binaries, roughly **80% of Day-0 wall time went to GPU verification and anchor evaluation**, while writing custom kernels took just 33–97 minutes. Once verified, parallel optimization worktrees drove both engines to physical saturation under thermal-prewarmed ABBA timing and an immutable frozen-logits gate:
+
+- On **Qwen4-35B**, weighted latency fell **55.9%** (203.8 → 89.8 ms) and 4096-token prefill jumped **80×**. Almost 90% of remaining latency hit silicon limits—led by BF16 dense projections streaming 5,853 MiB per speculative round (71.9% of round traffic, imposing a hard ~26.7 ms floor at 230 GB/s).
+- On **Ling-3.0-Flash**, weighted latency fell **60.4%** and 32K fresh prefill doubled (10.50 → 4.99 s), leaving all Top-10 operators (83.6% of workload) pinned at **92–108%+** of calibrated DRAM bandwidth.
+
+<RooflineSheet client:visible />
+
+Notice the sub-85% operators in Figure 1—none of them are unoptimized kernels. On Qwen4-35B, dynamic Top-512 sparse prefill hits GB10's **14.58 GB/s** random DRAM gather wall (6.3% of sequential read); forcing cross-token sharing regressed real 131K text from 26.6 to 37.5 ms. On Ling-3.0-Flash, per-128-K block scaling caps FP8 prefill at 161–164 TFLOPS, paged 16-token MLA split-KV leaves under 0.2 ms per round, and KDA's 32 sequential heads occupy at most 32 of GB10's 48 SMs (66.7% occupancy).
+
+Speculative throughput obeys one simple relation:
+
+$$
+\text{Throughput} = \frac{\text{Mean Acceptance Length (AL)}}{T_{\text{round}}} \approx \frac{\text{AL}}{\text{Bytes}_{\text{step}} / B_{\text{DRAM}} + T_{\text{overhead}}}
+$$
+
+Once kernels already sustain ~230 GB/s inside a single CUDA Graph (0.437 µs per node), **searching for faster CUDA kernels hits diminishing returns**. Any next 2× leap has to change the equation itself: cut $\text{Bytes}_{\text{step}}$, or lift $\text{AL}$ without inflating $T_{\text{round}}$.
+
+## Act II: Moving the roofline itself
+
+### 1. Quantization sensitivity follows residual-stream topology
+
+Rather than altering checkpoints on disk or sacrificing compute-bound prefill, `kern` runs a startup `derive` pass that packs low-bit decode copies in VRAM while keeping large-batch prefill on 195.4 TFLOPS FP8 Tensor Cores (2.12× faster than BF16).
+
+Across 113 sensitivity sweeps on Ling-3.0-Flash and 50 probes on Qwen4-35B, one clear systems law emerged: **quantization sensitivity follows residual-stream topology, not tensor size.** On Ling-3.0-Flash, just **24.9%** of FP8 dense weight bytes—the three projection families writing directly into the residual stream (`kda.o`, `shared_experts`, and `mla.dense`)—cause **65.6%** of 4-bit KL drift. Protecting that 24.9% in FP6 while packing the remaining 75.1% to group-64 INT4 (`hybrid_pareto`) **beats uniform 4-bit on real speculative throughput** (101.26 vs 91.24 tok/s, **+11.0%**), because preserving logit fidelity preserves draft acceptance (94.1% vs 84.7% first-token match, with 7× fewer high-regret flips).
+
+Paired evaluation across **120 OpenAI GraphWalks tasks up to 180K context** (1.52M output tokens) confirmed zero accuracy degradation (F1 0.8963 → 0.8995, p = 0.843) while holding a 9.5–16.8% decode speedup at 180K.[^2]
+
+The exact same selective-precision rule cured a 1M-context cliff on Qwen4-35B: quantizing QSA Main K/V to Per-Head FP8 while keeping sparse Top-512 indexers in exact BF16 shrank 1M KV by **42.6%** (−9.84 GiB), clearing GB10's 2 MiB transparent hugepage TLB thrashing cliff and cutting **1M round latency by 40.2%** (52.5 → 31.4 ms, ΔKL = +0.001). Empirical gates also ruled out three plausible dead ends fast: dense NVFP4 weights, lossless BF16 entropy coding (capped at ≤ 1.45× by Shannon entropy), and AWQ activation scaling (blown up by 141× real channel outliers).
+
+### 2. Lock the verification budget, branch inside it
+
+Textbook dense-model speculation widens the verification tree (M = 32–64) to amortize weight reads. On fine-grained MoEs, **widening M backfires**: adding a single slot (M = 4 → 5) on 512-expert Ling-3.0-Flash activates 3.3–3.8 extra unique experts per layer (+1.8–2.1 ms of DRAM traffic) for only +3.5% acceptance gain—a net **3.0–4.9% throughput loss**.
+
+Instead, we **lock the verification budget** (M = 8 on Qwen4, M = 4 on Ling-3.0, keeping one unified CUDA Graph) and reassign low-confidence tail slots into shallow sibling forks using calibrated T = 1 draft probabilities. Because same-position siblings share identical prefix hidden states, branching inside a fixed budget delivers a rare double win: **acceptance length rises** (+11.8–20.9% on Qwen4; +6.2–9.8% on Ling-3.0) **while unique active experts drop** (−3.785 experts per round, saving 1.2–1.4 ms on Qwen4).
+
+Better still, combining compression, dynamic trees, and 2-lane CUDA Graph overlap compounds **super-multiplicatively (1 + 1 > 2)**: on Qwen4-35B at T = 0.8, the combined stack reaches **2.34×** vs the 2.18× product of standalone gains (and 1.76× vs 1.26× at 32K). Shrinking dense GEMMs relieves LPDDR5X bus contention—amplifying 2-lane overlap savings by 1.7–2.4×—while raising MoE's share of step time past 50%, which magnifies sibling expert reuse.
+
+<BreakthroughSheet client:visible />
+
+## End-to-end results on identical silicon
+
+<ShowdownSheet client:visible />
+
+- **Qwen4-35B across 21 GB10 4-bit engines** ([SparkModelBench report](https://github.com/pegainfer-project/kern-qwen4-35b/blob/master/docs/sparkmodelbench_comparison.md)): Over four stages, single-stream Code climbed **5.14×** (37.7 → 194.0 tok/s), Structured hit **289.9 tok/s**, 8K prefill jumped **84.5×** (8,753 tok/s), and Staggered C4 wall time fell **47.8×** (750.9 → 15.71 s). Unlike single-axis specialists that collapse on concurrency or omit 256K prefill, `kern-qwen4-35b` takes **#1 on 5 of 7 axes** and holds 92–100% of ecosystem best everywhere while booting zero-JIT in 4.3–5.0 s warm.
+- **Ling-3.0-Flash vs full-strength SGLang** (Humming + fixed FP8 `lm_head` + FlashInfer MLA + MTP-3, [comparison report](https://github.com/pegainfer-project/kern-ling3-flash/blob/master/docs/sglang_comparison.md)): **1.70× faster 32K fresh prefill** (4.97 vs 8.44 s), **+44.4% plain decode** (63.9 vs 44.2 tok/s), **+53.9% MTP-3 decode** (101.0 vs 65.7 tok/s), **+46.1% 5-shot GSM8K** (97.6 vs 66.8 tok/s at 98% parity), **13.4× faster cold start** (17.0 vs 228.1 s), and 7.5–9.0 GiB less VRAM—inside one unified CUDA Graph (635 kernels, zero eager).
+
+Two honest trade-offs remain: SGLang still leads 5-shot shared-prefix TTFT (211–229 ms vs 345–357 ms) via its 256-token Mamba Radix Cache, and Qwen4-35B's default `--chunk 4096` minimizes total C4 wall time (15.71 s) at a 4.45 s longest concurrent-prefill gap (tightened at launch via `--chunk 2048`).
+
+---
+
+Across two disjoint MoE families on identical silicon, the lesson is straightforward: once a frozen runtime lets coding agents saturate hardware Speed-of-Light in a day, **kernel search stops being the differentiator**. Durable performance lives one level up—in hardware-calibrated oracles, load-time precision contracts, and MoE-aware speculation over a flat, verifiable execution graph.
+
+[^1]: On-device GB10 calibrations and operator SOL tables: [`kern-qwen4-35b/docs/gb10_roofline.md`](https://github.com/pegainfer-project/kern-qwen4-35b/blob/master/docs/gb10_roofline.md) and [`kern-ling3-flash/docs/gb10_roofline.md`](https://github.com/pegainfer-project/kern-ling3-flash/blob/master/docs/gb10_roofline.md).
+[^2]: Compression sweeps, GraphWalks paired evaluations, and dynamic-tree ablations: [`kern-ling3-flash/docs/explore/weight_compression.md`](https://github.com/pegainfer-project/kern-ling3-flash/blob/master/docs/explore/weight_compression.md), [`kern-ling3-flash/docs/long_context_eval.md`](https://github.com/pegainfer-project/kern-ling3-flash/blob/master/docs/long_context_eval.md), and [`kern-qwen4-35b/docs/explore/speculative_decoding.md`](https://github.com/pegainfer-project/kern-qwen4-35b/blob/master/docs/explore/speculative_decoding.md).

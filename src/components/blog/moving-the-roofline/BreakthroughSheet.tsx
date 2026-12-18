@@ -67,11 +67,11 @@ const COMPOUND_BARS = [
 const EXPECTED_MULT = 2.18;
 const MAX_MULT = 2.5;
 
-export default function RooflineBreakthroughSheet() {
+export default function BreakthroughSheet() {
   const [tab, setTab] = useState<TabId>("compression");
 
   return (
-    <div
+    <figure
       className="data-sheet"
       style={{
         width: "100%",
@@ -722,6 +722,6 @@ export default function RooflineBreakthroughSheet() {
           </div>
         </div>
       )}
-    </div>
+    </figure>
   );
 }

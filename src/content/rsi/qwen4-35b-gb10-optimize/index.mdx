@@ -23,7 +23,7 @@ stats:
     label: "Non-cached tokens (1.30M / landing · 13h 24m wall · 39h 55m agent)"
 blogPost:
   title: "Hit the Roofline, Then Move It"
-  href: "/blog/beyond-kernel-search"
+  href: "/blog/moving-the-roofline"
 ---
 
 ## Workload & optimization contract
@@ -64,4 +64,4 @@ Four file-disjoint worker lanes (`qsa-longctx`, `dflash-hc-glue`, `gdn-hybrid`, 
 
 - **Contention bottleneck**: Running four concurrent workers behind a single exclusive GB10 lock produced 13h 42m of cumulative GPU lock wait across 23 sessions (`42.5%` of combined worker tool time) and triggered two `merge_conflict` rejections on `gdn-hybrid` that rebased cleanly on retry.
 - **Abandoned dead-ends**: Cross-token KV sharing (`BN=32` private Phase-2) on `qsa_sparse_attn_prefill` won ~10% on synthetic high-overlap inputs but regressed 26.6 → 37.5 ms on real 131K text; `CHUNK_M=512` MoE tiling regressed +1.22% under Zipf expert skew and was discarded.
-- **Moving the roofline**: With all four kernel lanes saturated against GB10's 230 GB/s HBM ceiling under frozen precision, further gains required moving the roofline itself via load-time compression and fixed-budget dynamic speculative trees ([read Hit the Roofline, Then Move It →](/blog/beyond-kernel-search)).
+- **Moving the roofline**: With all four kernel lanes saturated against GB10's 230 GB/s HBM ceiling under frozen precision, further gains required moving the roofline itself via load-time compression and fixed-budget dynamic speculative trees ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).

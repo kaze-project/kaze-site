@@ -23,7 +23,7 @@ stats:
     label: "Non-cached tokens (97.1% cache hit · 235 tool calls)"
 blogPost:
   title: "Hit the Roofline, Then Move It"
-  href: "/blog/beyond-kernel-search"
+  href: "/blog/moving-the-roofline"
 ---
 
 ## Target & architecture
@@ -61,4 +61,4 @@ Before generating device code, the agent verified every Bailing V3 architectural
 
 - Bring-up prioritizes numerical equivalence and an immutable 46,449-position logits anchor over peak speed: baseline decode is 26.57 ms (`r=1`) / 39.75 ms (`k=1` MTP `r=2`), with scalar MXFP4 MoE accounting for 65.7% of weighted serving latency.
 - Strict string matching scored 94.31% (1,244/1,319) on full GSM8K because 32 currency answers retained two decimal places (e.g., `26.00` vs `26`); numerical Decimal equivalence is 96.74% (1,276/1,319).
-- **Follow-up**: A two-phase (bit-exact + tiered-KL) autonomous optimization loop cut weighted latency −60.4% (2.52×) and sped up 2K prefill 10.8× ([view Ling-3.0 optimization run →](/rsi/ling3-flash-gb10-optimize)); residual-aware FP6/INT4 compression and dynamic speculative trees then beat SGLang by +53.9% on MTP-3 decode ([read Hit the Roofline, Then Move It →](/blog/beyond-kernel-search)).
+- **Follow-up**: A two-phase (bit-exact + tiered-KL) autonomous optimization loop cut weighted latency −60.4% (2.52×) and sped up 2K prefill 10.8× ([view Ling-3.0 optimization run →](/rsi/ling3-flash-gb10-optimize)); residual-aware FP6/INT4 compression and dynamic speculative trees then beat SGLang by +53.9% on MTP-3 decode ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).
