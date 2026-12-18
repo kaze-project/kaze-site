@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <style>
+    .roof { fill: #A8A296; }
+    .climb { fill: #161514; }
+    @media (prefers-color-scheme: dark) {
+      .roof { fill: #68635A; }
+      .climb { fill: #F0EDE6; }
+    }
+  </style>
+  <path class="roof" d="M0 0h16v3H8v5H3v8H0V0Z"/>
+  <path class="climb" d="M16 16H5v-6h5V5h6v11Z"/>
+</svg>
