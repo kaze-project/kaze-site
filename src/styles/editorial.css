@@ -962,8 +962,8 @@ button:not(:disabled):active {
   color: var(--paper);
 }
 
-/* Responsive 4-up / 2x2 / 1-up RSI target switcher (prevents 3+1 orphan wrap) */
-.bringup-target-pills {
+/* Responsive RSI target switcher grid (3-up or 4-up desktop, 2-up tablet, 1-up mobile) */
+.rsi-target-pills {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
@@ -971,15 +971,44 @@ button:not(:disabled):active {
 }
 
 @media (min-width: 520px) {
-  .bringup-target-pills {
+  .rsi-target-pills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 900px) {
-  .bringup-target-pills {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (min-width: 640px) {
+  .rsi-target-pills[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 900px) {
+  .rsi-target-pills {
+    grid-template-columns: repeat(var(--pill-cols, 4), minmax(0, 1fr));
+  }
+}
+
+/* RSI run report: scholarly 700px prose measure with full 968px Booktabs tables */
+.rsi-report > :not(table) {
+  max-width: var(--col-prose);
+  margin-inline: auto;
+}
+
+.rsi-report > h2:first-child {
+  margin-top: 0.4em;
+  padding-top: 0;
+  border-top: none;
+}
+
+.rsi-report > table {
+  width: 100%;
+}
+
+.rsi-report table th[style*="right"],
+.rsi-report table td[style*="right"],
+.rsi-report table td:first-child,
+.rsi-report table td > code:only-child {
+  white-space: nowrap;
 }
 
 /* Footer Colophon */

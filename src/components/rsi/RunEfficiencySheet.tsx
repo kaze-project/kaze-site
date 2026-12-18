@@ -1,18 +1,21 @@
 import { useState } from "react";
-import type { BringupEfficiency, BringupRunRecord } from "../../data/rsi/bringupTimelines";
+import type { RunEfficiency } from "../../data/rsi/contract";
 
 interface Props {
   runLabel: string;
-  efficiency: BringupEfficiency;
-  telemetry: BringupRunRecord["telemetry"];
+  efficiency: RunEfficiency;
 }
 
 const CAT_COLOR: Record<string, string> = {
   evals: "var(--data-teal)",
   coding: "var(--data-navy)",
+  llm: "var(--data-navy)",
   invariants: "var(--data-rust)",
+  lock: "var(--data-rust)",
   bench: "var(--data-amber)",
   profile: "var(--data-amber)",
+  land: "var(--data-amber)",
+  io: "var(--data-slate)",
 };
 
 function fmtDur(sec: number): string {
@@ -25,14 +28,37 @@ function fmtDur(sec: number): string {
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
-export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: Props) {
+function fmtK(k: number): string {
+  if (k >= 1000) return `${(k / 1000).toFixed(2)}M`;
+  return `${k.toFixed(0)}K`;
+}
+
+export default function RunEfficiencySheet({ runLabel, efficiency }: Props) {
   const [activeCatIdx, setActiveCatIdx] = useState<number | null>(null);
 
-  const totalSec = Math.max(1, efficiency.totalSec);
-  const cats = efficiency.categories;
-  const segs = [...efficiency.segments].sort((a, b) => b.seconds - a.seconds);
+  const { telemetry } = efficiency;
+  const wallSec = Math.max(1, efficiency.totalSec);
+  const agentSec = efficiency.agentSec;
+  const isMultiAgent = Boolean(agentSec && agentSec > wallSec * 1.05);
+  const concurrency = agentSec ? agentSec / wallSec : 1;
 
-  // SVG Donut geometry
+  const cats = efficiency.categories;
+  const gpuBusySec = cats
+    .filter(c => c.label.startsWith("GPU"))
+    .reduce((acc, c) => acc + c.seconds, 0);
+  const gpuBusyPct = (gpuBusySec / wallSec) * 100;
+
+  // Sort segments strictly by non-cached tokens (uncachedK + outputK), most -> least
+  const segsWithTok = efficiency.segments
+    .map(seg => ({
+      ...seg,
+      tokK: Math.max(0, seg.uncachedK + seg.outputK),
+    }))
+    .sort((a, b) => b.tokK - a.tokK);
+
+  const sumSegTokK = segsWithTok.reduce((acc, s) => acc + s.tokK, 0) || 1;
+
+  // SVG Donut geometry (strictly 100% physical wall-clock)
   const size = 168;
   const cx = size / 2;
   const cy = size / 2;
@@ -40,9 +66,10 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
   const strokeW = 22;
   const circ = 2 * Math.PI * r;
 
+  const catSumSec = cats.reduce((acc, c) => acc + c.seconds, 0) || wallSec;
   let accumFrac = 0;
   const arcs = cats.map((c, idx) => {
-    const frac = c.seconds / totalSec;
+    const frac = c.seconds / catSumSec;
     const gapPx = cats.length > 1 ? 1.8 : 0;
     const dashLen = Math.max(0.5, frac * circ - gapPx);
     const offset = -accumFrac * circ;
@@ -51,6 +78,12 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
   });
 
   const activeCat = activeCatIdx !== null ? cats[activeCatIdx] : null;
+  const outputDisplay =
+    telemetry.outputK >= 1000
+      ? `${(telemetry.outputK / 1000).toFixed(2)}M`
+      : `${telemetry.outputK.toFixed(1)}K`;
+
+  const lockSec = telemetry.gpuLockWaitSec ?? 0;
 
   return (
     <div
@@ -83,7 +116,7 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
               letterSpacing: "-0.015em",
             }}
           >
-            Time &amp; Token Efficiency Breakdown · {runLabel}
+            Time &amp; Token Efficiency · {runLabel}
           </div>
           <div
             style={{
@@ -93,8 +126,8 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
               lineHeight: 1.45,
             }}
           >
-            Wall-clock share by category (left) and ranked session/subagent segments sorted longest
-            → shortest (right)
+            {efficiency.wallBreakdown ? `${efficiency.wallBreakdown} — ` : ""}
+            Where physical wall-clock went (left) vs where non-cached tokens went (right)
           </div>
         </div>
 
@@ -105,66 +138,68 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
             color: "var(--ink-2)",
             display: "flex",
             flexWrap: "wrap",
-            gap: "6px 12px",
+            gap: "6px 10px",
             alignItems: "center",
           }}
         >
           <span>
-            <strong style={{ color: "var(--ink)" }}>{fmtDur(totalSec)}</strong> wall-clock
+            <strong style={{ color: "var(--ink)" }}>{fmtDur(wallSec)}</strong> wall-clock
           </span>
-          {efficiency.hasTokenTelemetry ? (
-            <>
-              <span style={{ color: "var(--ink-4)" }}>·</span>
-              <span>
-                <strong style={{ color: "var(--ink)" }}>{efficiency.nonCachedM.toFixed(2)}M</strong>{" "}
-                non-cached tokens ({telemetry.cacheHitPct.toFixed(1)}% cache hit)
-              </span>
-            </>
-          ) : (
-            <>
-              <span style={{ color: "var(--ink-4)" }}>·</span>
-              <span style={{ color: "var(--ink-3)" }}>stage-level UTC log</span>
-            </>
-          )}
+          <span style={{ color: "var(--ink-4)" }}>·</span>
+          <span>
+            <strong style={{ color: "var(--ink)" }}>{efficiency.nonCachedM.toFixed(2)}M</strong>{" "}
+            non-cached ({telemetry.cacheHitPct.toFixed(1)}% hit)
+          </span>
         </div>
       </div>
 
-      {/* Main 2-Column Responsive Grid: Left (Donut + Token Ledger) + Right (Ranked Horizontal Bars) */}
+      {/* Orthogonal 2-Column Split: Left = Physical Wall-Clock | Right = Non-Cached Tokens */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
-          gap: "18px 22px",
+          gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+          gap: "16px 20px",
           alignItems: "stretch",
         }}
       >
-        {/* Left Column: Donut Chart + Category Legend + Token & Agent Activity Summary */}
+        {/* Left Card: Physical Wall-Clock Breakdown */}
         <div
           style={{
+            background: "var(--paper)",
+            border: "1px solid var(--rule)",
+            borderRadius: "4px",
+            padding: "14px 16px",
+            minWidth: 0,
             display: "flex",
             flexDirection: "column",
-            gap: "12px",
-            minWidth: 0,
+            justifyContent: "space-between",
+            gap: "14px",
           }}
         >
-          <div
-            style={{
-              background: "var(--paper)",
-              border: "1px solid var(--rule)",
-              borderRadius: "4px",
-              padding: "14px 16px",
-              flex: "1 0 auto",
-            }}
-          >
+          <div>
             <div
               style={{
-                fontSize: "12px",
-                fontWeight: 600,
-                color: "var(--ink)",
-                marginBottom: "12px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: "8px",
+                marginBottom: "14px",
               }}
             >
-              Wall-Clock Share by Activity Category
+              <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
+                Time Efficiency (Wall-Clock)
+              </span>
+              <span
+                className="mono"
+                style={{
+                  fontSize: "10.5px",
+                  color: "var(--ink-3)",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                100% of {fmtDur(wallSec)}
+              </span>
             </div>
 
             <div
@@ -181,7 +216,7 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                 width={size}
                 height={size}
                 role="img"
-                aria-label={`Wall-clock category donut for ${runLabel}: ${cats.map(c => `${c.label} ${c.pct}%`).join(", ")}`}
+                aria-label={`Wall-clock breakdown for ${runLabel}: ${cats.map(c => `${c.label} ${c.pct}%`).join(", ")}`}
                 style={{ flexShrink: 0, display: "block", overflow: "visible" }}
               >
                 <circle
@@ -222,7 +257,6 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                     );
                   })}
                 </g>
-                {/* Center Readout */}
                 <text
                   x={cx}
                   y={cy - 4}
@@ -232,7 +266,7 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                   fontWeight={700}
                   fill="var(--ink)"
                 >
-                  {activeCat ? `${activeCat.pct.toFixed(1)}%` : fmtDur(totalSec)}
+                  {activeCat ? `${activeCat.pct.toFixed(1)}%` : fmtDur(wallSec)}
                 </text>
                 <text
                   x={cx}
@@ -242,12 +276,11 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
                   fontSize="10.5"
                   fill="var(--ink-3)"
                 >
-                  {activeCat ? fmtDur(activeCat.seconds) : "total wall"}
+                  {activeCat ? fmtDur(activeCat.seconds) : "wall-clock"}
                 </text>
               </svg>
 
-              {/* Legend */}
-              <div style={{ display: "grid", gap: "8px", flex: "1 1 170px", minWidth: 0 }}>
+              <div style={{ display: "grid", gap: "8px", flex: "1 1 175px", minWidth: 0 }}>
                 {cats.map((c, idx) => {
                   const isActive = activeCatIdx === idx;
                   return (
@@ -317,93 +350,61 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
             </div>
           </div>
 
-          {/* Balanced 2×2 Token & Agent Activity Sub-Card (lives in left column to balance desktop height) */}
-          {efficiency.hasTokenTelemetry ? (
-            <div
-              style={{
-                background: "var(--paper)",
-                border: "1px solid var(--rule)",
-                borderRadius: "4px",
-                padding: "13px 16px",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  color: "var(--ink)",
-                  marginBottom: "10px",
-                }}
-              >
-                Token &amp; Agent Activity Telemetry
+          {/* Concise Wall-Clock / Multi-Agent Context Footer */}
+          <div
+            className="mono"
+            style={{
+              borderTop: "1px solid var(--rule)",
+              paddingTop: "10px",
+              fontSize: "11px",
+              lineHeight: 1.55,
+              color: "var(--ink-3)",
+              display: "grid",
+              gap: "3px",
+            }}
+          >
+            {isMultiAgent && agentSec ? (
+              <>
+                {gpuBusySec > 0 && (
+                  <div>
+                    <strong style={{ color: "var(--ink)" }}>
+                      GPU busy: {fmtDur(gpuBusySec)} ({gpuBusyPct.toFixed(0)}% of wall)
+                    </strong>
+                    {lockSec > 0 && (
+                      <>
+                        {" · "}
+                        <span style={{ color: "var(--data-rust)", fontWeight: 600 }}>
+                          {fmtDur(lockSec)} GPU lock wait
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+                <div>
+                  Parallel work: {fmtDur(agentSec)} agent-time ({concurrency.toFixed(1)}×) ·{" "}
+                  {telemetry.sessions ? `${telemetry.sessions} sess · ` : ""}
+                  {telemetry.turns.toLocaleString()} turns
+                  {telemetry.rawToolCalls > 0
+                    ? ` · ${telemetry.rawToolCalls.toLocaleString()} tools`
+                    : ""}
+                  {telemetry.failedTools ? ` (${telemetry.failedTools} fail)` : ""}
+                </div>
+              </>
+            ) : (
+              <div>
+                <strong style={{ color: "var(--ink)" }}>
+                  {telemetry.turns.toLocaleString()} turns ·{" "}
+                  {telemetry.rawToolCalls.toLocaleString()} tools
+                </strong>
+                {efficiency.compactions > 0
+                  ? ` · ${efficiency.compactions} context compaction${efficiency.compactions > 1 ? "s" : ""}`
+                  : ""}
               </div>
-              <div
-                className="mono"
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                  gap: "10px 14px",
-                  fontSize: "11.5px",
-                }}
-              >
-                <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
-                    Uncached Input
-                  </span>
-                  <strong style={{ color: "var(--ink)" }}>
-                    {telemetry.uncachedInputM.toFixed(2)}M
-                  </strong>{" "}
-                  <span style={{ color: "var(--ink-3)" }}>
-                    ({telemetry.cacheReadM.toFixed(1)}M cached)
-                  </span>
-                </div>
-                <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
-                    Prompt Cache Hit
-                  </span>
-                  <strong style={{ color: "var(--ink)" }}>
-                    {telemetry.cacheHitPct.toFixed(1)}%
-                  </strong>{" "}
-                  <span style={{ color: "var(--ink-3)" }}>({efficiency.compactions} compact)</span>
-                </div>
-                <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
-                    Output Tokens
-                  </span>
-                  <strong style={{ color: "var(--ink)" }}>{telemetry.outputK.toFixed(1)}K</strong>{" "}
-                  <span style={{ color: "var(--ink-3)" }}>
-                    ({efficiency.nonCachedM.toFixed(2)}M non-cached)
-                  </span>
-                </div>
-                <div>
-                  <span style={{ color: "var(--ink-3)", display: "block", fontSize: "10.5px" }}>
-                    Agent Activity
-                  </span>
-                  <strong style={{ color: "var(--ink)" }}>{telemetry.turns}</strong> turns ·{" "}
-                  <strong style={{ color: "var(--ink)" }}>{telemetry.rawToolCalls}</strong> tools
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              className="mono"
-              style={{
-                padding: "12px 14px",
-                background: "var(--paper)",
-                border: "1px solid var(--rule)",
-                borderRadius: "4px",
-                fontSize: "11.5px",
-                lineHeight: 1.5,
-                color: "var(--ink-3)",
-              }}
-            >
-              Pre-telemetry run (2026-08-31): wall-clock segments reflect verified UTC bring-up
-              timestamps; LLM token counters were not recorded for this earlier session.
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Right Column: Ranked Horizontal Time-Share Bar Chart (Longest -> Shortest) */}
+        {/* Right Card: Non-Cached Token Breakdown (Most -> Least) */}
         <div
           style={{
             background: "var(--paper)",
@@ -411,133 +412,158 @@ export default function RunEfficiencySheet({ runLabel, efficiency, telemetry }: 
             borderRadius: "4px",
             padding: "14px 16px",
             minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "14px",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "baseline",
-              gap: "8px",
-              marginBottom: "11px",
-            }}
-          >
-            <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)", minWidth: 0 }}>
-              Ranked Execution Segments (Longest → Shortest)
-            </span>
-            <span
-              className="mono"
+          <div>
+            <div
               style={{
-                fontSize: "10.5px",
-                color: "var(--ink-3)",
-                flexShrink: 0,
-                whiteSpace: "nowrap",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: "8px",
+                marginBottom: "11px",
               }}
             >
-              share of {fmtDur(totalSec)}
-            </span>
-          </div>
+              <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)", minWidth: 0 }}>
+                Token Efficiency (Non-Cached)
+              </span>
+              <span
+                className="mono"
+                style={{
+                  fontSize: "10.5px",
+                  color: "var(--ink-3)",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {efficiency.unitYieldLabel ? `${efficiency.unitYieldLabel} · ` : ""}
+                {efficiency.nonCachedM.toFixed(2)}M total
+              </span>
+            </div>
 
-          <div style={{ display: "grid", gap: "10px" }}>
-            {segs.map(seg => {
-              const barColor = CAT_COLOR[seg.category] || "var(--data-teal)";
-              const widthPct = Math.max(2, Math.min(100, seg.pct));
-              return (
-                <div key={seg.label} style={{ display: "grid", gap: "3px" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "baseline",
-                      gap: "8px",
-                      fontSize: "12px",
-                    }}
-                  >
-                    <span
-                      style={{
-                        color: "var(--ink)",
-                        fontWeight: 550,
-                        minWidth: 0,
-                        flex: "1 1 auto",
-                        lineHeight: 1.35,
-                      }}
-                    >
-                      {seg.label}
-                      {seg.isSubagent && (
-                        <span
-                          className="mono"
-                          style={{
-                            marginLeft: "6px",
-                            fontSize: "10px",
-                            padding: "0 5px",
-                            borderRadius: "2px",
-                            background: "var(--paper-elevated)",
-                            border: "1px solid var(--rule)",
-                            color: "var(--ink-3)",
-                            fontWeight: 500,
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          overlapped
-                        </span>
-                      )}
-                    </span>
-                    <span
-                      className="mono"
-                      style={{
-                        fontSize: "11.5px",
-                        color: "var(--ink)",
-                        fontWeight: 600,
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {fmtDur(seg.seconds)}{" "}
-                      <span style={{ color: "var(--ink-3)", fontWeight: 400 }}>
-                        ({seg.pct.toFixed(1)}%)
-                      </span>
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      height: "7px",
-                      background: "var(--sheet)",
-                      border: "1px solid var(--rule)",
-                      borderRadius: "2px",
-                      overflow: "hidden",
-                    }}
-                  >
+            <div style={{ display: "grid", gap: "10px" }}>
+              {segsWithTok.map(seg => {
+                const barColor = seg.color || CAT_COLOR[seg.category] || "var(--data-teal)";
+                const tokPct = (seg.tokK / sumSegTokK) * 100;
+                const widthPct = Math.max(2, Math.min(100, tokPct));
+                return (
+                  <div key={seg.label} style={{ display: "grid", gap: "3px" }}>
                     <div
                       style={{
-                        width: `${widthPct.toFixed(1)}%`,
-                        height: "100%",
-                        background: barColor,
-                        opacity: seg.isSubagent ? 0.65 : 0.9,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "baseline",
+                        gap: "8px",
+                        fontSize: "12px",
                       }}
-                    />
-                  </div>
-
-                  <div
-                    className="mono"
-                    style={{
-                      fontSize: "10.5px",
-                      color: "var(--ink-3)",
-                      lineHeight: 1.4,
-                      overflowWrap: "anywhere",
-                    }}
-                  >
-                    {efficiency.hasTokenTelemetry && seg.tools > 0 && (
-                      <span style={{ color: "var(--ink-2)" }}>
-                        {seg.tools} tools · {seg.uncachedK.toFixed(0)}K in ·{" "}
-                        {seg.outputK.toFixed(0)}K out —{" "}
+                    >
+                      <span
+                        style={{
+                          color: "var(--ink)",
+                          fontWeight: 550,
+                          minWidth: 0,
+                          flex: "1 1 auto",
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {seg.label}
+                        {seg.isSubagent && (
+                          <span
+                            className="mono"
+                            style={{
+                              marginLeft: "6px",
+                              fontSize: "10px",
+                              padding: "0 5px",
+                              borderRadius: "2px",
+                              background: "var(--paper-elevated)",
+                              border: "1px solid var(--rule)",
+                              color: "var(--ink-3)",
+                              fontWeight: 500,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {isMultiAgent ? "parallel" : "overlapped"}
+                          </span>
+                        )}
                       </span>
-                    )}
-                    <span>{seg.note}</span>
+                      <span
+                        className="mono"
+                        style={{
+                          fontSize: "11.5px",
+                          color: "var(--ink)",
+                          fontWeight: 600,
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {fmtK(seg.tokK)}{" "}
+                        <span style={{ color: "var(--ink-3)", fontWeight: 400 }}>
+                          ({tokPct.toFixed(1)}%)
+                        </span>
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        height: "7px",
+                        background: "var(--sheet)",
+                        border: "1px solid var(--rule)",
+                        borderRadius: "2px",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${widthPct.toFixed(1)}%`,
+                          height: "100%",
+                          background: barColor,
+                          opacity: seg.isSubagent && !isMultiAgent ? 0.72 : 0.9,
+                        }}
+                      />
+                    </div>
+
+                    <div
+                      className="mono"
+                      style={{
+                        fontSize: "10.5px",
+                        color: "var(--ink-3)",
+                        lineHeight: 1.4,
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      <span style={{ color: "var(--ink-2)" }}>
+                        {fmtK(seg.uncachedK)} in · {fmtK(seg.outputK)} out · {fmtDur(seg.seconds)}
+                        {isMultiAgent ? " agent" : " wall"} —{" "}
+                      </span>
+                      <span>{seg.note}</span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Concise Token / Cache Hit Footer */}
+          <div
+            className="mono"
+            style={{
+              borderTop: "1px solid var(--rule)",
+              paddingTop: "10px",
+              fontSize: "11px",
+              lineHeight: 1.55,
+              color: "var(--ink-3)",
+            }}
+          >
+            <strong style={{ color: "var(--ink)" }}>
+              {telemetry.uncachedInputM.toFixed(2)}M in + {outputDisplay} out
+            </strong>{" "}
+            · {telemetry.cacheHitPct.toFixed(1)}% cache hit ({telemetry.cacheReadM.toFixed(1)}M
+            cached
+            {efficiency.compactions > 0 ? ` · ${efficiency.compactions} compact` : ""})
           </div>
         </div>
       </div>
