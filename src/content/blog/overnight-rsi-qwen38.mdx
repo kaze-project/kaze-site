@@ -11,7 +11,7 @@ artifact: "Pegainfer/kern-qwen38-sm103"
 
 Synthetic benchmarks optimize the wrong shapes. Uniform prompt lengths and steady batch sizes reward kernels that look fast in isolation and regress the moment real agent sessions interleave tool calls, prefix-cache hits, and ragged prefill tails.
 
-Over one night on a single GB300, we ran an autonomous three-round optimization loop on **Qwen3.8-27B** hosted inside an unmodified vLLM scheduler (`e97573215`).[^1] Every round followed the same closed loop: serve one hour of live coding agent traffic, compile the traced steps into a weighted `kern bench` workload, dispatch three coding agents in parallel on disjoint kernel spans for two hours, gate every candidate with `kern test`, and deploy the merged manifest into the next served hour (full 63-run interactive replay in [Overnight RSI Run Record](/rsi/qwen38-vllm-overnight)).
+Over one night on a single GB300, we ran an autonomous three-round optimization loop on **Qwen3.8-27B** hosted inside an unmodified vLLM scheduler (`e97573215`).[^1] Every round followed the same closed loop: serve one hour of live coding agent traffic, compile the traced steps into a weighted `kern bench` workload, dispatch three coding agents in parallel on disjoint kernel spans for two hours, gate every candidate with `kern test`, and deploy the merged manifest into the next served hour across 63 measured runs and 3 live deploys.
 
 Side by side under `aiperf` replaying 256k-context AgentX coding sessions for 3,600 seconds:
 

@@ -1,19 +1,65 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BringupTrajectoryPlayer from "../../components/rsi/BringupTrajectoryPlayer";
-import OvernightLoopSheet from "../../components/rsi/OvernightLoopSheet";
-import { BRINGUP_TIMELINES } from "../../data/rsi/bringupTimelines";
-import { EXPERIMENT_CATALOG } from "../../data/rsi/schema";
+import OptimizeTrajectoryPlayer from "../../components/rsi/OptimizeTrajectoryPlayer";
+import {
+  getRsiTrace,
+  normalizeRsiSlug,
+  type BringupRunPayload,
+  type OptimizeRunPayload,
+  type RsiRunMeta,
+  type RsiTrace,
+} from "../../data/rsi/contract";
 import { formatDate, isoDateStart } from "../../utils/formatDate";
 
-const totalCount = EXPERIMENT_CATALOG.length;
-const bringupCount = EXPERIMENT_CATALOG.filter(e => e.kind === "bringup").length;
-const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").length;
+const entries = await getCollection("rsi");
+
+interface LoadedRun {
+  meta: RsiRunMeta;
+  trace: RsiTrace;
+}
+
+const allRuns: LoadedRun[] = entries
+  .map(entry => {
+    const slug = normalizeRsiSlug(entry.id);
+    const meta: RsiRunMeta = { slug, ...entry.data };
+    const trace = getRsiTrace(slug);
+    if (trace.track !== meta.track) {
+      throw new Error(`Track mismatch for RSI run "${slug}": ${meta.track} vs ${trace.track}`);
+    }
+    return { meta, trace };
+  })
+  .sort((a, b) => {
+    const da = isoDateStart(a.meta.date) ?? a.meta.date;
+    const db = isoDateStart(b.meta.date) ?? b.meta.date;
+    if (da !== db) return db.localeCompare(da);
+    return a.meta.slug.localeCompare(b.meta.slug);
+  });
+
+const bringupRuns: BringupRunPayload[] = allRuns.filter(
+  (r): r is BringupRunPayload => r.trace.track === "bringup"
+);
+
+const optimizeRuns: OptimizeRunPayload[] = allRuns.filter(
+  (r): r is OptimizeRunPayload => r.trace.track === "optimize"
+);
+
+const totalCount = allRuns.length;
+const bringupCount = bringupRuns.length;
+const optimizeCount = optimizeRuns.length;
+
+function formatTrackBadge(meta: RsiRunMeta): string {
+  const prefix =
+    meta.track === "bringup" ? "Bring-Up" : meta.track === "optimize" ? "Optimize" : "Arena";
+  const engine = meta.runtime.split("·")[0].trim().split(" ")[0];
+  return `${prefix} · ${engine}`;
+}
 ---
 
 <BaseLayout
   title="RSI"
-  description="Recorded autonomous bring-up and overnight kernel optimization runs on verified KernML manifests with timestamped hardware measurements."
+  description="Recorded autonomous bring-up and roofline optimization runs on verified KernML manifests with timestamped hardware measurements."
   section="rsi"
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
@@ -23,8 +69,8 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
         Recursive Self-Improvement
       </h1>
       <p style="font-family: var(--font-serif); font-size: 18.5px; line-height: 1.62; color: var(--ink-3); margin: 0;">
-        Autonomous engineering runs on verified manifests—from unattended model bring-up to
-        overnight kernel optimization—recorded with raw timestamped measurements.
+        Autonomous engineering runs on verified manifests—from Day-0 model bring-up to multi-lane
+        roofline optimization—recorded with timestamped hardware measurements.
       </p>
     </header>
 
@@ -45,11 +91,11 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
       </div>
 
       <div id="bringup-showcase">
-        <BringupTrajectoryPlayer runs={BRINGUP_TIMELINES} client:visible autoPlay={false} />
+        <BringupTrajectoryPlayer runs={bringupRuns} client:visible autoPlay={false} />
       </div>
 
       <div id="optimize-showcase" style="display: none;">
-        <OvernightLoopSheet client:idle showInspectLink={true} />
+        <OptimizeTrajectoryPlayer runs={optimizeRuns} client:idle autoPlay={false} />
       </div>
     </section>
 
@@ -73,38 +119,39 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
       </div>
 
       <div style="display: grid; gap: 20px;" id="exp-list">
-        {EXPERIMENT_CATALOG.map(exp => {
-          const pts = exp.sparkline
+        {allRuns.map(({ meta, trace }) => {
+          const pts = trace.sparkline
             .map((v, idx) => {
-              const x = 4 + (idx / Math.max(1, exp.sparkline.length - 1)) * 112;
+              const x = 4 + (idx / Math.max(1, trace.sparkline.length - 1)) * 112;
               const y = 30 - v * 24;
               return `${x.toFixed(1)},${y.toFixed(1)}`;
             })
             .join(" ");
-          const stroke = exp.kind === "bringup" ? "var(--data-navy)" : "var(--data-green)";
+          const stroke = meta.track === "bringup" ? "var(--data-navy)" : "var(--data-green)";
           return (
             <a
-              href={`/rsi/${exp.slug}`}
+              href={`/rsi/${meta.slug}`}
               class="exp-card data-sheet-plain"
-              data-kind={exp.kind}
+              data-kind={meta.track}
               style="display: block; text-decoration: none;"
             >
               <div class="exp-card-top">
                 <div style="min-width: 0;">
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--ink-3); margin-bottom: 8px;">
-                    <span class="track-badge mono">{exp.kindLabel}</span>
+                    <span class="track-badge mono">{formatTrackBadge(meta)}</span>
+                    {meta.autonomy && <span class="track-badge mono">{meta.autonomy}</span>}
                     <time
-                      datetime={isoDateStart(exp.date)}
+                      datetime={isoDateStart(meta.date)}
                       style="font-variant-numeric: tabular-nums;"
                     >
-                      {formatDate(exp.date)}
+                      {formatDate(meta.date)}
                     </time>
                     <span aria-hidden="true">·</span>
-                    <span>{exp.hardware}</span>
+                    <span>{meta.hardware}</span>
                   </div>
 
                   <h2 style="font-size: 20.5px; font-weight: 650; letter-spacing: -0.024em; margin: 0 0 6px; color: var(--ink); line-height: 1.28;">
-                    {exp.title}
+                    {meta.title}
                   </h2>
 
                   <div
@@ -113,13 +160,13 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
                   >
                     Target:{" "}
                     <strong style="color: var(--ink-2); font-weight: 500;">
-                      {exp.targetModel}
+                      {meta.targetModel}
                     </strong>{" "}
-                    · Host: {exp.hostOrStack}
+                    · Agent: {meta.agent}
                   </div>
 
                   <p style="font-family: var(--font-serif); font-size: 16.5px; line-height: 1.62; color: var(--ink-2); margin: 0;">
-                    {exp.summary}
+                    {meta.summary}
                   </p>
                 </div>
 
@@ -129,13 +176,13 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
                       class="mono"
                       style="font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);"
                     >
-                      {exp.headlineMetric}
+                      {meta.headlineMetric}
                     </div>
                     <div
                       class="mono"
                       style="font-size: 11.5px; color: var(--ink-3); margin-top: 3px;"
                     >
-                      {exp.secondaryMetric}
+                      {meta.secondaryMetric}
                     </div>
                   </div>
 
@@ -196,8 +243,8 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
               <td style="font-weight: 600; color: var(--ink); white-space: nowrap;">Optimize</td>
               <td>
                 Drive a verified manifest toward its memory-bandwidth and compute floor on traced
-                production shapes, merging only mutations that pass span-frontier checks and per-row
-                KL bounds.
+                production shapes, merging only mutations that pass span-frontier checks and
+                immutable KL bounds.
               </td>
             </tr>
             <tr>
@@ -277,11 +324,13 @@ const optimizeCount = EXPERIMENT_CATALOG.filter(e => e.kind === "optimize").leng
         });
       });
 
-      // Restore filter state from ?track= on initial load or Back navigation
+      // Restore track or observatory selection from URL params
       var params = new URLSearchParams(window.location.search);
       var initialTrack = params.get("track");
       if (initialTrack === "bringup" || initialTrack === "optimize") {
         applyFilter(initialTrack, false);
+      } else if (params.get("opt")) {
+        setObsMode("optimize");
       }
     })();
   </script>

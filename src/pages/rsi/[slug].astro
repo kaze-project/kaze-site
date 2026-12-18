@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from "astro:content";
+import RsiRunLayout from "../../layouts/RsiRunLayout.astro";
+import BringupTrajectoryPlayer from "../../components/rsi/BringupTrajectoryPlayer";
+import OptimizeTrajectoryPlayer from "../../components/rsi/OptimizeTrajectoryPlayer";
+import RunEfficiencySheet from "../../components/rsi/RunEfficiencySheet";
+import { getRsiTrace, normalizeRsiSlug, type RsiRunMeta } from "../../data/rsi/contract";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("rsi");
+  return entries.map(entry => {
+    const slug = normalizeRsiSlug(entry.id);
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { Content } = await render(entry);
+
+const meta: RsiRunMeta = { slug, ...entry.data };
+const trace = getRsiTrace(slug);
+
+if (trace.track !== meta.track) {
+  throw new Error(`Track mismatch for RSI run "${slug}": ${meta.track} vs ${trace.track}`);
+}
+
+const trackPrefix =
+  meta.track === "bringup" ? "Bring-Up" : meta.track === "optimize" ? "Optimize" : "Arena";
+const trackLabel = `${trackPrefix} · ${meta.runtime}`;
+const efficiency = "efficiency" in trace ? trace.efficiency : undefined;
+---
+
+<RsiRunLayout
+  title={meta.title}
+  description={meta.summary}
+  date={meta.date}
+  trackLabel={trackLabel}
+  hardware={meta.hardware}
+  headline={meta.title}
+  subtitle={meta.summary}
+  stats={meta.stats}
+>
+  <!-- Interactive Trajectory Replay -->
+  <section class="wide-col" style="margin-bottom: 24px;">
+    {trace.track === "bringup" ? (
+      <BringupTrajectoryPlayer
+        run={{ meta, trace }}
+        lockedSlug={slug}
+        client:visible
+        autoPlay={false}
+      />
+    ) : trace.track === "optimize" ? (
+      <OptimizeTrajectoryPlayer
+        run={{ meta, trace }}
+        lockedSlug={slug}
+        client:visible
+        autoPlay={false}
+      />
+    ) : null}
+  </section>
+
+  <!-- Optional Time & Token Efficiency Breakdown -->
+  {efficiency && (
+    <section class="wide-col" style="margin-bottom: 44px;">
+      <RunEfficiencySheet runLabel={meta.shortLabel} efficiency={efficiency} client:visible />
+    </section>
+  )}
+
+  <!-- Standardized 3-Section Run Report -->
+  <section class="wide-col prose rsi-report">
+    <Content />
+  </section>
+</RsiRunLayout>
