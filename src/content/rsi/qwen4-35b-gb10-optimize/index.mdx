@@ -13,7 +13,7 @@ autonomy: "one-shot"
 date: "2026-12-10"
 headlineMetric: "−55.9% (2.27×)"
 secondaryMetric: "337.7 tok/s GSM8K · 11h 29m"
-summary: "Four parallel worker lanes ran 11h 29m on GB10 (14 landings, 3 rejections) until all four subsystems hit HBM/Tensor Core saturation: weighted serve.toml dropped 203.8 → 89.8 ms (−55.9%), live GSM8K-200 jumped 14.47× to 337.7 tok/s, and 1M-context steps hit 48.0 ms."
+summary: "Four parallel worker lanes saturated GB10's HBM and Tensor Core ceilings in 11h 29m (14 landings, 3 rejections)—cutting weighted serve.toml 55.9% and lifting live GSM8K-200 14.47× to 337.7 tok/s."
 stats:
   - value: "−55.9%"
     label: "Weighted serve.toml latency (203.8 → 89.8 ms · 14 landed)"
@@ -28,9 +28,9 @@ blogPost:
 
 ## Workload & optimization contract
 
-Following two Step-0 icebreakers (`02ac434` fixing static `grid.y` QSA indexing and `908c45d` adding initial SM121 `mxf4nvf4` MoE MMA to cut `c4096` prefill from ~39 s to 1.48 s), the campaign locked a `203.78 ms` baseline across 23 scenarios in `serve.toml` (128K context, up to 16 concurrent sequences) plus 11 long-context regression guards in `guard.toml` up to 1,044,480 tokens (46.16 GiB peak KV).
+Two Step-0 icebreakers first cleared bring-up blockers: `02ac434` fixed static `grid.y` QSA indexing, and `908c45d` introduced SM121 `mxf4nvf4` MoE MMA to drop 4K prefill from ~39 s to 1.48 s. From that locked 203.78 ms baseline, the campaign optimized 23 weighted scenarios in `serve.toml` (up to 128K context and 16 concurrent sequences) alongside 11 long-context regression guards in `guard.toml` stretching to 1,044,480 tokens (46.16 GiB peak KV).
 
-Four file-disjoint worker lanes (`qsa-longctx`, `dflash-hc-glue`, `gdn-hybrid`, `moe-nvfp4`) ran concurrently against a single GB10 (`sm_121a`, 48 SMs, 230.0 GB/s practical HBM read, 92.1 TFLOPS BF16) behind an exclusive GPU lock. Checkpoints, `precision.toml`, and the 76,843-position frozen bring-up logits anchor were strictly read-only—every gain came purely from kernel architecture, fusion, and lossless load-time weight repacking. All four lanes converged to `CLOSED` (89.3% weighted roofline saturation) with 27/27 L0 tests, 5/5 L1 invariants, and frozen logits (`mean KL = 9.72e-2 <= 1.05e-1`, `median = 5.81e-3`) passing.
+Four file-disjoint worker lanes (`qsa-longctx`, `dflash-hc-glue`, `gdn-hybrid`, `moe-nvfp4`) ran concurrently behind an exclusive GPU lock on one GB10 (48 SMs, 230.0 GB/s practical HBM read, 92.1 TFLOPS BF16). Checkpoints, `precision.toml`, and the 76,843-position frozen logits anchor stayed strictly read-only—every gain came from kernel architecture, fusion, and lossless load-time weight repacking. All four lanes converged to CLOSED (89.3% weighted roofline saturation) with 27/27 L0 tests, 5/5 L1 invariants, and frozen logits (mean KL 9.72e-2 ≤ 1.05e-1, median 5.81e-3) passing.
 
 ## Landed iterations & measured gains
 
@@ -53,15 +53,15 @@ Four file-disjoint worker lanes (`qsa-longctx`, `dflash-hc-glue`, `gdn-hybrid`, 
 
 | Scenario / Metric | Bring-Up Baseline | Step-0B (`908c45d`) | Optimized (`936f3c3`) | Net Gain |
 | :--- | ---: | ---: | ---: | ---: |
-| Single-user DFlash2 (`g=1, r=8`) | 124.0–130.5 ms | 47.49–59.39 ms | 39.34–45.01 ms | 125–143 tok/s (`AL = 5.61`) |
+| Single-user DFlash2 (`g=1, r=8`) | 124.0–130.5 ms | 47.49–59.39 ms | 39.34–45.01 ms | 125–143 tok/s (AL = 5.61) |
 | Multi-stream (`g=8, r=8`) | 680–683 ms | 93.19–95.99 ms | 69.33–75.80 ms | 592–648 agg tok/s (9.0–9.8× vs bring-up) |
 | Peak concurrency (`g=16, r=8`) | Unsupported | 134.6–135.5 ms | 99.24–102.79 ms | 874–905 agg tok/s |
 | Prefill `c4096` / `c4096@128K` | ~39 s | 1,475 ms / 2,623 ms | 487.3 ms / 623.9 ms | 8,405 tok/s (~80× vs bring-up) |
-| 1M QSA indexer + step (`L=1,044,480`) | ~48 ms (est.) | ~12.4 ms | 3.57 ms / 48.01 ms step | 97.7% HBM SOL (~117 tok/s) |
+| 1M QSA indexer + step (L = 1,044,480) | ~48 ms (est.) | ~12.4 ms | 3.57 ms / 48.01 ms step | 97.7% HBM SOL (~117 tok/s) |
 | Live GSM8K-200 (`kern-serve`) | 23.34 tok/s (99.5%) | — | 337.73 tok/s (98.5%) | 14.47× live throughput |
 
 ## Caveats & remaining headroom
 
-- **Contention bottleneck**: Running four concurrent workers behind a single exclusive GB10 lock produced 13h 42m of cumulative GPU lock wait across 23 sessions (`42.5%` of combined worker tool time) and triggered two `merge_conflict` rejections on `gdn-hybrid` that rebased cleanly on retry.
-- **Abandoned dead-ends**: Cross-token KV sharing (`BN=32` private Phase-2) on `qsa_sparse_attn_prefill` won ~10% on synthetic high-overlap inputs but regressed 26.6 → 37.5 ms on real 131K text; `CHUNK_M=512` MoE tiling regressed +1.22% under Zipf expert skew and was discarded.
-- **Moving the roofline**: With all four kernel lanes saturated against GB10's 230 GB/s HBM ceiling under frozen precision, further gains required moving the roofline itself via load-time compression and fixed-budget dynamic speculative trees ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).
+- **Contention bottleneck:** Running four concurrent workers behind a single exclusive GB10 lock produced 13h 42m of cumulative GPU lock wait across 23 sessions (42.5% of combined worker tool time) and triggered two `merge_conflict` rejections on `gdn-hybrid` that rebased cleanly on retry.
+- **Abandoned dead-ends:** Cross-token KV sharing (`BN=32` private Phase-2) on `qsa_sparse_attn_prefill` gained ~10% on synthetic high-overlap inputs but regressed 26.6 → 37.5 ms on real 131K text. `CHUNK_M=512` MoE tiling regressed +1.22% under Zipf expert skew and was discarded.
+- **Moving the roofline:** With all four kernel lanes saturated against GB10's 230 GB/s ceiling under frozen precision, further gains required load-time compression and fixed-budget dynamic speculative trees ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).

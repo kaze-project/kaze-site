@@ -10,10 +10,10 @@ hardware: "1× DGX Spark GB10 (sm_121a · 121 GB UMA)"
 hardwareShort: "DGX Spark GB10 · sm_121a · 121 GB UMA"
 agent: "Gemini 4 Neon · Antigravity"
 autonomy: "2 phases · 1 gate unlock"
-date: "2026-12-02 → 03"
+date: "2026-12-02"
 headlineMetric: "−60.4% (2.52×)"
 secondaryMetric: "10.8× prefill · 26h 34m"
-summary: "Two-phase multi-lane campaign (13 bit-exact landings + 8 tiered-KL landings, 9 rejections) cut 124B Ling-3.0-Flash weighted serve.toml latency 100.15 → 39.68 ms (−60.4%), sped up 2K prefill @ 8K KV 10.81×, and nearly doubled live GSM8K-200 serving throughput (1.94×)."
+summary: "Two-phase multi-lane campaign on GB10 (13 bit-exact + 8 tiered-KL landings, 9 rejections): weighted serve.toml fell 60.4%, 2K prefill @ 8K KV jumped 10.81×, and live GSM8K-200 throughput nearly doubled."
 stats:
   - value: "−60.4%"
     label: "Weighted serve.toml latency (100.2 → 39.7 ms · 21 landed)"
@@ -28,10 +28,10 @@ blogPost:
 
 ## Workload & optimization contract
 
-Three file-disjoint worker lanes (`moe_mxfp4`, `fp8_dense_lmhead`, `attn_kda_spec`) optimized the 124B `Ling-3.0-Flash-FP4` serve manifest across 20 weighted scenarios (`decode`, `round`, `round_k3` MTP-3, and `prefill` up to 2K chunk / 8K KV) on a single GB10 (`sm_121a`, 230.0 GB/s practical HBM read, 92.1 TFLOPS BF16, 195.4 TFLOPS FP8). Every submission was verified cumulatively against the immutable 46,449-position bring-up logits anchor—never re-recorded—in two explicit precision phases:
+Three file-disjoint worker lanes (`moe_mxfp4`, `fp8_dense_lmhead`, `attn_kda_spec`) optimized the 124B Ling-3.0-Flash-FP4 manifest across 20 weighted scenarios (decode, MTP-3 rounds, and prefill up to 2K chunk / 8K KV) on one GB10 (230.0 GB/s practical HBM read, 92.1 TFLOPS BF16, 195.4 TFLOPS FP8). Every submission was checked cumulatively against the immutable 46,449-position bring-up logits anchor—never re-recorded—across two explicit precision phases:
 
-1. **Phase 1 — Bit-Exact Refactoring (`16h 52m`, 13 landings, unattended)**: Zero KL relaxation (`mean KL = 5.03e-12`, 0 flips). After four early approximate prototypes were blocked by the zero-noise anchor, all three lanes exhausted memory layout, zero-spill register allocation, bank-conflict elimination, operator fusion, and PDL overlap—cutting weighted latency in half (`100.15 → 52.15 ms`, −47.9%).
-2. **Phase 2 — Tiered-KL Tensor Core & Load-Time Compression (`9h 42m`, 8 landings, after 1 operator gate unlock)**: Following a 4h 13m pause after Phase 1 converged, the harness gate was relaxed once to bounded cumulative drift (`mean KL <= 2.0e-3`, `median <= 5.0e-5`, `regret >= 2.0 == 0`) to land per-row INT8 target `lm_head`, zero-KL group-128 INT4 MTP draft `lm_head + argmax`, W4A16 Tensor Core MoE prefill, 2-CTA/SM FP8/FP16 Tensor Core MLA, CUTLASS SM120 FP8 TMA GEMM, and fused TF32×3 Chunkwise WY KDA prefill—reaching `39.68 ms` (`mean KL = 1.83e-3`, 0 `regret >= 2.0`, 28/28 L0 + `memcheck`, 5/5 L1 PASS). Subsequent campaigns baked bounded KL tolerances directly into the harness for single-shot convergence.
+1. **Phase 1 — Bit-Exact Refactoring (16h 52m, 13 landings, unattended):** Zero KL relaxation (mean KL 5.03e-12, zero flips). After four early approximate prototypes were blocked by the zero-noise anchor, all three lanes exhausted memory layout, zero-spill register allocation, bank-conflict elimination, operator fusion, and PDL overlap—cutting weighted latency in half (100.15 → 52.15 ms, −47.9%).
+2. **Phase 2 — Tiered-KL Tensor Core & Load-Time Compression (9h 42m, 8 landings, 1 gate unlock):** After a 4h 13m pause following Phase 1 convergence, the harness gate was relaxed once to bounded cumulative drift (mean KL ≤ 2.0e-3, median ≤ 5.0e-5, zero regret ≥ 2.0). That unlocked per-row INT8 target `lm_head`, zero-KL group-128 INT4 MTP draft `lm_head` + argmax, W4A16 Tensor Core MoE prefill, 2-CTA/SM FP8/FP16 Tensor Core MLA, CUTLASS SM120 FP8 TMA GEMM, and fused TF32×3 Chunkwise WY KDA prefill—reaching 39.68 ms (mean KL 1.83e-3, zero regret ≥ 2.0, 28/28 L0 + `memcheck`, 5/5 L1 PASS). Subsequent campaigns baked bounded KL tolerances into the harness from the start for single-shot convergence.
 
 ## Landed iterations & measured gains
 
@@ -51,14 +51,14 @@ Three file-disjoint worker lanes (`moe_mxfp4`, `fp8_dense_lmhead`, `attn_kda_spe
 | :--- | ---: | ---: | ---: | ---: |
 | `decode-g1-r1-kv4096` | 27.79 ms | 23.09 ms | 19.94 ms | 1.39× |
 | `round_k3-g1-r4-kv4096` (MTP-3) | 61.88 ms | 44.36 ms | 34.02 ms | 1.82× |
-| `round-g16-r2-kv4096` (bs=16) | 188.11 ms | 94.08 ms | 79.91 ms | 2.35× |
+| `round-g16-r2-kv4096` (bs = 16) | 188.11 ms | 94.08 ms | 79.91 ms | 2.35× |
 | `prefill-g1-c512-kv8192` | 1,473.3 ms | 466.8 ms | 217.5 ms | 6.77× |
 | `prefill-g1-c2048-kv0` | 4,507.9 ms | 995.6 ms | 488.6 ms | 9.23× |
 | `prefill-g1-c2048-kv8192` | 5,940.5 ms | 1,774.5 ms | 549.4 ms | 10.81× |
-| Live GSM8K-200 (`c=16`, thinking) | 701.9 s (94.0%) | — | 361.5 s (93.0%, 0.40 σ) | 1.94× (84–102 tok/s bs=1; 321 tok/s bs=16) |
+| Live GSM8K-200 (`c=16`, thinking) | 701.9 s (94.0%) | — | 361.5 s (93.0%, 0.40 σ) | 1.94× (84–102 tok/s bs = 1; 321 tok/s bs = 16) |
 
 ## Caveats & remaining headroom
 
-- **Why custom W4A16 beat native SM121 `mxf8f6f4` for MoE**: Under 512-expert sparse routing (`T = 64..1024`), dynamic activation quantization and padding made native `mxf8f6f4.block_scale` slower than custom W4A16 MMA + `cvt.rn.bf16x2.e2m1x2` and 250× noisier (`4.65%` single-layer `rel_l2`). Custom W4A16 reached 195–208 GB/s (85–97% HBM SOL) and natively fused Ling-3.0-Flash's L35–41 clamped SwiGLU.
-- **Guard catches**: Nine submissions were blocked by the automated gatekeeper—four early approximate prototypes caught by Phase 1's zero-noise anchor, four regressions caught by the `+2.0%` per-scenario guard ceiling, and one below the `-0.50%` minimum delta threshold.
-- **Beyond fixed-weight roofline**: Subsequent residual-aware FP6/INT4 compression and dynamic speculative tree decoding pushed Ling-3.0-Flash on GB10 to 101.0 tok/s single-user MTP-3 (+53.9% over SGLang) and 1.68× faster 32K prefill ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).
+- **Why custom W4A16 beat native SM121 `mxf8f6f4` for MoE:** Under 512-expert sparse routing (T = 64–1024), dynamic activation quantization and padding made native `mxf8f6f4.block_scale` slower than custom W4A16 MMA plus `cvt.rn.bf16x2.e2m1x2` and 250× noisier (4.65% single-layer `rel_l2`). Custom W4A16 reached 195–208 GB/s (85–97% HBM SOL) and natively fused Ling-3.0-Flash's L35–41 clamped SwiGLU.
+- **Guard catches:** Nine submissions were blocked by the automated gatekeeper—four early approximate prototypes caught by Phase 1's zero-noise anchor, four regressions caught by the +2.0% per-scenario guard ceiling, and one below the −0.50% minimum delta threshold.
+- **Beyond fixed-weight roofline:** Subsequent residual-aware FP6/INT4 compression and dynamic speculative trees pushed Ling-3.0-Flash on GB10 to 101.0 tok/s single-user MTP-3 (+53.9% over SGLang) and 1.70× faster 32K prefill ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).

@@ -13,7 +13,7 @@ autonomy: "one-shot"
 date: "2026-12-11"
 headlineMetric: "97.65% GSM8K"
 secondaryMetric: "2.13× real (93.3 tok/s) · 5h 20m"
-summary: "Single-session autonomous bring-up fitting 42.7 GiB of Qwen4-35B-A3B-NVFP4 + PLE + DFlash2 weights across 5 memory tiers on one 24 GB RTX 4090: 97.65% full 1,319-item GSM8K, AL = 5.96, 93.3 tok/s real decode (2.13×; 146.0 tok/s / 3.12× warm ABBA)."
+summary: "One-shot autonomous bring-up spanning all five memory tiers on a 24 GB RTX 4090—reaching 97.65% across full GSM8K-1319 and 2.13× speculative decode without touching the frozen runtime."
 stats:
   - value: "5h 20m"
     label: "Autonomous wall-clock (~1h 12m active coding, 4h 04m GSM8K)"
@@ -28,28 +28,27 @@ blogPost:
 
 ## Target & architecture
 
-Fitting 42.7 GiB of `Qwen4-35B-A3B-NVFP4` and `DFlash2` weights onto a single 24 GB RTX 4090 exercises all five memory tiers of the `edge-schema v1` contract: static VRAM for dense and draft weights, elastic VMM for the expert cache and paged KV, single-copy NUMA-local pinned DRAM for AVX-512 VNNI expert fallback over 64-byte `cuStreamWaitValue64` doorbells, and 4096B-aligned `O_DIRECT` NVMe for Layer-1 PLE n-gram lookups (0.58 ms per gather).
+Fitting 42.7 GiB of Qwen4-35B-A3B-NVFP4 and DFlash2 weights onto a single 24 GB RTX 4090 exercises all five tiers of `edge-schema v1`: static VRAM for dense and draft weights, elastic VMM for the expert cache and paged KV, single-copy NUMA-local pinned DRAM for AVX-512 VNNI expert fallback over 64-byte `cuStreamWaitValue64` doorbells, and 4096B-aligned `O_DIRECT` NVMe for Layer-1 PLE n-gram lookups (0.58 ms per gather).
 
-GPU and CPU MoE paths matched bit-exactly (`0.00e+00` max diff) and cleared static SASS/SIMD audits (0 B spills) plus `memcheck`, `synccheck`, and `racecheck` with zero hazards. Whole-graph DFlash2 speculation raised real GSM8K decode throughput 2.13× from 43.78 to 93.27 tok/s (`AL = 5.962`) with lossless accuracy parity (97.73% → 97.65% across all 1,319 questions). Zero lines of frozen `kern-edge` runtime code were modified.
+GPU and CPU MoE paths matched bit-exactly (0.00e+00 max diff) and passed static SASS/SIMD audits (0 B register spills) alongside `memcheck`, `synccheck`, and `racecheck` with zero hazards. Whole-graph DFlash2 speculation lifted real GSM8K decode 2.13× from 43.78 to 93.27 tok/s (AL = 5.96) with lossless accuracy parity (97.73% → 97.65% across all 1,319 questions). Zero lines of the frozen `kern-edge` runtime were modified.
 
 | Property | Measured Configuration |
 | :--- | :--- |
 | Weights & tiers | 42.7 GiB total (incl. 19.07 GiB NVMe PLE) · 18.1 GiB VRAM (VMM cache + KV) · 16.9 GiB pinned DRAM · 19.1 GiB `O_DIRECT` NVMe |
 | Host calibration | 904 GB/s VRAM · 25.3 GB/s PCIe Gen4×16 · 27.3 GB/s local AVX-512 DRAM · 4.5 GB/s seq NVMe |
 | Compiled artifacts | 5 `sm_89` cubins + 1 AVX-512 C-ABI `.so` · 0 B register spills · 19.07 GiB `.kew` PLE cache |
-| Repository | [`pegainfer-project/kern-edge-qwen4-35b`](https://github.com/pegainfer-project/kern-edge-qwen4-35b) |
 
 ## Verification & compiled artifacts
 
-Every module passed static audits, hardware sanitizers, runtime invariants, frozen-anchor replay, and full 1,319-item GSM8K evaluation inside the same autonomous session.
+Every module cleared static audits, hardware sanitizers, runtime invariants, frozen-anchor replay, and full 1,319-item GSM8K evaluation inside the same autonomous session.
 
 | Gate | Verification Scope | Measured Evidence |
 | :--- | :--- | :--- |
 | Static verify & PLE | `kern-edge verify --target {default,spec_decode}` | PASS · kernel SHA-256s, `.kew` NVMe PLE cache, and `edge-schema v1` contract verified |
-| Level 0 & sanitizers | `test_qwen4_ops.py` + `test_dflash2_ops.py` + `memcheck`/`synccheck`/`racecheck` | GPU == CPU MoE `0.00e+00` bit-exact · 0 B spills · `avx512=31` · 0 hazards |
-| Level 1 invariants | `test_invariants.py` (`default` & `spec_decode`) + elastic VMM shrink | 5/5 PASS · bit-exact `0.000000` (`n_diff = 0`) + VMM 11.78 → 5.89 → 11.78 GiB |
+| Level 0 & sanitizers | `test_qwen4_ops.py` + `test_dflash2_ops.py` + `memcheck`/`synccheck`/`racecheck` | GPU == CPU MoE 0.00e+00 bit-exact · 0 B spills · `avx512=31` · 0 hazards |
+| Level 1 invariants | `test_invariants.py` (`default` & `spec_decode`) + elastic VMM shrink | 5/5 PASS · bit-exact 0.000000 (`n_diff = 0`) + VMM 11.78 → 5.89 → 11.78 GiB |
 | Anchor & live serve | `kern-edge test logits check` + OpenAI & Anthropic `/v1/messages` smoke | 17/17 decode positions (`max_kl_sym = 0.0`) · OpenAI 5/5 & Anthropic thinking OK |
-| Level 2 full GSM8K | Stage 1 & Stage 2 full 1,319 + 2-round warm thermal ABBA | S1: 97.73% (43.8 tok/s) · S2: 97.65% (`AL = 5.96`, 93.3 tok/s / 2.13× real; 146.0 tok/s / 3.12× warm 4K ABBA) |
+| Level 2 full GSM8K | Stage 1 & Stage 2 full 1,319 + 2-round warm thermal ABBA | S1: 97.73% (43.8 tok/s) · S2: 97.65% (AL = 5.96, 93.3 tok/s / 2.13× real; 146.0 tok/s / 3.12× warm 4K ABBA) |
 
 | Module | Target | Footprint | Implementation & Verification Notes |
 | :--- | :--- | :--- | :--- |
@@ -61,6 +60,6 @@ Every module passed static audits, hardware sanitizers, runtime invariants, froz
 
 ## Caveats & next steps
 
-- Real streaming GSM8K decode (93.27 tok/s, 2.13×) incurs ~17–23 ms of cold-miss PCIe/CPU offload overhead relative to warm-cache thermal-prewarmed ABBA microbenchmarks (126.6 tok/s / 3.06× at 1K context; 146.0 tok/s / 3.12× at 4K context; 2.85× weighted score).
-- The bring-up baseline uses scalar NVFP4 dequant loops on GPU (24.5–27.6% SOL under warm cache); the frozen anti-drift anchor covers 17 teacher-forced decode positions (11 prompt + 16 teacher tokens) on 1 prompt (`max_kl_sym = 0.0`).
-- **Follow-up**: The multi-lane autonomous optimization loop on this exact frozen package pushed weighted `serve.toml` 5.45× (190.2 → 1,038.6 tok/s) and GSM8K-1319 to 422.3 tok/s ([view RTX 4090 optimization run →](/rsi/qwen4-35b-rtx4090-edge-optimize)); subsequent compression and serving passes reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/beating-the-4090-cliff)).
+- Real streaming GSM8K decode (93.27 tok/s, 2.13×) incurs ~17–23 ms of cold-miss PCIe/CPU offload overhead relative to warm-cache ABBA microbenchmarks (126.6 tok/s / 3.06× at 1K; 146.0 tok/s / 3.12× at 4K; 2.85× weighted).
+- The bring-up baseline uses scalar NVFP4 dequant loops on GPU (24.5–27.6% SOL under warm cache), and the frozen anti-drift anchor covers 17 teacher-forced decode positions on one prompt (0.0 max symmetric KL).
+- **Follow-up:** The autonomous optimization loop on this package lifted weighted `serve.toml` 5.45× and GSM8K-1319 live decode to 422.3 tok/s ([view RTX 4090 optimization run →](/rsi/qwen4-35b-rtx4090-edge-optimize)); subsequent load-time compression and serving passes reached 493.5 tok/s live decode ([read Beating the RTX 4090 24 GB Cliff →](/blog/beating-the-4090-cliff)).

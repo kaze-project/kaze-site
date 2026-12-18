@@ -27,7 +27,7 @@ hardware: "Full hardware topology string"
 hardwareShort: "Compact header hardware string"
 agent: "Model Name · Harness"
 autonomy: "one-shot" # e.g. "one-shot" or "2 phases · 1 gate unlock"
-date: "YYYY-MM-DD" # or same-month span "YYYY-MM-DD → DD"
+date: "YYYY-MM-DD" # Run start date (strict ISO)
 headlineMetric: "97.65% GSM8K" # or "5.45× (+445%)"
 secondaryMetric: "Compact supporting metric · duration"
 summary: "One to two crisp sentences summarizing scope and verified result."
@@ -48,7 +48,7 @@ blogPost: # Optional follow-up engineering post
 
 ## 2. Standardized Markdown Body (`index.mdx`)
 
-Keep each run report concise (~40–80 lines), scannable in 60 seconds, and strictly limited to verifiable facts. Use Booktabs Markdown tables (`| ... |`) and plain `##` headings (no inline LaTeX in headings).
+Keep each run report concise (~40–80 lines), scannable in 60 seconds, and strictly limited to verifiable facts. Use Booktabs Markdown tables (`| ... |`) and plain `##` headings (no inline LaTeX in headings). Reserve backticks for literal code symbols, CLI commands, filenames, config keys, and commit SHAs—write plain numbers, percentages, durations, and model names in prose. Keep `summary` to one crisp sentence (~18–26 words) that avoids duplicating the 3-stat strip verbatim.
 
 ### `track: "bringup"` — 3 Required Sections
 

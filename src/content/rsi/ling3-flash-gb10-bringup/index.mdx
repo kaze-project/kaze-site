@@ -13,7 +13,7 @@ autonomy: "one-shot"
 date: "2026-12-01"
 headlineMetric: "94.31% GSM8K"
 secondaryMetric: "96.74% numeric · 2h 48m"
-summary: "Unattended bring-up of a 124B/A5.1B Bailing V3 hybrid model (KDA + Gated MLA + MXFP4 MoE + k=1 MTP) on sm_121a without external kernel submodules: ~33m coding & L0, 94.31% full GSM8K."
+summary: "One-shot bring-up of the 124B Bailing V3 hybrid MoE (KDA + Gated MLA + MXFP4 + MTP) on GB10 with zero external kernel submodules—reaching 94.31% full GSM8K in 2h 48m."
 stats:
   - value: "2h 48m"
     label: "Autonomous wall-clock (~33m coding & L0, 2h 08m evals)"
@@ -28,16 +28,15 @@ blogPost:
 
 ## Target & architecture
 
-Bringing up 124B `Ling-3.0-Flash-FP4` (65.5 GiB across 24 safetensors shards) on consumer-Blackwell `sm_121a` required zero external kernel submodules. Eight self-contained CUDA C++ and Triton AOT sources (2,698 kernel LoC) compiled into 9 SHA-256-pinned cubins with zero register spills, while dense BF16 projections and FP32-accumulated `lm_head`/router GEMMs called `kern`'s built-in cuBLASLt externs.
+Bringing up 124B Ling-3.0-Flash-FP4 (65.5 GiB across 24 safetensors shards) on consumer-Blackwell `sm_121a` required zero external kernel submodules. Eight self-contained CUDA C++ and Triton AOT sources (2,698 kernel LoC) compiled into 9 SHA-256-pinned cubins with zero register spills, while dense BF16 projections and FP32-accumulated `lm_head` and router GEMMs called `kern`'s built-in cuBLASLt externs.
 
-Before generating device code, the agent verified every Bailing V3 architectural detail against reference math—including KDA safe-gate decay (`-5 × sigmoid`), layer-specific post-clamped SwiGLU limits, exact E2M1 FP4 dequantization across all 256 byte encodings, and zero-copy weight binding inside GB10's 121 GiB unified memory.
+Before emitting device code, the agent verified every Bailing V3 architectural detail against reference math—covering KDA safe-gate decay (−5 × sigmoid), layer-specific post-clamped SwiGLU limits, exact E2M1 FP4 dequantization across all 256 byte encodings, and zero-copy weight binding inside GB10's 121 GiB unified memory.
 
 | Property | Measured Configuration |
 | :--- | :--- |
-| Model topology | 42 layers (`35× KDA + 7× Gated MLA`) + 1 MTP layer · 512-choose-8 MXFP4 E2M1 MoE + FP8 block-128 dense |
+| Model topology | 42 layers (35 KDA + 7 Gated MLA) + 1 MTP layer · 512-choose-8 MXFP4 E2M1 MoE + FP8 block-128 dense |
 | Hardware ceiling | DGX Spark GB10 (`sm_121a`, 48 SMs, 121 GB UMA, 230 GB/s practical HBM read, 195.4 TFLOPS FP8) |
 | Compiled artifacts | 9 SHA-256-pinned `sm_121a` cubins · 2,698 kernel LoC (~4,900 repo LoC) · 0 B spills |
-| Repository | [`pegainfer-project/kern-ling3-flash`](https://github.com/pegainfer-project/kern-ling3-flash) |
 
 ## Verification & compiled artifacts
 
@@ -59,6 +58,6 @@ Before generating device code, the agent verified every Bailing V3 architectural
 
 ## Caveats & next steps
 
-- Bring-up prioritizes numerical equivalence and an immutable 46,449-position logits anchor over peak speed: baseline decode is 26.57 ms (`r=1`) / 39.75 ms (`k=1` MTP `r=2`), with scalar MXFP4 MoE accounting for 65.7% of weighted serving latency.
-- Strict string matching scored 94.31% (1,244/1,319) on full GSM8K because 32 currency answers retained two decimal places (e.g., `26.00` vs `26`); numerical Decimal equivalence is 96.74% (1,276/1,319).
-- **Follow-up**: A two-phase (bit-exact + tiered-KL) autonomous optimization loop cut weighted latency −60.4% (2.52×) and sped up 2K prefill 10.8× ([view Ling-3.0 optimization run →](/rsi/ling3-flash-gb10-optimize)); residual-aware FP6/INT4 compression and dynamic speculative trees then beat SGLang by +53.9% on MTP-3 decode ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).
+- Bring-up prioritizes numerical equivalence and an immutable 46,449-position logits anchor over peak speed: baseline decode runs in 26.57 ms (r = 1) and 39.75 ms (k = 1 MTP, r = 2), with scalar MXFP4 MoE taking 65.7% of weighted latency.
+- Strict string matching scored 94.31% (1,244/1,319) on full GSM8K because 32 currency answers retained two trailing decimals (e.g., 26.00 vs 26); exact numerical equivalence is 96.74% (1,276/1,319).
+- **Follow-up:** A two-phase autonomous optimization loop cut weighted latency 60.4% (2.52×) and sped up 2K prefill 10.8× ([view Ling-3.0 optimization run →](/rsi/ling3-flash-gb10-optimize)); residual-aware FP6/INT4 compression and dynamic speculative trees then beat SGLang by 53.9% on MTP-3 decode ([read Hit the Roofline, Then Move It →](/blog/moving-the-roofline)).
