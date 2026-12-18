@@ -16,13 +16,13 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 | :------------- | :------ | :------------------------------------------------------------------------------------------ |
 | **Philosophy** | `/`     | First-principles architecture, flat manifest contract, and shipped model packages           |
 | **RSI**        | `/rsi`  | Interactive bring-up and overnight optimization trajectories with verified gate ledgers     |
-| **Blog**       | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and multimodal serving |
+| **Blog**       | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems |
 | **Docs**       | `/docs` | Runtime selection matrix routing to dedicated subdomain manuals (`kern`, `omni`, `edge`)    |
 
 ## Repository Layout
 
 - `src/pages/` — Top-level routes (`/`, `/rsi`, `/blog`, `/docs`), custom `404`, and dynamic run/post templates
-- `src/content/blog/` — MDX blog posts validated by `src/content.config.ts`
+- `src/content/blog/` — MDX blog posts (`<slug>.mdx`) and frontmatter contract (`TEMPLATE.md`) validated by `src/content.config.ts`
 - `src/content/rsi/` — Self-contained RSI run records (`<slug>/{index.mdx,trace.json}`) and submission contract (`TEMPLATE.md`)
 - `src/components/{blog,rsi}/` — Interactive graph-paper React figures and trajectory players
 - `src/data/rsi/contract.ts` — Strict Zod schemas and eager trace loader for all RSI tracks
