@@ -12,20 +12,21 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 
 ## Site Topology
 
-| Pillar         | Route   | Scope                                                                                       |
-| :------------- | :------ | :------------------------------------------------------------------------------------------ |
-| **Philosophy** | `/`     | First-principles architecture, flat manifest contract, and shipped model packages           |
-| **RSI**        | `/rsi`  | Interactive bring-up and overnight optimization trajectories with verified gate ledgers     |
-| **Blog**       | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems |
-| **Docs**       | `/docs` | Runtime selection matrix routing to dedicated subdomain manuals (`kern`, `omni`, `edge`)    |
+| Pillar         | Route   | Scope                                                                                            |
+| :------------- | :------ | :----------------------------------------------------------------------------------------------- |
+| **Philosophy** | `/`     | First-principles architecture, flat manifest contract, and shipped model packages                |
+| **RSI**        | `/rsi`  | Interactive bring-up and roofline optimization trajectories with wall-clock and token accounting |
+| **Blog**       | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems      |
+| **Docs**       | `/docs` | Runtime selection matrix routing to dedicated subdomain manuals (`kern`, `omni`, `edge`)         |
 
 ## Repository Layout
 
 - `src/pages/` — Top-level routes (`/`, `/rsi`, `/blog`, `/docs`), custom `404`, and dynamic run/post templates
 - `src/content/blog/` — MDX blog posts (`<slug>.mdx`) and frontmatter contract (`TEMPLATE.md`) validated by `src/content.config.ts`
 - `src/content/rsi/` — Self-contained RSI run records (`<slug>/{index.mdx,trace.json}`) and submission contract (`TEMPLATE.md`)
-- `src/components/{blog,rsi}/` — Interactive graph-paper React figures and trajectory players
-- `src/data/rsi/contract.ts` — Strict Zod schemas and eager trace loader for all RSI tracks
+- `src/components/blog/<slug>/` — Article-specific graph-paper React figures mirrored 1:1 with post slugs
+- `src/components/rsi/` — Interactive trajectory players and orthogonal wall-clock/token efficiency sheet
+- `src/data/rsi/contract.ts` & `src/utils/` — Strict Zod trace contract, eager loader, ISO date formatting, and auto reading-time estimator
 - `src/layouts/` & `src/styles/` — Shared chrome (`BaseLayout`, `EssayLayout`, `RsiRunLayout`) and `editorial.css`
 - `public/` — Favicons, OG social card, `robots.txt`, and adaptive light/dark brand lockups (`public/brand/`)
 

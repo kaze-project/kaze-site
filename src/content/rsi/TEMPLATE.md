@@ -21,7 +21,7 @@ title: "Model + Draft Bring-Up on Hardware"
 shortLabel: "Model · Hardware" # <= 30 chars for single-row target switcher pill
 repo: "pegainfer-project/kern-<model>"
 repoLabel: "kern-<model>"
-runtime: "kern 0.5.0 · Schema v7" # or "kern-edge v0.1 · edge-schema v1"
+runtime: "kern v0.5 · Schema v7" # or "kern-edge v0.1 · edge-schema v1"
 targetModel: "Exact model, precision, and drafter"
 hardware: "Full hardware topology string"
 hardwareShort: "Compact header hardware string"
@@ -30,7 +30,7 @@ autonomy: "one-shot" # e.g. "one-shot" or "2 phases · 1 gate unlock"
 date: "YYYY-MM-DD" # Run start date (strict ISO)
 headlineMetric: "97.65% GSM8K" # or "5.45× (+445%)"
 secondaryMetric: "Compact supporting metric · duration"
-summary: "One to two crisp sentences summarizing scope and verified result."
+summary: "One crisp sentence (~18–26 words) summarizing scope and headline result without repeating stats."
 stats: # Exactly 3 headline stat cells rendered above the trajectory player
   - value: "5h 20m"
     label: "Wall-clock breakdown"
@@ -52,7 +52,7 @@ Keep each run report concise (~40–80 lines), scannable in 60 seconds, and stri
 
 ### `track: "bringup"` — 3 Required Sections
 
-1. `## Target & architecture` — 1–2 paragraphs explaining model/memory layout, runtime contract exercised, and runtime LoC touched, plus a compact key-value specification table.
+1. `## Target & architecture` — 1–2 paragraphs explaining model/memory layout, runtime contract exercised, and runtime LoC touched, plus a compact key-value specification table (omit a duplicate `Repository` row; `repo` and `blogPost` render automatically in the header provenance bar).
 2. `## Verification & compiled artifacts` — Two tables: **Verification gate ledger** (`Gate | Verification Scope | Measured Evidence`) and **Compiled modules** (`Module | Target | Footprint | Implementation & Verification Notes`).
 3. `## Caveats & next steps` — 2–3 bullets covering baseline limitations and links to follow-up optimization runs or blog posts.
 
@@ -88,7 +88,7 @@ Validated strictly at build time by `src/data/rsi/contract.ts`. All colors **mus
 ### `track: "optimize"` Fields
 
 - `durationSec`, `durationLabel`, `activeSplitLabel`, `workloadSpec`, `headlineVerdict`, `headlineUnit`, `sparkline` (`0..1`)
-- `metricLabel`, `metricUnit` (`"tok/s" | "ms" | "%"`) , `direction` (`"up" | "down"`), `baselineValue`, `finalValue`, `baselineLabel`
+- `metricLabel`, `metricUnit` (`"tok/s" | "ms" | "%"`), `direction` (`"up" | "down"`), `baselineValue`, `finalValue`, `baselineLabel`
 - `lanes`: 3–5 parallel worker swimlanes `{ id, label, color }[]`
 - `phases?`: optional phase spans (e.g., Phase 1 Bit-Exact vs Phase 2 Tiered-KL)
 - `points`: `{ t, durSec?, lane, origLane?, status: "landed" | "rejected" | "probe", value, deltaPct, stepIdx?, commit?, title, guardNote? }[]` (`durSec` draws wall-clock gate duration bars on the `gpu · gate` swimlane)
