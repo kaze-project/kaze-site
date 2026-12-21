@@ -43,19 +43,18 @@ const {
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
     <!-- Unified Centered Header -->
-    <header style="max-width: 740px; margin: 0 auto 36px; text-align: center;">
+    <header style="max-width: var(--col-wide); margin: 0 auto 36px; text-align: center;">
       <div class="rsi-meta">
         <a href="/rsi" class="rsi-back">
           ← All RSI Runs
         </a>
-        <span aria-hidden="true">·</span>
-        <time datetime={date} style="font-variant-numeric: tabular-nums;">
-          {formatDate(date)}
-        </time>
-        <span aria-hidden="true">·</span>
-        <span>{trackLabel}</span>
-        <span aria-hidden="true">·</span>
-        <span>{hardware}</span>
+        <span class="rsi-meta-item">
+          <time datetime={date} style="font-variant-numeric: tabular-nums;">
+            {formatDate(date)}
+          </time>
+        </span>
+        <span class="rsi-meta-item">{trackLabel}</span>
+        <span class="rsi-meta-item">{hardware}</span>
       </div>
 
       <h1 class="rsi-title">{headline}</h1>
@@ -114,6 +113,11 @@ const {
       gap: 6px 10px;
       align-items: center;
     }
+    .rsi-meta-item::before {
+      content: "·";
+      margin-right: 10px;
+      color: var(--ink-4);
+    }
     .rsi-back {
       color: var(--ink);
       text-decoration: none;
@@ -129,7 +133,8 @@ const {
       font-weight: 650;
       letter-spacing: -0.032em;
       line-height: 1.16;
-      margin: 0 0 14px;
+      max-width: 780px;
+      margin: 0 auto 14px;
       color: var(--ink);
     }
     .rsi-subtitle {
@@ -137,7 +142,9 @@ const {
       font-size: 18px;
       line-height: 1.62;
       color: var(--ink-3);
-      margin: 0;
+      max-width: var(--col-prose);
+      margin: 0 auto;
+      text-wrap: pretty;
     }
   </style>
 </BaseLayout>

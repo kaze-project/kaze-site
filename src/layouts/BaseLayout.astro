@@ -45,8 +45,7 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#F8FBFB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#050E24" media="(prefers-color-scheme: dark)" />
+    <meta id="theme-color-meta" name="theme-color" content="#F8FBFB" />
 
     <meta property="og:site_name" content="Kaze" />
     <meta property="og:type" content={ogType} />
@@ -87,6 +86,8 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
                 ? "dark"
                 : "light";
           document.documentElement.setAttribute("data-theme", theme);
+          var meta = document.getElementById("theme-color-meta");
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#050E24" : "#F8FBFB");
         } catch (e) {}
       })();
     </script>
@@ -207,22 +208,36 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
           mainEl.id = "main-content";
         }
         var btn = document.getElementById("theme-toggle");
+        var meta = document.getElementById("theme-color-meta");
+        var applyTheme = function (theme) {
+          document.documentElement.setAttribute("data-theme", theme);
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#050E24" : "#F8FBFB");
+          if (btn) btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        };
+        applyTheme(
+          document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"
+        );
         if (btn) {
-          var sync = function () {
-            var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-            btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-          };
-          sync();
           btn.addEventListener("click", function () {
             var cur =
               document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
             var next = cur === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", next);
-            sync();
+            applyTheme(next);
             try {
               localStorage.setItem("kaze-theme", next);
             } catch (e) {}
           });
+        }
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          var onSystemChange = function (e) {
+            try {
+              var saved = localStorage.getItem("kaze-theme");
+              if (saved === "dark" || saved === "light") return;
+            } catch (err) {}
+            applyTheme(e.matches ? "dark" : "light");
+          };
+          if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
         }
       })();
     </script>

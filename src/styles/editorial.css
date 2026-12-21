@@ -18,7 +18,7 @@
   --ink: #050e24;
   --ink-2: #24344d;
   --ink-3: #526580;
-  --ink-4: #647892;
+  --ink-4: #596d87;
 
   /* Canonical kaze-brand triad mark tokens (Grounded Print) */
   --mark-wave: #0b1f4b;
@@ -79,7 +79,7 @@
   --ink: #ecfffa;
   --ink-2: #c6d8e6;
   --ink-3: #7f93b0;
-  --ink-4: #6a80a0;
+  --ink-4: #7389a8;
 
   /* Canonical kaze-brand triad mark tokens (Luminous Lift) */
   --mark-wave: #72f2ce;
@@ -129,6 +129,20 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+h1 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--data-green-soft);
+  color: var(--ink);
+}
+
+[data-theme="dark"] ::selection {
+  background: color-mix(in srgb, var(--accent-link) 24%, transparent);
+  color: var(--ink);
 }
 
 /* Global Keyboard Focus & Skip Link */

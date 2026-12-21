@@ -338,7 +338,7 @@ export default function LongContextSheet() {
                 />
                 <text
                   x={pfCapX - 4}
-                  y={padT + 11}
+                  y={padT + plotH - 7}
                   textAnchor="end"
                   fontSize="8.5"
                   fontFamily="var(--font-mono)"
