@@ -17,7 +17,7 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 | **Philosophy** | `/`     | First-principles architecture, flat manifest contract, and shipped model packages                |
 | **RSI**        | `/rsi`  | Interactive bring-up and roofline optimization trajectories with wall-clock and token accounting |
 | **Blog**       | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems      |
-| **Docs**       | `/docs` | Runtime selection matrix routing to dedicated subdomain manuals (`kern`, `omni`, `edge`)         |
+| **Docs**       | `/docs` | Runtime directory routing to dedicated subdomain manuals (`kern`, `kern-edge`, `kern-omni`)      |
 
 ## Repository Layout
 

@@ -202,7 +202,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           kern-serve · vLLM · SGLang
         </text>
         <text x="509" y="71" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)">
-          kern-omni · kern-edge
+          kern-edge · kern-omni
         </text>
       </svg>
     </figure>
@@ -257,10 +257,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <section class="prose-col prose">
       <h2>One philosophy across physical domains</h2>
       <p>
-        Datacenter GPU clusters, real-time 80 ms speech clocks, and single-workstation memory
-        hierarchies obey fundamentally different physical invariants. Rather than forcing them into
-        a single binary, KernML pairs each domain with a small, dedicated Rust runtime built on the
-        same declarative contract.
+        Scale-out GPU clusters, personal silicon, and real-time media pipelines obey fundamentally
+        different physical invariants. Rather than forcing them into a single binary, KernML pairs
+        each domain with a small, dedicated Rust runtime—and its own contract.
       </p>
     </section>
 
@@ -280,10 +279,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
               <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
                 kern
               </td>
-              <td style="white-space: nowrap;">Datacenter LLM &amp; MoE</td>
+              <td style="white-space: nowrap;">Scale-Out GPU</td>
               <td>
-                Static virtual memory (VMM) page &amp; slot pool, zero-copy radix prefix sharing,
-                prefill/decode (P/D) stages, vLLM &amp; SGLang host plugins.
+                Paged KV &amp; recurrent-slot pool with radix prefix sharing and pooled KV offload
+                (Mooncake / SSD), prefill/decode (P/D) stages, standalone <code>kern-serve</code> or
+                vLLM &amp; SGLang host plugins.
               </td>
               <td style="white-space: nowrap; text-align: right;">
                 <a href="https://kern.kernml.org" target="_blank" rel="noopener" class="table-link">
@@ -293,30 +293,31 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             </tr>
             <tr>
               <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
-                kern-omni
+                kern-edge
               </td>
-              <td style="white-space: nowrap;">Speech, full-duplex &amp; DiT</td>
+              <td style="white-space: nowrap;">Personal Silicon</td>
               <td>
-                Single-process streaming codec TTS, drift-free 80 ms GPT-Live duplex clock,
-                diffusion transformers (DiT), 128 live sessions / GB300.
+                Zero-cluster serving across discrete GPUs and unified memory: resident fast path,
+                elastic VMM, 6 µs <code>cuStreamWaitValue64</code> doorbells, and whole-graph
+                VRAM–DRAM–NVMe offload.
               </td>
               <td style="white-space: nowrap; text-align: right;">
-                <a href="https://omni.kernml.org" target="_blank" rel="noopener" class="table-link">
+                <a href="https://edge.kernml.org" target="_blank" rel="noopener" class="table-link">
                   Manual ↗
                 </a>
               </td>
             </tr>
             <tr>
               <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
-                kern-edge
+                kern-omni
               </td>
-              <td style="white-space: nowrap;">Single-PC 5-tier memory</td>
+              <td style="white-space: nowrap;">Real-Time Media</td>
               <td>
-                Single-copy weights, elastic VMM, 6 µs <code>cuStreamWaitValue64</code> doorbells,
-                whole-graph MoE &amp; 1M KV offload.
+                Single-process, zero-IPC streaming codec speech, drift-free 80 ms GPT-Live duplex
+                clock (128 live sessions / GB300), and diffusion media.
               </td>
               <td style="white-space: nowrap; text-align: right;">
-                <a href="https://edge.kernml.org" target="_blank" rel="noopener" class="table-link">
+                <a href="https://omni.kernml.org" target="_blank" rel="noopener" class="table-link">
                   Manual ↗
                 </a>
               </td>
