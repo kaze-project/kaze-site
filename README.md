@@ -21,7 +21,7 @@ Official website for [kaze-project.org](https://kaze-project.org) ([kaze-project
 - `src/pages/` — Top-level routes (`/`, `/rsi`, `/blog`, `/docs`), custom `404`, and dynamic run/post templates
 - `src/content/blog/` — MDX blog posts (`<slug>.mdx`) and frontmatter contract (`TEMPLATE.md`) validated by `src/content.config.ts`
 - `src/content/rsi/` — Self-contained RSI run records (`<slug>/{index.mdx,trace.json}`) and submission contract (`TEMPLATE.md`)
-- `src/components/overview/` — Interactive overview figures on warm archival graph paper
+- `src/components/overview/` — Interactive overview figures on dual-mode graph paper
 - `src/components/blog/<slug>/` — Article-specific graph-paper React figures mirrored 1:1 with post slugs
 - `src/components/rsi/` — Interactive trajectory players and orthogonal wall-clock/token efficiency sheet
 - `src/data/rsi/contract.ts` & `src/utils/` — Strict Zod trace contract, eager loader, ISO date formatting, and auto reading-time estimator

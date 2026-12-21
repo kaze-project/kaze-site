@@ -410,8 +410,8 @@ export default function ShowdownSheet() {
               margin: "10px 0 0",
             }}
           >
-            Values in tok/s (bs = 1, identical on-disk NVFP4 + DFlash2 checkpoints). Vertical white
-            tick inside each bar marks that engine&apos;s non-speculative Plain M = 1 speed.
+            Values in tok/s (bs = 1, identical on-disk NVFP4 + DFlash2 checkpoints). Vertical tick
+            inside each bar marks that engine&apos;s non-speculative Plain M = 1 speed.
           </p>
         </div>
       )}
@@ -558,7 +558,7 @@ export default function ShowdownSheet() {
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "68px minmax(0, 1fr) 86px",
+                      gridTemplateColumns: "68px minmax(0, 1fr) 104px",
                       alignItems: "center",
                       gap: "8px",
                       marginBottom: "5px",
@@ -602,7 +602,7 @@ export default function ShowdownSheet() {
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "68px minmax(0, 1fr) 86px",
+                      gridTemplateColumns: "68px minmax(0, 1fr) 104px",
                       alignItems: "center",
                       gap: "8px",
                     }}

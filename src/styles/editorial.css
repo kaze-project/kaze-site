@@ -754,6 +754,7 @@ button:not(:disabled):active {
   line-height: 1.62;
   color: var(--ink-3);
   margin: 0 0 22px;
+  text-wrap: pretty;
 }
 
 .essay-artifacts {
