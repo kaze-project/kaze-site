@@ -1,48 +1,61 @@
 /* ==========================================================================
-   KernML Editorial & Graph-Paper Data System
+   Kaze Editorial & Graph-Paper Data System
    Principle: Centered reading spine (700px), catalog (880px), wide sheets (968px),
-   warm archival paper, monochrome UI chrome, colour ONLY in data charts/lanes.
+   kaze-brand mist/midnight palette, monochrome UI chrome, colour ONLY in data
+   charts, trajectory swimlanes, and canonical brand marks.
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  --paper: #faf8f4;
-  --paper-elevated: #f3f0e8;
+  --paper: #f8fbfb;
+  --paper-elevated: #eef5f4;
   --sheet: #ffffff;
-  --grid: #eeeae0;
-  --code-bg: #f3f0e8;
-  --rule: #dfdbd0;
-  --rule-strong: #c5bfb2;
+  --grid: #e2eceb;
+  --code-bg: #eef5f4;
+  --rule: #cfe1df;
+  --rule-strong: #a7c2c0;
 
-  --ink: #161514;
-  --ink-2: #302e2b;
-  --ink-3: #68645c;
-  --ink-4: #767168;
-  --mark-roof: #a8a296;
+  --ink: #050e24;
+  --ink-2: #24344d;
+  --ink-3: #526580;
+  --ink-4: #647892;
 
-  /* Strictly reserved for inline prose hyperlinks & footnote superscripts */
-  --accent-link: #1d439b;
+  /* Canonical kaze-brand triad mark tokens (Grounded Print) */
+  --mark-wave: #0b1f4b;
+  --mark-leaf-top: #10a394;
+  --mark-leaf-bottom: #0b7a70;
+  --mark-edge-wave: #1e40af;
+  --mark-edge-leaf-top: #0991d4;
+  --mark-edge-leaf-bottom: #0369a1;
+  --mark-omni-wave: #9a3412;
+  --mark-omni-leaf-top: #ea580c;
+  --mark-omni-leaf-bottom: #c2410c;
 
-  /* Data-only palette (WCAG AA >= 4.5:1 verified) */
-  --data-green: #1b7a54;
-  --data-green-soft: #e3f3ec;
-  --data-rust: #b5452a;
-  --data-rust-soft: #f9eae5;
-  --data-teal: #2a6670;
-  --data-teal-soft: #e2eff1;
-  --data-amber: #945a0e;
-  --data-amber-soft: #fcf0dc;
-  --data-navy: #2f5fb5;
-  --data-navy-soft: #e5ecf8;
-  --data-slate: #6e6a61;
+  /* Strictly reserved for inline prose hyperlinks & footnote superscripts (5.01:1 on #F8FBFB) */
+  --accent-link: #0b7a70;
 
-  --shadow-sheet: 0 1px 0 rgba(22, 21, 20, 0.04), 0 10px 28px -18px rgba(22, 21, 20, 0.22);
+  /* Data-only palette harmonized with kaze-brand triad (WCAG AA >= 4.5:1 verified) */
+  --data-green: #0b7a70;
+  --data-green-soft: #e2f5f1;
+  --data-rust: #c2410c;
+  --data-rust-soft: #fdece6;
+  --data-teal: #0e6f8c;
+  --data-teal-soft: #e2f2f7;
+  --data-amber: #9a5b08;
+  --data-amber-soft: #fdf1dc;
+  --data-navy: #1e40af;
+  --data-navy-soft: #e5effd;
+  --data-slate: #526580;
+
+  --shadow-sheet: 0 1px 0 rgba(5, 14, 36, 0.04), 0 10px 28px -18px rgba(5, 14, 36, 0.2);
 
   --font-sans:
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
   --font-serif: "Source Serif 4", "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
-  --font-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --font-mono:
+    "JetBrains Mono", "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+    monospace;
 
   /* Standardized container hierarchy: masthead/footer inner content = 1040 - 72 = 968px */
   --col-prose: 700px;
@@ -55,35 +68,45 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #141311;
-  --paper-elevated: #1c1a17;
-  --sheet: #1a1815;
-  --grid: #2b2721;
-  --code-bg: #1c1a17;
-  --rule: #2d2a24;
-  --rule-strong: #423d35;
+  --paper: #050e24;
+  --paper-elevated: #0b1736;
+  --sheet: #09142e;
+  --grid: #122347;
+  --code-bg: #0b1736;
+  --rule: #182d57;
+  --rule-strong: #27437a;
 
-  --ink: #f0ede6;
-  --ink-2: #ccc7bd;
-  --ink-3: #969085;
-  --ink-4: #847e73;
-  --mark-roof: #68635a;
+  --ink: #ecfffa;
+  --ink-2: #c6d8e6;
+  --ink-3: #7f93b0;
+  --ink-4: #6a80a0;
 
-  --accent-link: #8ab0f8;
+  /* Canonical kaze-brand triad mark tokens (Luminous Lift) */
+  --mark-wave: #72f2ce;
+  --mark-leaf-top: #ecfffa;
+  --mark-leaf-bottom: #9afce1;
+  --mark-edge-wave: #38bdf8;
+  --mark-edge-leaf-top: #f0f9ff;
+  --mark-edge-leaf-bottom: #bae6fd;
+  --mark-omni-wave: #f26444;
+  --mark-omni-leaf-top: #fff4eb;
+  --mark-omni-leaf-bottom: #fdba8c;
 
-  --data-green: #58ce9b;
-  --data-green-soft: #152e24;
-  --data-rust: #ee8568;
-  --data-rust-soft: #362019;
-  --data-teal: #75c0ca;
-  --data-teal-soft: #172d31;
-  --data-amber: #e5a946;
-  --data-amber-soft: #312510;
-  --data-navy: #88aef2;
-  --data-navy-soft: #1b2538;
-  --data-slate: #969084;
+  --accent-link: #72f2ce;
 
-  --shadow-sheet: 0 1px 0 rgba(0, 0, 0, 0.35), 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+  --data-green: #72f2ce;
+  --data-green-soft: #0c2e32;
+  --data-rust: #f26444;
+  --data-rust-soft: #331922;
+  --data-teal: #3db8c8;
+  --data-teal-soft: #0d2a3a;
+  --data-amber: #f0b44c;
+  --data-amber-soft: #2e2412;
+  --data-navy: #60a5fa;
+  --data-navy-soft: #10244a;
+  --data-slate: #7f93b0;
+
+  --shadow-sheet: 0 1px 0 rgba(0, 0, 0, 0.45), 0 14px 32px -18px rgba(0, 0, 0, 0.75);
 }
 
 *,
@@ -215,40 +238,31 @@ button:not(:disabled):active {
 }
 
 .brand-wordmark {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 19.5px;
-  font-variation-settings: "opsz" 32;
-  letter-spacing: -0.015em;
+  font-size: 20px;
+  letter-spacing: -0.035em;
   line-height: 1;
   color: var(--ink);
-  transform: translateY(1px);
-}
-
-.brand-ml {
-  letter-spacing: 0.02em;
-  margin-left: 0.02em;
 }
 
 .footer-brand {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 .footer-mark {
   display: block;
   flex-shrink: 0;
-  color: var(--ink);
 }
 
 .footer-wordmark {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 14.5px;
-  font-variation-settings: "opsz" 24;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--ink);
 }
@@ -448,7 +462,7 @@ button:not(:disabled):active {
   margin: 1.7em 0 0.5em;
 }
 
-/* Prose inline hyperlinks keep traditional scholarly blue */
+/* Prose inline hyperlinks use Kaze jade accent */
 .prose a {
   color: var(--accent-link);
   text-decoration: underline;
@@ -459,7 +473,7 @@ button:not(:disabled):active {
   text-decoration-color: var(--accent-link);
 }
 
-/* Monochrome table links opt out of prose link blue */
+/* Monochrome table links opt out of prose link accent */
 .prose a.table-link {
   color: var(--ink);
   text-decoration: underline;
