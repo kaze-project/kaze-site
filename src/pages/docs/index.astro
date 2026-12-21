@@ -1,69 +1,55 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-interface EngineManual {
+interface RuntimeManual {
   name: string;
+  domain: string;
   url: string;
-  tagline: string;
   repoName: string;
   repoUrl: string;
   summary: string;
-  chapters: { title: string; href: string }[];
+  highlights: string[];
 }
 
-const MANUALS: EngineManual[] = [
+const MANUALS: RuntimeManual[] = [
   {
     name: "kern",
+    domain: "Scale-Out GPU",
     url: "https://kern.kernml.org",
-    tagline: "Datacenter LLM & MoE",
     repoName: "pegainfer-project/kern",
     repoUrl: "https://github.com/pegainfer-project/kern",
     summary:
-      "Model-agnostic CUDA Graph runtime, static VMM page & recurrent-slot pool, span-level deterministic verification harness, and drop-in forward pass for vLLM and SGLang.",
-    chapters: [
-      { title: "Quick Start", href: "https://kern.kernml.org/docs/getting-started/" },
-      { title: "Manifest Contract", href: "https://kern.kernml.org/docs/concepts/artifact" },
-      {
-        title: "vLLM & SGLang Integration",
-        href: "https://kern.kernml.org/docs/guides/vllm-and-sglang",
-      },
-      { title: "CLI & Reference", href: "https://kern.kernml.org/docs/reference/cli" },
-    ],
-  },
-  {
-    name: "kern-omni",
-    url: "https://omni.kernml.org",
-    tagline: "Speech, Full-Duplex & DiT",
-    repoName: "pegainfer-project/kern-omni",
-    repoUrl: "https://github.com/pegainfer-project/kern-omni",
-    summary:
-      "Single-process OpenAI-compatible speech and image serving in Rust: zero-IPC streaming codec TTS, drift-free 80 ms GPT-Live full-duplex voice, and diffusion transformers.",
-    chapters: [
-      { title: "Quick Start", href: "https://omni.kernml.org/getting-started/" },
-      { title: "Streaming TTS", href: "https://omni.kernml.org/engines/qwen3-tts" },
-      { title: "Full-Duplex 80 ms Clock", href: "https://omni.kernml.org/engines/duplex" },
-      { title: "DiT & API Reference", href: "https://omni.kernml.org/reference/api" },
+      "Shared GPU clusters and multi-node serving where concurrent throughput and distributed parallelism govern the stack. Ships models as flat declarative manifests—standalone via kern-serve or mounted directly inside vLLM and SGLang.",
+    highlights: [
+      "Multi-GPU collectives",
+      "P/D disaggregation",
+      "Radix & pooled KV",
+      "Continuous batching",
     ],
   },
   {
     name: "kern-edge",
+    domain: "Personal Silicon",
     url: "https://edge.kernml.org",
-    tagline: "Single-PC 5-Tier Memory",
     repoName: "pegainfer-project/kern-edge",
     repoUrl: "https://github.com/pegainfer-project/kern-edge",
     summary:
-      "Five-tier workstation memory hierarchy built on the edge-schema v1 contract—static VRAM, elastic VMM, single-copy pinned DRAM, 6 µs stream doorbells, and direct NVMe.",
-    chapters: [
-      { title: "Five Physical Axioms", href: "https://edge.kernml.org/concepts/axioms" },
-      {
-        title: "edge-schema v1 Reference",
-        href: "https://edge.kernml.org/reference/manifest-edge",
-      },
-      {
-        title: "Whole-Graph Offload",
-        href: "https://edge.kernml.org/concepts/whole-graph-offload",
-      },
-      { title: "Calibration Guide", href: "https://edge.kernml.org/guides/calibrate" },
+      "Single-machine workstations and personal hardware—from discrete GPUs to unified-memory boxes—for low-concurrency local agents with zero cluster overhead. Runs resident at full speed when weights fit, and degrades gracefully across local memory and compute tiers when models or long contexts overflow.",
+    highlights: ["Elastic VMM", "VRAM–DRAM–NVMe", "Whole-graph offload", "Local session lifecycle"],
+  },
+  {
+    name: "kern-omni",
+    domain: "Real-Time Media",
+    url: "https://omni.kernml.org",
+    repoName: "pegainfer-project/kern-omni",
+    repoUrl: "https://github.com/pegainfer-project/kern-omni",
+    summary:
+      "Media workloads that break text-serving abstractions—where time to first packet, drift-free playback, and iterative denoising govern the engine instead of tokens per second. Single-process Rust serving over OpenAI-compatible HTTP and live WebSocket APIs.",
+    highlights: [
+      "Zero-IPC media loop",
+      "Streaming codec TTS",
+      "80 ms duplex clock",
+      "Diffusion pipelines",
     ],
   },
 ];
@@ -71,244 +57,186 @@ const MANUALS: EngineManual[] = [
 
 <BaseLayout
   title="Documentation"
-  description="Reference manuals and manifest specifications across the KernML runtime family."
+  description="Each runtime carries its own contract, shaped by the physics of its domain."
   section="docs"
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
     <div class="prose-col">
-      <header style="text-align: center; max-width: 600px; margin: 0 auto 44px;">
+      <header style="text-align: center; max-width: 640px; margin: 0 auto 48px;">
         <h1 style="font-size: clamp(28px, 3.8vw, 40px); font-weight: 650; letter-spacing: -0.032em; line-height: 1.16; margin: 0 0 12px; color: var(--ink);">
           Documentation
         </h1>
         <p style="font-family: var(--font-serif); font-size: 18.5px; line-height: 1.62; color: var(--ink-3); margin: 0;">
-          Reference manuals and manifest specifications for the KernML runtime family.
+          Each runtime carries its own contract, shaped by the physics of its domain.
         </p>
       </header>
 
-      <!-- Runtime Selection Overview -->
-      <section style="margin-bottom: 40px;">
-        <div style="font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px;">
-          Choose your runtime
-        </div>
-        <div class="table-scroll" style="margin: 0;">
-          <table class="booktabs" style="margin: 0;">
-            <thead>
-              <tr>
-                <th>Runtime</th>
-                <th>When to use it</th>
-                <th style="text-align: right;">Manual</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
-                  kern
-                </td>
-                <td>
-                  Datacenter GPU clusters — standalone (<code>kern-serve</code>) or inside vLLM and
-                  SGLang.
-                </td>
-                <td style="white-space: nowrap; text-align: right;">
-                  <a
-                    href="https://kern.kernml.org"
-                    target="_blank"
-                    rel="noopener"
-                    class="docs-link"
-                  >
-                    Manual ↗
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
-                  kern-omni
-                </td>
-                <td>Real-time streaming TTS, full-duplex voice, and image generation.</td>
-                <td style="white-space: nowrap; text-align: right;">
-                  <a
-                    href="https://omni.kernml.org"
-                    target="_blank"
-                    rel="noopener"
-                    class="docs-link"
-                  >
-                    Manual ↗
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <td class="mono" style="font-weight: 600; color: var(--ink); white-space: nowrap;">
-                  kern-edge
-                </td>
-                <td>Single-workstation 35B–200B+ MoE serving across VRAM, DRAM, and NVMe.</td>
-                <td style="white-space: nowrap; text-align: right;">
-                  <a
-                    href="https://edge.kernml.org"
-                    target="_blank"
-                    rel="noopener"
-                    class="docs-link"
-                  >
-                    Manual ↗
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Per-Engine Manual Directory -->
-      <div style="display: grid; gap: 22px;">
+      <div class="docs-list">
         {MANUALS.map(m => (
-          <section class="data-sheet-plain">
-            <div class="manual-head">
-              <div style="flex: 1 1 360px; min-width: 0;">
-                <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;">
-                  <h2
-                    class="mono"
-                    style="font-size: 19.5px; font-weight: 650; letter-spacing: -0.02em; margin: 0; color: var(--ink);"
-                  >
+          <article class="docs-entry">
+            <div class="docs-head">
+              <div class="docs-identity">
+                <h2 class="mono docs-name">
+                  <a href={m.url} target="_blank" rel="noopener" class="docs-title-link">
                     {m.name}
-                  </h2>
-                  <span style="font-size: 13px; color: var(--ink-3);">· {m.tagline}</span>
-                </div>
-                <p style="font-family: var(--font-serif); font-size: 16px; line-height: 1.62; color: var(--ink-2); margin: 8px 0 0;">
-                  {m.summary}
-                </p>
+                  </a>
+                </h2>
+                <span class="docs-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span class="docs-domain">{m.domain}</span>
               </div>
 
-              <div class="manual-actions">
-                <a href={m.url} target="_blank" rel="noopener" class="manual-cta">
+              <div class="docs-actions">
+                <a href={m.url} target="_blank" rel="noopener" class="docs-manual-link">
                   Manual ↗
                 </a>
-                <a href={m.repoUrl} target="_blank" rel="noopener" class="mono repo-link">
-                  {m.repoName}
+                <span class="docs-sep" aria-hidden="true">
+                  ·
+                </span>
+                <a
+                  href={m.repoUrl}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`GitHub repository ${m.repoName}`}
+                  class="docs-repo-link"
+                >
+                  GitHub ↗
                 </a>
               </div>
             </div>
 
-            <div class="chapter-grid">
-              {m.chapters.map(ch => (
-                <a href={ch.href} target="_blank" rel="noopener" class="chapter-item">
-                  <span>{ch.title}</span>
-                  <span class="chapter-arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
+            <p class="docs-summary">{m.summary}</p>
+
+            <ul class="docs-highlights" aria-label={`${m.name} core capabilities`}>
+              {m.highlights.map((item, idx) => (
+                <li class="docs-highlight-item">
+                  {idx > 0 && (
+                    <span class="docs-dot" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <span>{item}</span>
+                </li>
               ))}
-            </div>
-          </section>
+            </ul>
+          </article>
         ))}
       </div>
     </div>
   </main>
 
   <style>
-    .manual-head {
+    .docs-list {
+      border-top: 1.5px solid var(--ink);
+    }
+    .docs-entry {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .docs-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 16px 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--rule);
+      gap: 6px 20px;
     }
-    .manual-actions {
+    .docs-identity {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
     }
-    @media (max-width: 640px) {
-      .manual-actions {
-        align-items: flex-start;
-      }
-    }
-    .manual-cta {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 13px;
-      font-size: 13px;
-      font-weight: 550;
-      color: var(--paper);
-      background: var(--ink);
-      border-radius: 4px;
-      text-decoration: none;
-      transition: opacity 0.15s ease;
-    }
-    .manual-cta:hover {
-      opacity: 0.85;
-    }
-    .repo-link {
-      font-size: 11.5px;
-      color: var(--ink-3);
-      text-decoration: none;
-    }
-    .repo-link:hover {
+    .docs-name {
+      font-size: 21.5px;
+      font-weight: 650;
+      letter-spacing: -0.024em;
+      line-height: 1.3;
+      margin: 0;
       color: var(--ink);
-      text-decoration: underline;
     }
-    .docs-link {
-      font-weight: 550;
-      color: var(--ink);
+    .docs-title-link {
+      color: inherit;
       text-decoration: none;
     }
-    .docs-link:hover {
+    .docs-title-link:hover {
       text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.2px;
     }
-    .booktabs code {
-      font-size: 0.9em;
-    }
-    .chapter-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      margin-top: 6px;
-    }
-    @media (min-width: 580px) {
-      .chapter-grid {
-        grid-template-columns: 1fr 1fr;
-        column-gap: 28px;
-      }
-    }
-    .chapter-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--rule);
-      text-decoration: none;
+    .docs-domain {
       font-size: 13.5px;
       font-weight: 500;
-      color: var(--ink-2);
+      color: var(--ink-3);
+    }
+    .docs-sep {
+      color: var(--ink-4);
+      font-size: 13px;
+    }
+    .docs-actions {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .docs-manual-link {
+      font-weight: 550;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .docs-manual-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.2px;
+    }
+    .docs-repo-link {
+      color: var(--ink-3);
+      text-decoration: none;
       transition: color 0.15s ease;
     }
-    .chapter-item:nth-last-child(-n + 2) {
-      border-bottom: none;
-    }
-    @media (max-width: 579px) {
-      .chapter-item:nth-last-child(2) {
-        border-bottom: 1px solid var(--rule);
-      }
-      .chapter-item:last-child {
-        border-bottom: none;
-      }
-    }
-    .chapter-arrow {
-      color: var(--ink-4);
-      font-size: 12.5px;
-      transition:
-        transform 0.15s ease,
-        color 0.15s ease;
-    }
-    .chapter-item:hover {
+    .docs-repo-link:hover {
       color: var(--ink);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .chapter-item:hover .chapter-arrow {
-      color: var(--ink);
-      transform: translateX(2px);
+    .docs-summary {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.66;
+      color: var(--ink-2);
+      margin: 10px 0 12px;
+    }
+    .docs-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 9px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-3);
+    }
+    .docs-highlight-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+    .docs-dot {
+      color: var(--ink-4);
+    }
+    @media (max-width: 559px) {
+      .docs-highlights {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+        font-size: 12.5px;
+      }
+      .docs-dot {
+        display: none;
+      }
     }
   </style>
 </BaseLayout>
