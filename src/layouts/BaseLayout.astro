@@ -4,7 +4,7 @@ import "../styles/editorial.css";
 interface Props {
   title: string;
   description?: string;
-  section?: "philosophy" | "rsi" | "blog" | "docs" | "none";
+  section?: "overview" | "rsi" | "blog" | "docs" | "none";
   ogType?: "website" | "article";
   publishedTime?: string;
   ogImage?: string;
@@ -13,8 +13,8 @@ interface Props {
 
 const {
   title,
-  description = "KernML — Rethinking Inference Solutions in the Agent Era. Models ship as flat manifests and SHA-256 device binaries.",
-  section = "philosophy",
+  description = "KernML — Small Rust runtimes and isolated target packages. Every model, workload, and GPU gets a verified engine of its own.",
+  section = "overview",
   ogType = "website",
   publishedTime,
   ogImage = "/og-default.png",
@@ -107,8 +107,8 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
         </a>
 
         <nav class="nav-links" aria-label="Primary">
-          <a href="/" aria-current={section === "philosophy" ? "page" : undefined}>
-            Philosophy
+          <a href="/" aria-current={section === "overview" ? "page" : undefined}>
+            Overview
           </a>
           <a href="/rsi" aria-current={section === "rsi" ? "page" : undefined}>
             RSI
