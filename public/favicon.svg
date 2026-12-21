@@ -1,12 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="kaze">
   <style>
-    .roof { fill: #A8A296; }
-    .climb { fill: #161514; }
+    .kaze-wave { fill: #0B1F4B; }
+    .kaze-leaf-b { fill: #0B7A70; }
+    .kaze-leaf-a { fill: #10A394; }
     @media (prefers-color-scheme: dark) {
-      .roof { fill: #68635A; }
-      .climb { fill: #F0EDE6; }
+      .kaze-wave { fill: #72F2CE; }
+      .kaze-leaf-b { fill: #9AFCE1; }
+      .kaze-leaf-a { fill: #ECFFFA; }
     }
   </style>
-  <path class="roof" d="M0 0h16v3H8v5H3v8H0V0Z"/>
-  <path class="climb" d="M16 16H5v-6h5V5h6v11Z"/>
+  <g transform="translate(1 0.75)">
+    <path class="kaze-wave" d="M6.5 53A18.57 18.57 0 0 1 25 36H34A24.74 24.74 0 0 0 55.5 23.5A21.51 21.51 0 0 1 34 44.5H25A24.38 24.38 0 0 0 6.5 53Z"/>
+    <path class="kaze-leaf-b" d="M31.5 31.5A26 26 0 0 1 53.5 9.5A26 26 0 0 1 31.5 31.5Z"/>
+    <path class="kaze-leaf-a" d="M31.5 31.5A26 26 0 0 1 53.5 9.5L31.5 31.5Z"/>
+  </g>
 </svg>
