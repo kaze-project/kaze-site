@@ -1,6 +1,6 @@
 # RSI Run Submission Template
 
-Every RSI experiment record on `kernml.org/rsi` is a **self-contained directory** under `src/content/rsi/<slug>/` containing exactly two files:
+Every RSI experiment record on `kaze-project.org/rsi` is a **self-contained directory** under `src/content/rsi/<slug>/` containing exactly two files:
 
 ```text
 src/content/rsi/<slug>/
@@ -19,9 +19,9 @@ No other files need to be edited. `/rsi` (Observatory + Experiment Records), `/r
 track: "bringup" # "bringup" | "optimize"
 title: "Model + Draft Bring-Up on Hardware"
 shortLabel: "Model · Hardware" # <= 30 chars for single-row target switcher pill
-repo: "pegainfer-project/kern-<model>"
-repoLabel: "kern-<model>"
-runtime: "kern v0.5 · Schema v7" # or "kern-edge v0.1 · edge-schema v1"
+repo: "kaze-project/kaze-<model>"
+repoLabel: "kaze-<model>"
+runtime: "kaze v0.5 · Schema v7" # or "kaze-edge v0.1 · edge-schema v1"
 targetModel: "Exact model, precision, and drafter"
 hardware: "Full hardware topology string"
 hardwareShort: "Compact header hardware string"
@@ -58,7 +58,7 @@ Keep each run report concise (~40–80 lines), scannable in 60 seconds, and stri
 
 ### `track: "optimize"` — 3 Required Sections
 
-1. `## Workload & optimization contract` — Target workload (`serve.toml` / `KERN_TRACE`), calibrated hardware ceilings, anti-drift KL bounds, and regression guards.
+1. `## Workload & optimization contract` — Target workload (`serve.toml` / `KAZE_TRACE`), calibrated hardware ceilings, anti-drift KL bounds, and regression guards.
 2. `## Landed iterations & measured gains` — Two tables: **Landed commits by lane** (`# | Lane | Commit | Delta | Metric | Change`) and **Before / after end-to-end results** (`Scenario / Metric | Baseline | Optimized | Speedup`).
 3. `## Caveats & remaining headroom` — Honest trade-offs, falsified hypotheses, and physical limits reached.
 

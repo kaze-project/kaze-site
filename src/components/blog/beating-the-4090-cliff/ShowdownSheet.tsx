@@ -3,7 +3,7 @@ import { useState } from "react";
 type TabId = "decode" | "ttft" | "footprint";
 
 interface EngineSpec {
-  id: "kern" | "qwengine" | "smalltide" | "extensa";
+  id: "kaze" | "qwengine" | "smalltide" | "extensa";
   name: string;
   color: string;
   plainM1: number;
@@ -18,8 +18,8 @@ interface EngineSpec {
 
 const ENGINES: EngineSpec[] = [
   {
-    id: "kern",
-    name: "kern-edge",
+    id: "kaze",
+    name: "kaze-edge",
     color: "var(--data-green)",
     plainM1: 221.0,
     gsmAcc: "98.5%",
@@ -80,43 +80,43 @@ const DECODE_GROUPS: BenchGroup[] = [
     label: "HumanEval (T = 1.0)",
     sub: "Code · stochastic DFlash2",
     max: 860,
-    vals: { kern: 822.2, qwengine: 704.4, smalltide: 454.5, extensa: 403.6 },
+    vals: { kaze: 822.2, qwengine: 704.4, smalltide: 454.5, extensa: 403.6 },
   },
   {
     label: "HumanEval (T = 0)",
     sub: "Code · greedy DFlash2",
     max: 860,
-    vals: { kern: 758.4, qwengine: 722.5, smalltide: 524.8, extensa: 508.0 },
+    vals: { kaze: 758.4, qwengine: 722.5, smalltide: 524.8, extensa: 508.0 },
   },
   {
     label: "Math (T = 0)",
     sub: "Reasoning · greedy DFlash2",
     max: 860,
-    vals: { kern: 737.4, qwengine: 691.6, smalltide: 493.0, extensa: 366.1 },
+    vals: { kaze: 737.4, qwengine: 691.6, smalltide: 493.0, extensa: 366.1 },
   },
   {
     label: "GSM8K-200 (T = 0)",
     sub: "End-to-end server eval",
     max: 860,
-    vals: { kern: 646.2, qwengine: 591.6, smalltide: 343.0, extensa: 297.5 },
+    vals: { kaze: 646.2, qwengine: 591.6, smalltide: 343.0, extensa: 297.5 },
   },
   {
     label: "Short + Code (T = 0)",
     sub: "80 prompts · headline bs = 1",
     max: 860,
-    vals: { kern: 493.5, qwengine: 428.5, smalltide: 316.6, extensa: 287.6 },
+    vals: { kaze: 493.5, qwengine: 428.5, smalltide: 316.6, extensa: 287.6 },
   },
   {
     label: "Short + Code (T = 1.0)",
     sub: "80 prompts · stochastic",
     max: 860,
-    vals: { kern: 484.4, qwengine: 472.5, smalltide: 280.5, extensa: 270.3 },
+    vals: { kaze: 484.4, qwengine: 472.5, smalltide: 280.5, extensa: 270.3 },
   },
   {
     label: "Agent (24 turns, T = 0)",
     sub: "Multi-turn tool sessions",
     max: 860,
-    vals: { kern: 398.6, qwengine: 349.3, smalltide: 241.9, extensa: 229.7 },
+    vals: { kaze: 398.6, qwengine: 349.3, smalltide: 241.9, extensa: 229.7 },
   },
 ];
 
@@ -126,10 +126,10 @@ interface TtftGroup {
 }
 
 const TTFT_GROUPS: TtftGroup[] = [
-  { label: "Short Cold (qa)", vals: { kern: 26, qwengine: 28, smalltide: 50, extensa: 79 } },
-  { label: "Agent Follow-Up", vals: { kern: 136, qwengine: 238, smalltide: 303, extensa: 790 } },
-  { label: "224K Follow-Up", vals: { kern: 105, qwengine: 226, smalltide: 247, extensa: 41700 } },
-  { label: "512K Follow-Up", vals: { kern: 147, qwengine: null, smalltide: 321, extensa: 125800 } },
+  { label: "Short Cold (qa)", vals: { kaze: 26, qwengine: 28, smalltide: 50, extensa: 79 } },
+  { label: "Agent Follow-Up", vals: { kaze: 136, qwengine: 238, smalltide: 303, extensa: 790 } },
+  { label: "224K Follow-Up", vals: { kaze: 105, qwengine: 226, smalltide: 247, extensa: 41700 } },
+  { label: "512K Follow-Up", vals: { kaze: 147, qwengine: null, smalltide: 321, extensa: 125800 } },
 ];
 
 function fmtMs(ms: number | null): string {
@@ -254,8 +254,8 @@ export default function ShowdownSheet() {
             />
             <span
               style={{
-                fontWeight: e.id === "kern" ? 650 : 450,
-                color: e.id === "kern" ? "var(--ink)" : "var(--ink-2)",
+                fontWeight: e.id === "kaze" ? 650 : 450,
+                color: e.id === "kaze" ? "var(--ink)" : "var(--ink-2)",
               }}
             >
               {e.name}
@@ -291,7 +291,7 @@ export default function ShowdownSheet() {
                     const val = g.vals[e.id];
                     const pct = (val / g.max) * 100;
                     const plainPct = (e.plainM1 / g.max) * 100;
-                    const isKern = e.id === "kern";
+                    const isKaze = e.id === "kaze";
                     return (
                       <div
                         key={e.id}
@@ -306,8 +306,8 @@ export default function ShowdownSheet() {
                           className="mono"
                           style={{
                             fontSize: "10.5px",
-                            color: isKern ? "var(--ink)" : "var(--ink-3)",
-                            fontWeight: isKern ? 650 : 400,
+                            color: isKaze ? "var(--ink)" : "var(--ink-3)",
+                            fontWeight: isKaze ? 650 : 400,
                           }}
                         >
                           {e.name}
@@ -326,7 +326,7 @@ export default function ShowdownSheet() {
                               width: `${pct.toFixed(1)}%`,
                               height: "100%",
                               background: e.color,
-                              opacity: isKern ? 1 : 0.78,
+                              opacity: isKaze ? 1 : 0.78,
                               borderRadius: "2px",
                             }}
                           />
@@ -349,8 +349,8 @@ export default function ShowdownSheet() {
                           style={{
                             fontSize: "11px",
                             textAlign: "right",
-                            fontWeight: isKern ? 700 : 450,
-                            color: isKern ? "var(--ink)" : "var(--ink-2)",
+                            fontWeight: isKaze ? 700 : 450,
+                            color: isKaze ? "var(--ink)" : "var(--ink-2)",
                           }}
                         >
                           {val.toFixed(1)}
@@ -379,7 +379,7 @@ export default function ShowdownSheet() {
                 key={e.id}
                 style={{
                   background: "var(--paper)",
-                  border: e.id === "kern" ? "1px solid var(--data-green)" : "1px solid var(--rule)",
+                  border: e.id === "kaze" ? "1px solid var(--data-green)" : "1px solid var(--rule)",
                   borderRadius: "4px",
                   padding: "7px 9px",
                 }}
@@ -435,7 +435,7 @@ export default function ShowdownSheet() {
                 <div style={{ display: "grid", gap: "4px" }}>
                   {ENGINES.map(e => {
                     const ms = g.vals[e.id];
-                    const isKern = e.id === "kern";
+                    const isKaze = e.id === "kaze";
                     const isCliff = ms !== null && ms >= 10000;
                     return (
                       <div
@@ -451,8 +451,8 @@ export default function ShowdownSheet() {
                           className="mono"
                           style={{
                             fontSize: "10.5px",
-                            color: isKern ? "var(--ink)" : "var(--ink-3)",
-                            fontWeight: isKern ? 650 : 400,
+                            color: isKaze ? "var(--ink)" : "var(--ink-3)",
+                            fontWeight: isKaze ? 650 : 400,
                           }}
                         >
                           {e.name}
@@ -471,7 +471,7 @@ export default function ShowdownSheet() {
                                 width: `${logPct(ms).toFixed(1)}%`,
                                 height: "100%",
                                 background: isCliff ? "var(--data-rust)" : e.color,
-                                opacity: isKern || isCliff ? 1 : 0.78,
+                                opacity: isKaze || isCliff ? 1 : 0.78,
                                 borderRadius: "2px",
                               }}
                             />
@@ -482,13 +482,13 @@ export default function ShowdownSheet() {
                           style={{
                             fontSize: "11px",
                             textAlign: "right",
-                            fontWeight: isKern || isCliff ? 700 : 450,
+                            fontWeight: isKaze || isCliff ? 700 : 450,
                             color:
                               ms === null
                                 ? "var(--ink-4)"
                                 : isCliff
                                   ? "var(--data-rust)"
-                                  : isKern
+                                  : isKaze
                                     ? "var(--data-green)"
                                     : "var(--ink-2)",
                           }}
@@ -510,7 +510,7 @@ export default function ShowdownSheet() {
               margin: "12px 0 0",
             }}
           >
-            Logarithmic scale from 10 ms to 200 s. <span className="mono">kern-edge</span> keeps
+            Logarithmic scale from 10 ms to 200 s. <span className="mono">kaze-edge</span> keeps
             every follow-up under <strong>150 ms</strong> through 512K via DRAM prefix caching;
             Extensa recomputes long follow-ups (41.7 s / 125.8 s).
           </p>
@@ -522,13 +522,13 @@ export default function ShowdownSheet() {
         <div>
           <div style={{ display: "grid", gap: "12px" }}>
             {ENGINES.map(e => {
-              const isKern = e.id === "kern";
+              const isKaze = e.id === "kaze";
               return (
                 <div
                   key={e.id}
                   style={{
                     background: "var(--paper)",
-                    border: isKern ? "1px solid var(--data-green)" : "1px solid var(--rule)",
+                    border: isKaze ? "1px solid var(--data-green)" : "1px solid var(--rule)",
                     borderRadius: "4px",
                     padding: "10px 12px",
                   }}
@@ -590,7 +590,7 @@ export default function ShowdownSheet() {
                       style={{
                         fontSize: "11px",
                         textAlign: "right",
-                        fontWeight: isKern ? 700 : 450,
+                        fontWeight: isKaze ? 700 : 450,
                         color: "var(--ink)",
                       }}
                     >
@@ -668,7 +668,7 @@ export default function ShowdownSheet() {
               margin: "10px 0 0",
             }}
           >
-            <span className="mono">kern-edge</span> has the lowest peak VRAM (
+            <span className="mono">kaze-edge</span> has the lowest peak VRAM (
             <strong>22.45 GiB</strong>). Packing the derived weights into a read-only{" "}
             <span className="mono">.kew</span> file cuts host RSS from 45.6 GiB (raw safetensors) to{" "}
             <strong>17.7 GiB</strong>.

@@ -2,9 +2,9 @@
 track: "bringup"
 title: "Ling-3.0-Flash-FP4 (124B Hybrid MoE + MTP) Bring-Up on GB10"
 shortLabel: "Ling-3.0-Flash 124B · GB10"
-repo: "pegainfer-project/kern-ling3-flash"
-repoLabel: "kern-ling3-flash"
-runtime: "kern v0.5 · Schema v7"
+repo: "kaze-project/kaze-ling3-flash"
+repoLabel: "kaze-ling3-flash"
+runtime: "kaze v0.5 · Schema v7"
 targetModel: "Ling-3.0-Flash-FP4 (124B / A5.1B + k=1 MTP)"
 hardware: "1× DGX Spark GB10 (sm_121a · 121 GB UMA)"
 hardwareShort: "DGX Spark GB10 · sm_121a · 121 GB UMA"
@@ -28,7 +28,7 @@ blogPost:
 
 ## Target & architecture
 
-Bringing up 124B Ling-3.0-Flash-FP4 (65.5 GiB across 24 safetensors shards) on consumer-Blackwell `sm_121a` required zero external kernel submodules. Eight self-contained CUDA C++ and Triton AOT sources (2,698 kernel LoC) compiled into 9 SHA-256-pinned cubins with zero register spills, while dense BF16 projections and FP32-accumulated `lm_head` and router GEMMs called `kern`'s built-in cuBLASLt externs.
+Bringing up 124B Ling-3.0-Flash-FP4 (65.5 GiB across 24 safetensors shards) on consumer-Blackwell `sm_121a` required zero external kernel submodules. Eight self-contained CUDA C++ and Triton AOT sources (2,698 kernel LoC) compiled into 9 SHA-256-pinned cubins with zero register spills, while dense BF16 projections and FP32-accumulated `lm_head` and router GEMMs called `kaze`'s built-in cuBLASLt externs.
 
 Before emitting device code, the agent verified every Bailing V3 architectural detail against reference math—covering KDA safe-gate decay (−5 × sigmoid), layer-specific post-clamped SwiGLU limits, exact E2M1 FP4 dequantization across all 256 byte encodings, and zero-copy weight binding inside GB10's 121 GiB unified memory.
 
@@ -42,11 +42,11 @@ Before emitting device code, the agent verified every Bailing V3 architectural d
 
 | Gate | Verification Scope | Measured Evidence |
 | :--- | :--- | :--- |
-| Static & SHA-256 pin | `scripts/build.py --arch sm_121a --verify-sha && kern verify` | 9 cubin SHA-256s verified · manifest static bounds PASS (891 weights bound) |
+| Static & SHA-256 pin | `scripts/build.py --arch sm_121a --verify-sha && kaze verify` | 9 cubin SHA-256s verified · manifest static bounds PASS (891 weights bound) |
 | Level 0 & sanitizer | `pytest tests/unit/test_ops.py` + `compute-sanitizer --tool memcheck` | 13/13 PASS · 0 memcheck errors (all 256 E2M1 byte encodings exact) |
 | Level 1 invariants | `pytest -v tests/invariants/test_invariants.py` | 5/5 PASS (`MTP r=2 == r=1`, chunk 16/64/512, eager == Graph, `bs=1 == bs=8`) |
 | Level 2 GSM8K | `tests/e2e/run_eval.py` (0-shot thinking, `c=16`, MTP round) | 200-item: 94.00% · Full 1,319: 94.31% strict (96.74% numeric, 90–98% MTP accept) |
-| Anchor & baseline | `kern test e2e-logits record` + `kern bench serve` (20 scenarios) | 17 prompts / 46,449 pos (`mean KL = 5.03e-12`) · decode `r=1` 26.57 ms, MTP `r=2` 39.75 ms |
+| Anchor & baseline | `kaze test e2e-logits record` + `kaze bench serve` (20 scenarios) | 17 prompts / 46,449 pos (`mean KL = 5.03e-12`) · decode `r=1` 26.57 ms, MTP `r=2` 39.75 ms |
 
 | Module | Target | Footprint | Implementation & Verification Notes |
 | :--- | :--- | :--- | :--- |

@@ -4,8 +4,8 @@ summary: "Fitting 35B MoE weights and 1M context onto a single 24 GB RTX 4090 at
 date: "2026-12-18"
 links:
   - kind: "repo"
-    label: "pegainfer-project/kern-edge-qwen4-35b"
-    href: "https://github.com/pegainfer-project/kern-edge-qwen4-35b"
+    label: "kaze-project/kaze-edge-qwen4-35b"
+    href: "https://github.com/kaze-project/kaze-edge-qwen4-35b"
   - kind: "trace"
     label: "bring-up"
     href: "/rsi/qwen4-35b-rtx4090-edge-bringup"
@@ -20,7 +20,7 @@ import ShowdownSheet from "../../components/blog/beating-the-4090-cliff/Showdown
 
 On a 24 GB RTX 4090, GDDR6X reads at **905.9 GB/s** while PCIe Gen4 delivers **25.3 GB/s**. The moment a 35B Mixture-of-Experts model spills weights out of VRAM, effective memory bandwidth drops **36×**. Serving Qwen4-35B-A3B-NVFP4 alongside its 5-layer DFlash2 drafter and 1M-token context on one consumer card comes down to staying on the fast side of that cliff—without cutting corners on accuracy or long-context responsiveness.
 
-We started with an autonomous 5h 20m Day-0 bring-up on the frozen `kern-edge` Rust runtime (93.3 tok/s on GSM8K-1319; [bring-up trace](/rsi/qwen4-35b-rtx4090-edge-bringup)). Without editing the runtime or mutating Hugging Face weights on disk, [`kern-edge-qwen4-35b`](https://github.com/pegainfer-project/kern-edge-qwen4-35b) now serves single-stream (bs = 1) live traffic at **493.5 tok/s** (T = 0) and **484.4 tok/s** (T = 1.0), hits **758–822 tok/s** on HumanEval, and holds **408.3 tok/s** with 147 ms follow-up TTFT at 512K depth—all inside **22.45 GiB** peak VRAM and one unified CUDA Graph.
+We started with an autonomous 5h 20m Day-0 bring-up on the frozen `kaze-edge` Rust runtime (93.3 tok/s on GSM8K-1319; [bring-up trace](/rsi/qwen4-35b-rtx4090-edge-bringup)). Without editing the runtime or mutating Hugging Face weights on disk, [`kaze-edge-qwen4-35b`](https://github.com/kaze-project/kaze-edge-qwen4-35b) now serves single-stream (bs = 1) live traffic at **493.5 tok/s** (T = 0) and **484.4 tok/s** (T = 1.0), hits **758–822 tok/s** on HumanEval, and holds **408.3 tok/s** with 147 ms follow-up TTFT at 512K depth—all inside **22.45 GiB** peak VRAM and one unified CUDA Graph.
 
 ## Staying on the fast side of 24 GB
 
@@ -75,15 +75,15 @@ Against those limits, **every decode regime from 1K to 1M is at the hardware roo
 
 ## Four-engine showdown on identical silicon
 
-To measure a frozen-runtime, manifest-driven package against hand-written C++/CUDA 4090 engines, we ran black-box OpenAI HTTP/SSE evaluations (`llm-serving-bench` v3.3 plus GSM8K-200 at bs = 1, 450 W, high reasoning effort) across `kern-edge`, qwengine, SmallTide, and Extensa using the exact same on-disk safetensors checkpoints.[^2]
+To measure a frozen-runtime, manifest-driven package against hand-written C++/CUDA 4090 engines, we ran black-box OpenAI HTTP/SSE evaluations (`llm-serving-bench` v3.3 plus GSM8K-200 at bs = 1, 450 W, high reasoning effort) across `kaze-edge`, qwengine, SmallTide, and Extensa using the exact same on-disk safetensors checkpoints.[^2]
 
 <ShowdownSheet client:visible />
 
-- **Fastest single-stream decode across every workload:** `kern-edge` leads greedy DFlash2 by **+15.2%** (493.5 vs 428.5 tok/s), leads stochastic T = 1.0 (484.4 vs 472.5), hits **758–822 tok/s** on HumanEval and **721–737 tok/s** on Math, and finishes GSM8K-200 in 85.5 s at **646.2 tok/s** (98.5% accuracy, vs 100.6–191 s for peers).
-- **No long-context latency cliffs:** qwengine caps at 256K, SmallTide drops to 125.0 tok/s at 512K, and Extensa recomputes deep follow-ups (41.7 s at 224K, 125.8 s at 512K). `kern-edge` leads every cold prefill and deep-decode window from 4K to 512K while holding every follow-up TTFT under **150 ms** (26 ms cold, 105 ms at 224K, 147 ms at 512K).
-- **Honest trade-offs:** On plain non-speculative M = 1 decode, qwengine's FP8 dense weights edge out our `q8_0_b128` weights by 1.6% (224.5 vs 221.0 tok/s, or 0.07 ms/tok). On raw safetensors, `kern-edge` peaks at 45.6 GiB host RSS (vs 12.7–21.7 GiB), which drops to **17.7 GiB** once packed to `.kew`, alongside the lowest peak VRAM in the field (**22.45 GiB**) and an 8.03 s cold boot.
+- **Fastest single-stream decode across every workload:** `kaze-edge` leads greedy DFlash2 by **+15.2%** (493.5 vs 428.5 tok/s), leads stochastic T = 1.0 (484.4 vs 472.5), hits **758–822 tok/s** on HumanEval and **721–737 tok/s** on Math, and finishes GSM8K-200 in 85.5 s at **646.2 tok/s** (98.5% accuracy, vs 100.6–191 s for peers).
+- **No long-context latency cliffs:** qwengine caps at 256K, SmallTide drops to 125.0 tok/s at 512K, and Extensa recomputes deep follow-ups (41.7 s at 224K, 125.8 s at 512K). `kaze-edge` leads every cold prefill and deep-decode window from 4K to 512K while holding every follow-up TTFT under **150 ms** (26 ms cold, 105 ms at 224K, 147 ms at 512K).
+- **Honest trade-offs:** On plain non-speculative M = 1 decode, qwengine's FP8 dense weights edge out our `q8_0_b128` weights by 1.6% (224.5 vs 221.0 tok/s, or 0.07 ms/tok). On raw safetensors, `kaze-edge` peaks at 45.6 GiB host RSS (vs 12.7–21.7 GiB), which drops to **17.7 GiB** once packed to `.kew`, alongside the lowest peak VRAM in the field (**22.45 GiB**) and an 8.03 s cold boot.
 
 ---
 
-[^1]: Calibrated RTX 4090 hardware tables, byte budgets, and `workloads/serve.toml` / `guard.toml` receipts: [`docs/system_roofline.md`](https://github.com/pegainfer-project/kern-edge-qwen4-35b/blob/master/docs/system_roofline.md).
-[^2]: Engine commit hashes, prompt/token parity checks (41 SSE probe tokens, 4,310 warmup tokens, < 3.7% output spread across 104 greedy requests), and reproduction scripts: [`docs/llm_serving_bench_comparison.md`](https://github.com/pegainfer-project/kern-edge-qwen4-35b/blob/master/docs/llm_serving_bench_comparison.md).
+[^1]: Calibrated RTX 4090 hardware tables, byte budgets, and `workloads/serve.toml` / `guard.toml` receipts: [`docs/system_roofline.md`](https://github.com/kaze-project/kaze-edge-qwen4-35b/blob/master/docs/system_roofline.md).
+[^2]: Engine commit hashes, prompt/token parity checks (41 SSE probe tokens, 4,310 warmup tokens, < 3.7% output spread across 104 greedy requests), and reproduction scripts: [`docs/llm_serving_bench_comparison.md`](https://github.com/kaze-project/kaze-edge-qwen4-35b/blob/master/docs/llm_serving_bench_comparison.md).

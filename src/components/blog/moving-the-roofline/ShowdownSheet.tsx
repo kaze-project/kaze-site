@@ -4,7 +4,7 @@ type ShowdownTab = "qwen4" | "ling3";
 
 interface QwenRow {
   name: string;
-  isKern?: boolean;
+  isKaze?: boolean;
   code: number;
   struct: number;
   prose: number;
@@ -16,8 +16,8 @@ interface QwenRow {
 
 const QWEN4_ROWS: QwenRow[] = [
   {
-    name: "kern-qwen4-35b",
-    isKern: true,
+    name: "kaze-qwen4-35b",
+    isKaze: true,
     code: 194.0,
     struct: 289.9,
     prose: 107.2,
@@ -171,7 +171,7 @@ const LING3_ROWS: Ling3MetricRow[] = [
 function renderCell(
   val: number | null,
   isBest: boolean,
-  isKern: boolean,
+  isKaze: boolean,
   fmt: (v: number) => string
 ) {
   if (val === null) {
@@ -189,7 +189,7 @@ function renderCell(
       </td>
     );
   }
-  const winGreen = isBest && isKern;
+  const winGreen = isBest && isKaze;
   return (
     <td
       className="mono"
@@ -197,7 +197,7 @@ function renderCell(
         textAlign: "right",
         padding: "7px 8px",
         whiteSpace: "nowrap",
-        fontWeight: isBest ? 700 : isKern ? 600 : 400,
+        fontWeight: isBest ? 700 : isKaze ? 600 : 400,
         color: winGreen ? "var(--data-green)" : isBest ? "var(--ink)" : "var(--ink-2)",
         background: winGreen ? "var(--data-green-soft)" : undefined,
       }}
@@ -369,27 +369,27 @@ export default function ShowdownSheet() {
                           : idx === QWEN4_ROWS.length - 1
                             ? "none"
                             : "1px solid var(--rule)",
-                      background: r.isKern ? "var(--paper-elevated)" : undefined,
+                      background: r.isKaze ? "var(--paper-elevated)" : undefined,
                     }}
                   >
                     <td
-                      className={r.isKern ? "mono" : undefined}
+                      className={r.isKaze ? "mono" : undefined}
                       style={{
                         padding: "7px 10px",
-                        fontWeight: r.isKern ? 700 : 500,
-                        color: r.isKern ? "var(--ink)" : "var(--ink-2)",
+                        fontWeight: r.isKaze ? 700 : 500,
+                        color: r.isKaze ? "var(--ink)" : "var(--ink-2)",
                         whiteSpace: "nowrap",
                       }}
                     >
                       {r.name}
                     </td>
-                    {renderCell(r.code, r.code === BEST.code, Boolean(r.isKern), fmt1)}
-                    {renderCell(r.struct, r.struct === BEST.struct, Boolean(r.isKern), fmt1)}
-                    {renderCell(r.prose, r.prose === BEST.prose, Boolean(r.isKern), fmt1)}
-                    {renderCell(r.c8, r.c8 === BEST.c8, Boolean(r.isKern), fmt1)}
-                    {renderCell(r.pf32, r.pf32 === BEST.pf32, Boolean(r.isKern), fmtInt)}
-                    {renderCell(r.pf256, r.pf256 === BEST.pf256, Boolean(r.isKern), fmtInt)}
-                    {renderCell(r.c4, r.c4 === BEST.c4, Boolean(r.isKern), fmtSec)}
+                    {renderCell(r.code, r.code === BEST.code, Boolean(r.isKaze), fmt1)}
+                    {renderCell(r.struct, r.struct === BEST.struct, Boolean(r.isKaze), fmt1)}
+                    {renderCell(r.prose, r.prose === BEST.prose, Boolean(r.isKaze), fmt1)}
+                    {renderCell(r.c8, r.c8 === BEST.c8, Boolean(r.isKaze), fmt1)}
+                    {renderCell(r.pf32, r.pf32 === BEST.pf32, Boolean(r.isKaze), fmtInt)}
+                    {renderCell(r.pf256, r.pf256 === BEST.pf256, Boolean(r.isKaze), fmtInt)}
+                    {renderCell(r.c4, r.c4 === BEST.c4, Boolean(r.isKaze), fmtSec)}
                   </tr>
                 ))}
               </tbody>
@@ -454,7 +454,7 @@ export default function ShowdownSheet() {
                   borderRadius: "1px",
                 }}
               />
-              <strong>kern final</strong> (W4/FP6 + Tree-4)
+              <strong>kaze final</strong> (W4/FP6 + Tree-4)
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
               <span
@@ -466,7 +466,7 @@ export default function ShowdownSheet() {
                   borderRadius: "1px",
                 }}
               />
-              kern Stage 2 (FP8 linear)
+              kaze Stage 2 (FP8 linear)
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
               <span
@@ -584,9 +584,9 @@ export default function ShowdownSheet() {
             }}
           >
             <strong style={{ color: "var(--ink)" }}>Honest caveat (shared-prefix TTFT):</strong>{" "}
-            SGLang leads 5-shot shared-prefix TTFT at <strong>211–229 ms</strong> vs. kern&apos;s{" "}
+            SGLang leads 5-shot shared-prefix TTFT at <strong>211–229 ms</strong> vs. kaze&apos;s{" "}
             <strong>345–357 ms</strong> via its 256-token Mamba Radix Cache (uncached SGLang is 372
-            ms). Each kern speculative round executes as 1 unified CUDA Graph (635 kernels, 0 eager,
+            ms). Each kaze speculative round executes as 1 unified CUDA Graph (635 kernels, 0 eager,
             0.56% idle) vs. SGLang&apos;s 2 graphs, 139 eager kernels, and 71 memcpys.
           </div>
         </div>
@@ -603,7 +603,7 @@ export default function ShowdownSheet() {
         }}
       >
         {tab === "qwen4"
-          ? "SparkModelBench suite cf798224b366 on NVIDIA DGX Spark (GB10, 4-bit class). kern-qwen4-35b is the only full-coverage engine scoring 92–100% of ecosystem best on every axis simultaneously."
+          ? "SparkModelBench suite cf798224b366 on NVIDIA DGX Spark (GB10, 4-bit class). kaze-qwen4-35b is the only full-coverage engine scoring 92–100% of ecosystem best on every axis simultaneously."
           : "Head-to-head on identical GB10 hardware and Ling-3.0-flash-fp4 checkpoint against inclusionAI/sglang@079d404 with local mmap and FP8 lm_head fixes applied."}
       </figcaption>
     </figure>

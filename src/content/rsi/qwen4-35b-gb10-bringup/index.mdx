@@ -2,9 +2,9 @@
 track: "bringup"
 title: "Qwen4-35B-A3B-NVFP4 + DFlash2 Speculative Bring-Up on GB10"
 shortLabel: "Qwen4-35B + DFlash2 · GB10"
-repo: "pegainfer-project/kern-qwen4-35b"
-repoLabel: "kern-qwen4-35b"
-runtime: "kern v0.5 · Schema v7"
+repo: "kaze-project/kaze-qwen4-35b"
+repoLabel: "kaze-qwen4-35b"
+runtime: "kaze v0.5 · Schema v7"
 targetModel: "Qwen4-35B-A3B-NVFP4 + 5L DFlash2 (block=8)"
 hardware: "1× DGX Spark GB10 (sm_121a · 121 GB UMA)"
 hardwareShort: "DGX Spark GB10 · sm_121a · 121 GB UMA"
@@ -28,7 +28,7 @@ blogPost:
 
 ## Target & architecture
 
-Qwen4-35B-A3B-NVFP4 packs four non-standard subsystems into one 40-layer backbone: 4-stream Hyper-Connections, a 19.07 GiB FP8 Layer-1 PLE table, 4×-compressed QSA block-sparse attention, and 30 FP32 GDN recurrent layers paired with a 5-layer DFlash2 drafter. All seven self-contained CUDA modules (4,098 kernel LoC, 0 B register spills) compiled directly to `sm_121a` cubins while dense BF16 projections ran at 95–106% HBM speed-of-light through `kern`'s built-in cuBLASLt externs.
+Qwen4-35B-A3B-NVFP4 packs four non-standard subsystems into one 40-layer backbone: 4-stream Hyper-Connections, a 19.07 GiB FP8 Layer-1 PLE table, 4×-compressed QSA block-sparse attention, and 30 FP32 GDN recurrent layers paired with a 5-layer DFlash2 drafter. All seven self-contained CUDA modules (4,098 kernel LoC, 0 B register spills) compiled directly to `sm_121a` cubins while dense BF16 projections ran at 95–106% HBM speed-of-light through `kaze`'s built-in cuBLASLt externs.
 
 Two empirical checks caught subtle defects before full evaluation: `compute-sanitizer synccheck` eliminated two shared-memory WAR races, and a 10-second probe revealed that DFlash2 taps the `ahc.mix` stream boundary across layers 20, 24, 28, 32, and 36 rather than the stream mean—lifting acceptance length from 2.94 to 5.73 with bit-exact hybrid state rollback across 1–8 accepted tokens.
 
@@ -36,17 +36,17 @@ Two empirical checks caught subtle defects before full evaluation: `compute-sani
 | :--- | :--- |
 | Model topology | 40L (10× [3 GDN + 1 QSA]) · 256-choose-8 NVFP4 MoE · 4-stream HC · 19.07 GiB 128-shard PLE + 5L SWA-2048 draft |
 | Hardware ceiling | DGX Spark GB10 (`sm_121a`, 48 SMs, 121 GB UMA, 230 GB/s practical HBM read, 92.1 TFLOPS BF16) |
-| Compiled artifacts | 7 SHA-256-pinned `sm_121a` cubins · 4,098 kernel LoC · 0 B spills · 0 lines of `kern` runtime touched |
+| Compiled artifacts | 7 SHA-256-pinned `sm_121a` cubins · 4,098 kernel LoC · 0 B spills · 0 lines of `kaze` runtime touched |
 
 ## Verification & compiled artifacts
 
 | Gate | Verification Scope | Measured Evidence |
 | :--- | :--- | :--- |
-| Static & SHA-256 pin | `scripts/build.py --arch sm_121a --pin && kern verify` | 7 cubin SHA-256s pinned · 0 register spills · manifest bounds PASS |
+| Static & SHA-256 pin | `scripts/build.py --arch sm_121a --pin && kaze verify` | 7 cubin SHA-256s pinned · 0 register spills · manifest bounds PASS |
 | Level 0 & sanitizers | 15 operator tests + `compute-sanitizer` (`memcheck` & `synccheck`) | 15/15 PASS · 0 errors · bit-exact GDN/PLE rollback across `nacc = 1..8` |
 | Level 1 invariants | `pytest tests/invariants/test_invariants.py` (`rows=1` & `rows=8`) | 5/5 PASS across chunking, KV parity, CUDA Graph, and `bs=1/4/8` |
 | Level 2 GSM8K-200 | `tests/e2e/run_eval.py --limit 200` (Target & DFlash2) | Target: 99.0% (198/200) · DFlash2: 99.5% (199/200), AL = 5.73 (+20% speed) |
-| Anchor & roofline | `kern test e2e-logits record` + analytical HBM/FLOPs roofline | 17 prompts / 76,843 pos (`median KL = 5.94e-15`, `mean KL = 1.11e-2`) · 67 ops across 24 scenarios |
+| Anchor & roofline | `kaze test e2e-logits record` + analytical HBM/FLOPs roofline | 17 prompts / 76,843 pos (`median KL = 5.94e-15`, `mean KL = 1.11e-2`) · 67 ops across 24 scenarios |
 
 | Module | Target | Footprint | Implementation & Verification Notes |
 | :--- | :--- | :--- | :--- |

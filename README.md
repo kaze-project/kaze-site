@@ -1,14 +1,14 @@
 <p align="left">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/brand/kernml-logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="public/brand/kernml-logo-light.svg" />
-    <img alt="KernML" src="public/brand/kernml-logo-light.svg" height="44" />
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/kaze-logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="public/brand/kaze-logo-light.svg" />
+    <img alt="kaze" src="public/brand/kaze-logo-light.svg" height="44" />
   </picture>
 </p>
 
 **Rethinking Inference Solutions in the Agent Era.**
 
-Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https://github.com/pegainfer-project)): architecture overview, interactive RSI trajectory observatory, engineering blog, and runtime manual router. Built as a static site with Astro 7, MDX, React 19 Islands, and KaTeX.
+Official website for [kaze-project.org](https://kaze-project.org) ([kaze-project](https://github.com/kaze-project)): architecture overview, interactive RSI trajectory observatory, engineering blog, and runtime manual router. Built as a static site with Astro 7, MDX, React 19 Islands, and KaTeX.
 
 ## Site Topology
 
@@ -17,7 +17,7 @@ Official website for [kernml.org](https://kernml.org) ([pegainfer-project](https
 | **Overview** | `/`     | Interactive agent-loop architecture, flat manifest contract, and shipped model packages          |
 | **RSI**      | `/rsi`  | Interactive bring-up and roofline optimization trajectories with wall-clock and token accounting |
 | **Blog**     | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems      |
-| **Docs**     | `/docs` | Runtime directory routing to dedicated subdomain manuals (`kern`, `kern-edge`, `kern-omni`)      |
+| **Docs**     | `/docs` | Runtime directory routing to dedicated subdomain manuals (`kaze`, `kaze-edge`, `kaze-omni`)      |
 
 ## Repository Layout
 
@@ -45,12 +45,12 @@ pnpm preview       # Serve built output locally
 
 ## Deployment (Cloudflare Pages)
 
-| Setting                | Value                          |
-| :--------------------- | :----------------------------- |
-| Repository             | `pegainfer-project/kernml.org` |
-| Build command          | `pnpm build`                   |
-| Build output directory | `dist`                         |
-| Custom domain          | `kernml.org`                   |
+| Setting                | Value                    |
+| :--------------------- | :----------------------- |
+| Repository             | `kaze-project/kaze-site` |
+| Build command          | `pnpm build`             |
+| Build output directory | `dist`                   |
+| Custom domain          | `kaze-project.org`       |
 
 ## License
 

@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Guidelines for autonomous agents and contributors working in `kernml.org`.
+Guidelines for autonomous agents and contributors working in `kaze-site`.
 
 ## Stack & Commands
 
-Static site built with Astro 7, MDX, React 19 Islands, and KaTeX (`site: https://kernml.org`, `trailingSlash: "never"`).
+Static site built with Astro 7, MDX, React 19 Islands, and KaTeX (`site: https://kaze-project.org`, `trailingSlash: "never"`).
 
 ```bash
 pnpm install
@@ -18,10 +18,10 @@ pnpm preview       # Preview production dist/ locally
 
 ## Architecture & Editorial Invariants
 
-- **Four-pillar topology**: Top-level navigation is fixed to `Overview` (`/`), `RSI` (`/rsi`), `Blog` (`/blog`), and `Docs` (`/docs`), with `src/pages/404.astro` serving static error responses (excluded from `sitemap`). Engine manuals live on dedicated subdomains (`kern.kernml.org`, `edge.kernml.org`, `omni.kernml.org`); do not duplicate full runtime docs in this repository.
-- **Visual discipline**: Warm archival paper palette (`#FAF8F4` light / `#141311` dark), anti-SaaS restraint (no neon gradients, glow badges, or hype copy). Keep UI chrome strictly monochrome ink; reserve color for data visualizations, trajectory swimlanes, and sub-engine README domain marks. Never hardcode hex/rgba values inside React components—reference CSS tokens in `src/styles/editorial.css`.
-- **Typography & layout spines**: `Inter` for UI/headings/tables, `Source Serif 4` for long-form prose and `KernML` wordmark, `Roboto Mono` for code/architecture/metrics. Respect the width hierarchy in `src/styles/editorial.css` (`--col-prose: 700px`, `--col-catalog: 880px`, `--col-wide: 968px`, `--col-shell: 1040px`).
-- **Brand mark**: Dual-Tone Roofline staircase on an integer `16×16` grid (`M0 0h16v3H8v5H3v8H0V0Z` upper roof `#A8A296` / `#68635A`; `M16 16H5v-6h5V5h6v11Z` lower climb `#161514` / `#F0EDE6`). Sub-engine README lockups under `public/brand/` use lowercase `Roboto Mono` with domain inks: `kern` Cobalt (`#254E8A` / `#7CA7EC`), `kern-edge` Pine (`#1E6F50` / `#5AC897`), `kern-omni` Vermilion (`#B2462B` / `#EC886B`).
+- **Four-pillar topology**: Top-level navigation is fixed to `Overview` (`/`), `RSI` (`/rsi`), `Blog` (`/blog`), and `Docs` (`/docs`), with `src/pages/404.astro` serving static error responses (excluded from `sitemap`). Engine manuals live on dedicated subdomains (`core.kaze-project.org`, `edge.kaze-project.org`, `omni.kaze-project.org`); do not duplicate full runtime docs in this repository.
+- **Visual discipline**: Aligned with `kaze-brand` dual-mode tokens—cool mist drafting paper (`#F8FBFB` light) and deep midnight blueprint (`#050E24` dark), anti-SaaS restraint (no neon gradients, glow badges, or hype copy). Keep UI chrome strictly monochrome ink; reserve color for data visualizations, trajectory swimlanes, and the canonical Kaze / sub-engine marks. Never hardcode hex/rgba values inside React components—reference CSS tokens in `src/styles/editorial.css`.
+- **Typography & layout spines**: `Inter` for UI/headings/tables and lowercase `kaze` wordmark, `Source Serif 4` for long-form prose, `JetBrains Mono` for code/architecture/metrics. Respect the width hierarchy in `src/styles/editorial.css` (`--col-prose: 700px`, `--col-catalog: 880px`, `--col-wide: 968px`, `--col-shell: 1040px`).
+- **Brand mark**: Canonical `kaze-brand` `64×64` compass-arc laminar wind wave + 45° two-facet Vesica Piscis leaf (centered via `translate(1 0.75)`; layer full leaf underneath upper half to eliminate anti-aliasing seams). Triad palettes under `public/brand/` and `editorial.css`: `kaze` Mint Jade (`163°`, `#0B1F4B`/`#10A394`/`#0B7A70` light · `#72F2CE`/`#ECFFFA`/`#9AFCE1` dark), `kaze-edge` Glacier Blue (`198°`, `#1E40AF`/`#0991D4`/`#0369A1` light · `#38BDF8`/`#F0F9FF`/`#BAE6FD` dark), `kaze-omni` Warm Vermilion (`11°`, `#9A3412`/`#EA580C`/`#C2410C` light · `#F26444`/`#FFF4EB`/`#FDBA8C` dark).
 - **Scope & privacy boundaries**: Never publish unreleased internal projects, local machine paths, personal usernames, or private debugging notes into tracked files or generated timelines.
 
 ## Content & Code Conventions

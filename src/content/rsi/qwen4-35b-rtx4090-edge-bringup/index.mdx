@@ -2,9 +2,9 @@
 track: "bringup"
 title: "Qwen4-35B-A3B + DFlash2 5-Tier Heterogeneous Bring-Up on RTX 4090"
 shortLabel: "Qwen4-35B + DFlash2 · RTX 4090"
-repo: "pegainfer-project/kern-edge-qwen4-35b"
-repoLabel: "kern-edge-qwen4-35b"
-runtime: "kern-edge v0.1 · edge-schema v1"
+repo: "kaze-project/kaze-edge-qwen4-35b"
+repoLabel: "kaze-edge-qwen4-35b"
+runtime: "kaze-edge v0.1 · edge-schema v1"
 targetModel: "Qwen4-35B-A3B-NVFP4 + DFlash2 (VRAM + DRAM + NVMe)"
 hardware: "1× RTX 4090 24 GB (sm_89) + AVX-512 CPU + NVMe"
 hardwareShort: "RTX 4090 24 GB (sm_89) + AVX-512 CPU + NVMe"
@@ -30,7 +30,7 @@ blogPost:
 
 Fitting 42.7 GiB of Qwen4-35B-A3B-NVFP4 and DFlash2 weights onto a single 24 GB RTX 4090 exercises all five tiers of `edge-schema v1`: static VRAM for dense and draft weights, elastic VMM for the expert cache and paged KV, single-copy NUMA-local pinned DRAM for AVX-512 VNNI expert fallback over 64-byte `cuStreamWaitValue64` doorbells, and 4096B-aligned `O_DIRECT` NVMe for Layer-1 PLE n-gram lookups (0.58 ms per gather).
 
-GPU and CPU MoE paths matched bit-exactly (0.00e+00 max diff) and passed static SASS/SIMD audits (0 B register spills) alongside `memcheck`, `synccheck`, and `racecheck` with zero hazards. Whole-graph DFlash2 speculation lifted real GSM8K decode 2.13× from 43.78 to 93.27 tok/s (AL = 5.96) with lossless accuracy parity (97.73% → 97.65% across all 1,319 questions). Zero lines of the frozen `kern-edge` runtime were modified.
+GPU and CPU MoE paths matched bit-exactly (0.00e+00 max diff) and passed static SASS/SIMD audits (0 B register spills) alongside `memcheck`, `synccheck`, and `racecheck` with zero hazards. Whole-graph DFlash2 speculation lifted real GSM8K decode 2.13× from 43.78 to 93.27 tok/s (AL = 5.96) with lossless accuracy parity (97.73% → 97.65% across all 1,319 questions). Zero lines of the frozen `kaze-edge` runtime were modified.
 
 | Property | Measured Configuration |
 | :--- | :--- |
@@ -44,17 +44,17 @@ Every module cleared static audits, hardware sanitizers, runtime invariants, fro
 
 | Gate | Verification Scope | Measured Evidence |
 | :--- | :--- | :--- |
-| Static verify & PLE | `kern-edge verify --target {default,spec_decode}` | PASS · kernel SHA-256s, `.kew` NVMe PLE cache, and `edge-schema v1` contract verified |
+| Static verify & PLE | `kaze-edge verify --target {default,spec_decode}` | PASS · kernel SHA-256s, `.kew` NVMe PLE cache, and `edge-schema v1` contract verified |
 | Level 0 & sanitizers | `test_qwen4_ops.py` + `test_dflash2_ops.py` + `memcheck`/`synccheck`/`racecheck` | GPU == CPU MoE 0.00e+00 bit-exact · 0 B spills · `avx512=31` · 0 hazards |
 | Level 1 invariants | `test_invariants.py` (`default` & `spec_decode`) + elastic VMM shrink | 5/5 PASS · bit-exact 0.000000 (`n_diff = 0`) + VMM 11.78 → 5.89 → 11.78 GiB |
-| Anchor & live serve | `kern-edge test logits check` + OpenAI & Anthropic `/v1/messages` smoke | 17/17 decode positions (`max_kl_sym = 0.0`) · OpenAI 5/5 & Anthropic thinking OK |
+| Anchor & live serve | `kaze-edge test logits check` + OpenAI & Anthropic `/v1/messages` smoke | 17/17 decode positions (`max_kl_sym = 0.0`) · OpenAI 5/5 & Anthropic thinking OK |
 | Level 2 full GSM8K | Stage 1 & Stage 2 full 1,319 + 2-round warm thermal ABBA | S1: 97.73% (43.8 tok/s) · S2: 97.65% (AL = 5.96, 93.3 tok/s / 2.13× real; 146.0 tok/s / 3.12× warm 4K ABBA) |
 
 | Module | Target | Footprint | Implementation & Verification Notes |
 | :--- | :--- | :--- | :--- |
 | `qwen4_core` / `gdn` / `qsa` | `cubin sm_89` | 18 entries | 4-stream HC, FP32 GDN + rollback, paged QSA + 4× indexer (0 B spills) |
 | `qwen4_moe` | `cubin sm_89` | 8 entries | VRAM VMM expert cache hit/miss routing + `cuStreamWaitValue64` 6 µs doorbells |
-| `qwen4_moe_cpu` | `cpu_cabi (.so)` | 1 entry (`avx512=31`) | 96 B `KernCpuCtx` single-copy `host_pinned` NVFP4 dequant + AVX-512 VNNI FMA |
+| `qwen4_moe_cpu` | `cpu_cabi (.so)` | 1 entry (`avx512=31`) | 96 B `KazeCpuCtx` single-copy `host_pinned` NVFP4 dequant + AVX-512 VNNI FMA |
 | `qwen4_dflash2` | `cubin sm_89` | 18 entries | 5L BF16 SWA-2048 drafter + 8-token whole-graph speculative verify & commit |
 | `qwen4-ple.kew` | `nvme_direct` | 19.07 GiB cache | 4096B-aligned `O_DIRECT` NVMe Layer-1 128-shard FP8 PLE n-gram table (0.58 ms) |
 

@@ -1,5 +1,5 @@
 {
-  "name": "kernml.org",
+  "name": "kaze-site",
   "type": "module",
   "version": "0.1.0",
   "private": true,
@@ -7,7 +7,7 @@
   "engines": {
     "node": ">=22.23.4"
   },
-  "description": "KernML official website, engineering blog, interactive RSI observatory, and documentation.",
+  "description": "Kaze official website, engineering blog, interactive RSI observatory, and documentation.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import KazeMark from "../../components/KazeMark.astro";
 
 interface RuntimeManual {
   name: string;
+  variant: "core" | "edge" | "omni";
   domain: string;
   url: string;
   repoName: string;
@@ -13,13 +15,14 @@ interface RuntimeManual {
 
 const MANUALS: RuntimeManual[] = [
   {
-    name: "kern",
+    name: "kaze",
+    variant: "core",
     domain: "Scale-Out GPU",
-    url: "https://kern.kernml.org",
-    repoName: "pegainfer-project/kern",
-    repoUrl: "https://github.com/pegainfer-project/kern",
+    url: "https://core.kaze-project.org",
+    repoName: "kaze-project/kaze",
+    repoUrl: "https://github.com/kaze-project/kaze",
     summary:
-      "Shared GPU clusters and multi-node serving where concurrent throughput and distributed parallelism govern the stack. Ships models as flat declarative manifests—standalone via kern-serve or mounted directly inside vLLM and SGLang.",
+      "Shared GPU clusters and multi-node serving where concurrent throughput and distributed parallelism govern the stack. Ships models as flat declarative manifests—standalone via kaze-serve or mounted directly inside vLLM and SGLang.",
     highlights: [
       "Multi-GPU collectives",
       "P/D disaggregation",
@@ -28,21 +31,23 @@ const MANUALS: RuntimeManual[] = [
     ],
   },
   {
-    name: "kern-edge",
+    name: "kaze-edge",
+    variant: "edge",
     domain: "Personal Silicon",
-    url: "https://edge.kernml.org",
-    repoName: "pegainfer-project/kern-edge",
-    repoUrl: "https://github.com/pegainfer-project/kern-edge",
+    url: "https://edge.kaze-project.org",
+    repoName: "kaze-project/kaze-edge",
+    repoUrl: "https://github.com/kaze-project/kaze-edge",
     summary:
       "Single-machine workstations and personal hardware—from discrete GPUs to unified-memory boxes—for low-concurrency local agents with zero cluster overhead. Runs resident at full speed when weights fit, and degrades gracefully across local memory and compute tiers when models or long contexts overflow.",
     highlights: ["Elastic VMM", "VRAM–DRAM–NVMe", "Whole-graph offload", "Local session lifecycle"],
   },
   {
-    name: "kern-omni",
+    name: "kaze-omni",
+    variant: "omni",
     domain: "Real-Time Media",
-    url: "https://omni.kernml.org",
-    repoName: "pegainfer-project/kern-omni",
-    repoUrl: "https://github.com/pegainfer-project/kern-omni",
+    url: "https://omni.kaze-project.org",
+    repoName: "kaze-project/kaze-omni",
+    repoUrl: "https://github.com/kaze-project/kaze-omni",
     summary:
       "Media workloads that break text-serving abstractions—where time to first packet, drift-free playback, and iterative denoising govern the engine instead of tokens per second. Single-process Rust serving over OpenAI-compatible HTTP and live WebSocket APIs.",
     highlights: [
@@ -78,7 +83,8 @@ const MANUALS: RuntimeManual[] = [
               <div class="docs-identity">
                 <h2 class="mono docs-name">
                   <a href={m.url} target="_blank" rel="noopener" class="docs-title-link">
-                    {m.name}
+                    <KazeMark variant={m.variant} size={22} class="docs-mark" />
+                    <span>{m.name}</span>
                   </a>
                 </h2>
                 <span class="docs-sep" aria-hidden="true">
@@ -156,8 +162,15 @@ const MANUALS: RuntimeManual[] = [
       color: var(--ink);
     }
     .docs-title-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       color: inherit;
       text-decoration: none;
+    }
+    .docs-mark {
+      display: block;
+      flex-shrink: 0;
     }
     .docs-title-link:hover {
       text-decoration: underline;

@@ -7,7 +7,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 
 export default defineConfig({
-  site: "https://kernml.org",
+  site: "https://kaze-project.org",
   trailingSlash: "never",
   integrations: [
     mdx(),

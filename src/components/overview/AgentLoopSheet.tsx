@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type ViewMode = "kernml" | "monolith";
+type ViewMode = "kaze" | "monolith";
 type ScenarioId = "valid" | "bad";
 type StepId = 0 | 1 | 2;
 
@@ -222,7 +222,7 @@ function gateStyle(status: "wait" | "check" | "pass" | "reject" | "locked" | "pr
 }
 
 export default function AgentLoopSheet() {
-  const [mode, setMode] = useState<ViewMode>("kernml");
+  const [mode, setMode] = useState<ViewMode>("kaze");
   const [seqIdx, setSeqIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
 
@@ -234,7 +234,7 @@ export default function AgentLoopSheet() {
   }, []);
 
   useEffect(() => {
-    if (mode !== "kernml" || !playing) return;
+    if (mode !== "kaze" || !playing) return;
     const timer = window.setInterval(() => {
       setSeqIdx(prev => (prev + 1) % AUTOPLAY_SEQUENCE.length);
     }, 3200);
@@ -307,19 +307,19 @@ export default function AgentLoopSheet() {
       }}
     >
       <style>{`
-        @keyframes kernDashFlow {
+        @keyframes kazeDashFlow {
           from { stroke-dashoffset: 24; }
           to { stroke-dashoffset: 0; }
         }
-        .kern-flow-active {
+        .kaze-flow-active {
           stroke-dasharray: 5 4;
-          animation: kernDashFlow 1.1s linear infinite;
+          animation: kazeDashFlow 1.1s linear infinite;
         }
-        .kern-flow-revert {
+        .kaze-flow-revert {
           stroke-dasharray: 4 3;
-          animation: kernDashFlow 0.85s linear infinite;
+          animation: kazeDashFlow 0.85s linear infinite;
         }
-        .kern-bar-fill {
+        .kaze-bar-fill {
           transition: width 0.45s ease, fill 0.25s ease;
         }
       `}</style>
@@ -345,7 +345,7 @@ export default function AgentLoopSheet() {
               marginBottom: "2px",
             }}
           >
-            Interactive architecture · Why KernML fits coding agents
+            Interactive architecture · Why Kaze fits coding agents
           </div>
           <div
             style={{
@@ -356,7 +356,7 @@ export default function AgentLoopSheet() {
               lineHeight: 1.3,
             }}
           >
-            {mode === "kernml"
+            {mode === "kaze"
               ? "Isolate the target, freeze the runtime, gate every edit"
               : "Shared monoliths turn every optimization into cross-model risk"}
           </div>
@@ -374,7 +374,7 @@ export default function AgentLoopSheet() {
         >
           {(
             [
-              { id: "kernml", label: "KernML Closed Loop" },
+              { id: "kaze", label: "Kaze Closed Loop" },
               { id: "monolith", label: "Monolith Engine" },
             ] as const
           ).map(t => {
@@ -408,11 +408,11 @@ export default function AgentLoopSheet() {
 
       {/* Main Architectural Canvas */}
       <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-        {mode === "kernml" ? (
+        {mode === "kaze" ? (
           <svg
             viewBox="0 0 860 338"
             role="img"
-            aria-label="Interactive KernML closed-loop diagram showing isolated model package mutations passing through deterministic verification oracles above a frozen Rust runtime"
+            aria-label="Interactive Kaze closed-loop diagram showing isolated model package mutations passing through deterministic verification oracles above a frozen Rust runtime"
             style={{ width: "100%", minWidth: "640px", height: "auto", display: "block" }}
           >
             <defs>
@@ -700,7 +700,7 @@ export default function AgentLoopSheet() {
                     : "var(--data-teal)"
               }
               strokeWidth="1.6"
-              className={frame.revertActive ? undefined : "kern-flow-active"}
+              className={frame.revertActive ? undefined : "kaze-flow-active"}
               markerEnd={
                 frame.deployActive
                   ? "url(#arrow-green)"
@@ -729,7 +729,7 @@ export default function AgentLoopSheet() {
               y2="145"
               stroke={frame.revertActive ? "var(--data-rust)" : "var(--rule)"}
               strokeWidth={frame.revertActive ? "1.8" : "1"}
-              className={frame.revertActive ? "kern-flow-revert" : undefined}
+              className={frame.revertActive ? "kaze-flow-revert" : undefined}
               markerEnd={frame.revertActive ? "url(#arrow-rust)" : "url(#arrow-ink)"}
               opacity={frame.revertActive ? 1 : 0.3}
             />
@@ -862,7 +862,7 @@ export default function AgentLoopSheet() {
               y2="257"
               stroke={frame.deployActive ? "var(--data-green)" : "var(--rule-strong)"}
               strokeWidth={frame.deployActive ? "1.8" : "1.1"}
-              className={frame.deployActive ? "kern-flow-active" : undefined}
+              className={frame.deployActive ? "kaze-flow-active" : undefined}
               markerEnd={frame.deployActive ? "url(#arrow-green)" : "url(#arrow-ink)"}
               opacity={frame.deployActive ? 1 : 0.25}
             />
@@ -923,7 +923,7 @@ export default function AgentLoopSheet() {
               0 runtime lines edited
             </text>
             <text x="28" y="310" fontFamily="var(--font-mono)" fontSize="10" fill="var(--ink-3)">
-              kern (Scale-Out) · kern-edge (Personal) · kern-omni (Media)
+              kaze (Scale-Out) · kaze-edge (Personal) · kaze-omni (Media)
             </text>
 
             {/* Right: Roofline progress meter */}
@@ -972,7 +972,7 @@ export default function AgentLoopSheet() {
               height="12"
               rx="3"
               fill={frame.deployActive ? "var(--data-green)" : "var(--data-slate)"}
-              className="kern-bar-fill"
+              className="kaze-bar-fill"
             />
           </svg>
         ) : (
@@ -1209,7 +1209,7 @@ export default function AgentLoopSheet() {
               No isolation boundary · shared dispatch
             </text>
 
-            {/* BOTTOM BAR: 1:1 Structural Mirror of KernML Frozen Runtime Bar */}
+            {/* BOTTOM BAR: 1:1 Structural Mirror of Kaze Frozen Runtime Bar */}
             <rect
               x="12"
               y="261"
@@ -1313,7 +1313,7 @@ export default function AgentLoopSheet() {
           gap: "8px",
         }}
       >
-        {mode === "kernml" && (
+        {mode === "kaze" && (
           <div
             style={{
               display: "flex",
@@ -1445,9 +1445,9 @@ export default function AgentLoopSheet() {
             color: "var(--ink-2)",
           }}
         >
-          {mode === "kernml"
+          {mode === "kaze"
             ? frame.caption
-            : "Shared engines make great cluster hosts (kern mounts inside vLLM and SGLang), but autonomous optimization needs isolated targets."}
+            : "Shared engines make great cluster hosts (kaze mounts inside vLLM and SGLang), but autonomous optimization needs isolated targets."}
         </figcaption>
       </div>
     </figure>

@@ -2,9 +2,9 @@
 track: "optimize"
 title: "Qwen4-35B + DFlash2 5.45× Heterogeneous Optimization on RTX 4090"
 shortLabel: "Qwen4-35B · RTX 4090"
-repo: "pegainfer-project/kern-edge-qwen4-35b"
-repoLabel: "kern-edge-qwen4-35b"
-runtime: "kern-edge v0.1 · edge-schema v1"
+repo: "kaze-project/kaze-edge-qwen4-35b"
+repoLabel: "kaze-edge-qwen4-35b"
+runtime: "kaze-edge v0.1 · edge-schema v1"
 targetModel: "Qwen4-35B-A3B-NVFP4 + DFlash2 (block=8, 1M ctx)"
 hardware: "1× RTX 4090 24 GB (sm_89) + AVX-512 CPU + NVMe"
 hardwareShort: "RTX 4090 24 GB (sm_89) + AVX-512 CPU + NVMe"
@@ -28,7 +28,7 @@ blogPost:
 
 ## Workload & optimization contract
 
-Starting directly from the verified `kern-edge-qwen4-35b` bring-up commit (`ae9f61e5`), this campaign targeted a single 24 GB RTX 4090 paired with AVX-512 host memory and `O_DIRECT` NVMe (906 GB/s cold-L2 VRAM, 173.2 TFLOPS BF16, 25.3 GB/s PCIe Gen4×16, 27.3 GB/s GPU-local DRAM, 4.5 GB/s NVMe). Four parallel worker lanes (`gpu-moe`, `qsa-gdn`, `hc-dflash`, `fusion-vmm`) modified disjoint kernel modules while a serialized gatekeeper enforced five non-negotiable gates:
+Starting directly from the verified `kaze-edge-qwen4-35b` bring-up commit (`ae9f61e5`), this campaign targeted a single 24 GB RTX 4090 paired with AVX-512 host memory and `O_DIRECT` NVMe (906 GB/s cold-L2 VRAM, 173.2 TFLOPS BF16, 25.3 GB/s PCIe Gen4×16, 27.3 GB/s GPU-local DRAM, 4.5 GB/s NVMe). Four parallel worker lanes (`gpu-moe`, `qsa-gdn`, `hc-dflash`, `fusion-vmm`) modified disjoint kernel modules while a serialized gatekeeper enforced five non-negotiable gates:
 
 - **Primary objective (`serve.toml`):** 2-round thermal-prewarmed ABBA geomean across five prefill (1K/4K) and speculative decode (4K–32K) scenarios, requiring at least +0.50% gain per landing.
 - **Regression guard (`guard.toml`):** Three boundary guards (256-token prefill plus 1K and 40K decode) capped at −2.00% maximum regression (final campaign gained 3.94× with zero regressions).

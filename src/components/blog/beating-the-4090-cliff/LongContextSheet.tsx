@@ -18,8 +18,8 @@ interface EngineCurve {
 
 const CURVES: EngineCurve[] = [
   {
-    id: "kern-edge",
-    name: "kern-edge (1M)",
+    id: "kaze-edge",
+    name: "kaze-edge (1M)",
     note: "768K cfg",
     color: "var(--data-green)",
     strokeWidth: 2.5,
@@ -274,8 +274,8 @@ export default function LongContextSheet() {
                 />
                 <span
                   style={{
-                    fontWeight: c.id === "kern-edge" ? 650 : 450,
-                    color: c.id === "kern-edge" ? "var(--ink)" : "var(--ink-2)",
+                    fontWeight: c.id === "kaze-edge" ? 650 : 450,
+                    color: c.id === "kaze-edge" ? "var(--ink)" : "var(--ink-2)",
                   }}
                 >
                   {c.name}
@@ -408,7 +408,7 @@ export default function LongContextSheet() {
                             key={i}
                             cx={pfX(i)}
                             cy={pfY(v)}
-                            r={c.id === "kern-edge" ? 3.2 : 2.3}
+                            r={c.id === "kaze-edge" ? 3.2 : 2.3}
                             fill={c.color}
                           />
                         )
@@ -568,7 +568,7 @@ export default function LongContextSheet() {
                             key={i}
                             cx={decX(i)}
                             cy={decY(v)}
-                            r={c.id === "kern-edge" ? 3.2 : 2.3}
+                            r={c.id === "kaze-edge" ? 3.2 : 2.3}
                             fill={c.color}
                           />
                         )
@@ -644,7 +644,7 @@ export default function LongContextSheet() {
           >
             Measured with <span className="mono">llm-serving-bench</span> v3.3 (bs = 1, 450 W, high
             reasoning effort). qwengine caps static VRAM KV at 256K;{" "}
-            <span className="mono">kern-edge</span> holds <strong>408.3 tok/s</strong> decode and{" "}
+            <span className="mono">kaze-edge</span> holds <strong>408.3 tok/s</strong> decode and{" "}
             <strong>147 ms</strong> follow-up TTFT at 512K.
           </p>
         </div>
@@ -834,7 +834,7 @@ export default function LongContextSheet() {
               margin: "12px 0 0",
             }}
           >
-            Controlled A/B on the exact same <span className="mono">kern-edge@638467d</span> binary.
+            Controlled A/B on the exact same <span className="mono">kaze-edge@638467d</span> binary.
             Below 512K, contiguous 1.73 MB UVA expert bursts beat scattered PCIe reads into spilled
             tail KV; past 576K, KV spills regardless and keeping 100% of experts resident flips to a{" "}
             <strong>+32%</strong> win.
