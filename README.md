@@ -1,9 +1,6 @@
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/brand/kaze-logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="public/brand/kaze-logo-light.svg" />
-    <img alt="kaze" src="public/brand/kaze-logo-light.svg" height="44" />
-  </picture>
+  <img src="public/brand/kaze-logo-dark.svg#gh-dark-mode-only" height="44" alt="kaze" />
+  <img src="public/brand/kaze-logo-light.svg#gh-light-mode-only" height="44" alt="kaze" />
 </p>
 
 **Rethinking Inference Solutions in the Agent Era.**
@@ -29,7 +26,7 @@ Official website for [kaze-project.org](https://kaze-project.org) ([kaze-project
 - `src/components/rsi/` — Interactive trajectory players and orthogonal wall-clock/token efficiency sheet
 - `src/data/rsi/contract.ts` & `src/utils/` — Strict Zod trace contract, eager loader, ISO date formatting, and auto reading-time estimator
 - `src/layouts/` & `src/styles/` — Shared chrome (`BaseLayout`, `EssayLayout`, `RsiRunLayout`) and `editorial.css`
-- `public/` — Favicons, OG social card, `robots.txt`, and adaptive light/dark brand lockups (`public/brand/`)
+- `public/` — Web icon pack (`favicon.*`, PWA icons, `site.webmanifest`), OG social card, `robots.txt`, and local README lockups copied from `kaze-project/kaze-brand` (`public/brand/`)
 
 ## Local Development
 

@@ -620,7 +620,7 @@ export default function BreakthroughSheet() {
                 </g>
               ))}
               <text x="502" y="120" fontFamily="var(--font-mono)" fontSize="10" fill="var(--ink-3)">
-                -1.2..-1.4 ms DRAM
+                saves 1.2–1.4 ms
               </text>
             </svg>
           </div>

@@ -838,12 +838,12 @@ export default function RooflineSheet() {
           </div>
 
           <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-            <div style={{ minWidth: "480px", position: "relative", paddingTop: "16px" }}>
+            <div style={{ minWidth: "500px", position: "relative", paddingTop: "16px" }}>
               {/* Scale header */}
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "minmax(155px, 190px) minmax(0, 1fr) 136px",
+                  gridTemplateColumns: "minmax(150px, 184px) minmax(0, 1fr) 154px",
                   gap: "8px",
                   marginBottom: "6px",
                 }}
@@ -895,7 +895,7 @@ export default function RooflineSheet() {
                           key={r.op}
                           style={{
                             display: "grid",
-                            gridTemplateColumns: "minmax(155px, 190px) minmax(0, 1fr) 136px",
+                            gridTemplateColumns: "minmax(150px, 184px) minmax(0, 1fr) 154px",
                             alignItems: "center",
                             gap: "8px",
                           }}
@@ -1009,7 +1009,7 @@ export default function RooflineSheet() {
                           key={r.op}
                           style={{
                             display: "grid",
-                            gridTemplateColumns: "minmax(155px, 190px) minmax(0, 1fr) 136px",
+                            gridTemplateColumns: "minmax(150px, 184px) minmax(0, 1fr) 154px",
                             alignItems: "center",
                             gap: "8px",
                           }}
