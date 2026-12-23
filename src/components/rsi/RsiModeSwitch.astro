@@ -1,0 +1,59 @@
+---
+interface Props {
+  active: "runs" | "arena";
+}
+
+const { active } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+
+const MODES = [
+  { id: "runs", label: "Runs", href: "/rsi" },
+  { id: "arena", label: "Arena", href: "/rsi/arena" },
+] as const;
+---
+
+<nav class="rsi-mode" aria-label="RSI view mode">
+  {MODES.map(mode => (
+    <a
+      href={mode.href}
+      class="rsi-mode-link"
+      aria-current={active === mode.id ? (currentPath === mode.href ? "page" : "true") : undefined}
+      data-active={active === mode.id ? "true" : undefined}
+    >
+      {mode.label}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .rsi-mode {
+    display: flex;
+    width: fit-content;
+    gap: 6px;
+    margin: 0 auto 32px;
+  }
+  .rsi-mode-link {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 15px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    color: var(--ink-3);
+    background: transparent;
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .rsi-mode-link:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+  .rsi-mode-link[data-active="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+</style>

@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BringupTrajectoryPlayer from "../../components/rsi/BringupTrajectoryPlayer";
 import OptimizeTrajectoryPlayer from "../../components/rsi/OptimizeTrajectoryPlayer";
+import RsiModeSwitch from "../../components/rsi/RsiModeSwitch.astro";
 import {
   getRsiTrace,
   normalizeRsiSlug,
@@ -62,7 +63,7 @@ function formatTrackBadge(meta: RsiRunMeta): string {
 >
   <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
     <!-- Centered Header -->
-    <header style="max-width: 680px; margin: 0 auto 40px; text-align: center;">
+    <header style="max-width: 680px; margin: 0 auto 26px; text-align: center;">
       <h1 style="font-size: var(--h1-size, clamp(28px, 3.8vw, 40px)); font-weight: 650; letter-spacing: -0.032em; line-height: 1.16; margin: 0 0 14px; color: var(--ink);">
         Recursive Self-Improvement
       </h1>
@@ -71,6 +72,9 @@ function formatTrackBadge(meta: RsiRunMeta): string {
         end.
       </p>
     </header>
+
+    <!-- Runs | Arena mode switch -->
+    <RsiModeSwitch active="runs" />
 
     <!-- Trajectory Observatory -->
     <section class="catalog-col" style="margin-bottom: 44px;">

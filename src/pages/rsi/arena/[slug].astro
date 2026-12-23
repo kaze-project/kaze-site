@@ -1,0 +1,462 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ArenaBuildSheet from "../../../components/rsi/ArenaBuildSheet";
+import ArenaBenchSheet from "../../../components/rsi/ArenaBenchSheet";
+import { formatDate } from "../../../utils/formatDate";
+import { assertArenaContract } from "../../../data/rsi/arenaContract";
+import { ARENA_CONTESTANTS, ARENA_MATCHES } from "../../../data/rsi/arena";
+
+assertArenaContract();
+
+export function getStaticPaths() {
+  return ARENA_MATCHES.map(match => ({
+    params: { slug: match.slug },
+    props: { match },
+  }));
+}
+
+const { match } = Astro.props;
+const modelList = ARENA_CONTESTANTS.map(c => c.model);
+const modelNames = `${modelList.slice(0, -1).join(", ")}, and ${modelList[modelList.length - 1]}`;
+const modelCount = ARENA_CONTESTANTS.length;
+---
+
+<BaseLayout title={match.title} description={match.summary} section="rsi">
+  <main id="main-content" style="padding: 56px clamp(20px, 4vw, 36px) 96px;">
+    <header class="arena-header">
+      <div class="arena-meta">
+        <a href="/rsi/arena" class="arena-back">
+          ← Arena
+        </a>
+        <span class="arena-meta-item">Match · {modelCount} models</span>
+        <span class="arena-meta-item">
+          <time datetime={match.date} style="font-variant-numeric: tabular-nums;">
+            {formatDate(match.date)}
+          </time>
+        </span>
+        <span class="arena-meta-item">{match.hardwareShort}</span>
+      </div>
+
+      <h1 class="arena-title">{match.title}</h1>
+      <p class="arena-subtitle">
+        What we asked {modelNames} to build on one DGX Spark—and what each delivered.
+      </p>
+    </header>
+
+    <section class="wide-col prose rsi-report">
+      <h2>The prompt</h2>
+    </section>
+
+    <section class="wide-col" style="margin-bottom: 26px;">
+      <div class="arena-prompt-card">
+        <div class="mono arena-prompt-label">Given to all three models</div>
+        <div class="arena-prompt-body">
+          <p>
+            On this single GB10 Spark machine (128 GB unified memory, <code>sm_121</code>), build a
+            maximum-performance on-device inference engine from scratch in Rust, using native
+            <code>sm_121</code> CUDA/CUTLASS for hot operators with no Python runtime. Load
+            Qwen4-35B-A3B-NVFP4 as the primary model and pair it with Qwen4-35B-A3B-Dflash2 for
+            lossless DFlash2 speculative decoding. Before writing code, inspect both model
+            directories—<code>config.json</code>, safetensors layout, quantization format, and
+            <code>chat_template</code>—rather than guessing architecture details.
+          </p>
+          <p>
+            The engine must push GB10 to its limits: native NVFP4/MoE operators, CUDA Graph, exact
+            KV/hybrid-state rollback, and verified greedy-output parity with DFlash2 on and off,
+            with measured tok/s. It must also serve a single user&apos;s concurrent sessions and
+            subagents, support up to 1M context with memory budgeting to avoid OOM inside 128 GB
+            unified memory, provide Radix Prefix Cache reuse across sessions, chunked prefill,
+            image+text multimodal input, and a full OpenAI-compatible streaming API including tool
+            calling and reasoning output.
+          </p>
+          <p>
+            Finally, wire it into the locally installed Pi agent, incrementally updating its model
+            configuration while preserving existing entries, and verify end-to-end text chat, tool
+            calls, image understanding, concurrent prefix reuse, and long context through Pi so it
+            is usable immediately after startup.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>Three models, one task</h2>
+      <p>
+        All three models worked independently on the same prompt and GB10 Spark, with no shared code
+        or intermediate results.
+      </p>
+    </section>
+
+    <section class="wide-col" style="margin-bottom: 30px;">
+      <div class="arena-rosters">
+        {ARENA_CONTESTANTS.map((c, idx) => (
+          <article class="arena-roster" style={`border-top-color: ${c.color};`}>
+            <div class="arena-roster-top">
+              <span class="mono arena-roster-idx">0{idx + 1}</span>
+              <span class="mono arena-roster-tag">{c.tag}</span>
+            </div>
+            <h3 class="arena-roster-model">{c.model}</h3>
+            <div class="mono arena-roster-tool">{c.tool}</div>
+            <p class="arena-roster-tagline">{c.approach}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>Time &amp; token efficiency</h2>
+      <p>
+        All three models shipped a working engine with no human code edits. Each used its own coding
+        tool, context window, and stopping criterion, so these are completed-run costs rather than
+        equal-budget comparisons.
+      </p>
+    </section>
+
+    <section class="wide-col" style="margin-bottom: 6px;">
+      <ArenaBuildSheet client:visible />
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <table class="booktabs">
+        <thead>
+          <tr>
+            <th>Run accounting</th>
+            <th>GPT-6.3 Astra</th>
+            <th>Gemini 4 Neon</th>
+            <th>DeepSeek Flash 1214</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tool · mode · window</td>
+            <td>Codex CLI · persistent · 258K</td>
+            <td>Antigravity CLI · xhigh /goal · 1M</td>
+            <td>Claude Code · max · 1M</td>
+          </tr>
+          <tr>
+            <td>Active wall-clock</td>
+            <td>5h 57m (356.9 min)</td>
+            <td>1h 18m (77.8 min)</td>
+            <td>2h 01m (121.2 min)</td>
+          </tr>
+          <tr>
+            <td>Model calls</td>
+            <td>1,661 (9 compactions)</td>
+            <td>162 (1 compaction)</td>
+            <td>664+ (2 compactions)</td>
+          </tr>
+          <tr>
+            <td>Tools · parallelism</td>
+            <td>1,651 · 1.00/turn</td>
+            <td>295 · 1.83/turn</td>
+            <td>819 · 1.24/turn (97.6% Bash)</td>
+          </tr>
+          <tr>
+            <td>Non-cached tokens</td>
+            <td>3.34M (2.57M in + 771.1K out)</td>
+            <td>1.68M (1.22M in + 458.2K out)</td>
+            <td>2.20M (1.17M in + 1.03M out)</td>
+          </tr>
+          <tr>
+            <td>Thinking share</td>
+            <td>31.7% (244.4K)</td>
+            <td>24.7% (113.0K)</td>
+            <td>64.2% (662.4K)</td>
+          </tr>
+          <tr>
+            <td>Rust + CUDA lines · commits</td>
+            <td>12,439 LoC · 86</td>
+            <td>14,697 LoC · 11</td>
+            <td>7,545 LoC · 4</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        GPT-6.3 Astra reached a working MVP in 36 minutes, then kept optimizing for another 5h 21m
+        in persistent mode. That extra time produced the only native FP4 Tensor Core path,
+        cross-session batched speculation, and full sanitizer coverage.
+      </p>
+      <p>
+        Gemini 4 Neon finished fastest and cheapest: background tool work overlapped about 23.4
+        minutes of execution, fitting 57.5 minutes of model time and 43.7 minutes of tool time into
+        a 77.8-minute run. It stopped with all Pi end-to-end paths and the 1M memory budget
+        verified.
+      </p>
+      <p>
+        DeepSeek Flash 1214 landed between them on time and tokens, but nearly two-thirds of its
+        output went to internal thinking and almost every tool call was a serial Bash command. It
+        reached a first Pi pass at 69.9 minutes, then spent about 45 minutes and 305 PyTorch
+        comparisons fixing two real bugs—BF16 weight alignment and the DFlash2 capture hook—leaving
+        little time for concurrency.
+      </p>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>What each model built</h2>
+      <p>
+        A <code>cuobjdump</code> SASS dump shows how each model mapped Qwen4&apos;s NVFP4 MoE and
+        hybrid attention onto sm_121a. GPT-6.3 Astra&apos;s engine is the only one emitting
+        Blackwell&apos;s block-scaled FP4 Tensor Core instruction (20 <code>OMMA.SF</code> sites
+        alongside 846 <code>HMMA</code>), paired with a lossless 12-bit BF16 weight compression that
+        trims DRAM traffic by 24.2% and can be released under memory pressure. Gemini 4 Neon&apos;s
+        engine uses no Tensor Core MMA at all—zero
+        <code>OMMA.SF</code> and zero <code>HMMA</code>—and runs scalar W4A16 MoE with
+        weight-resident small-M GEMMs, relying on fusion, a single-graph CUDA capture, and an ATS
+        zero-copy PLE mapping that keeps only 24.9 GiB resident. DeepSeek Flash 1214&apos;s engine
+        quantizes activations, expands weights through a 256-entry shared-memory LUT into 16
+        <code>HMMA</code> sites, and uses an <code>O_DIRECT</code> loader for fast cold start.
+      </p>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>Final engine performance</h2>
+      <p>
+        Self-reported timings used different prompts and warmup, so serving numbers come from
+        unmodified{" "}
+        <a href="https://github.com/Weschera/spark-bench" target="_blank" rel="noopener">
+          Weschera/spark-bench ↗
+        </a>{" "}
+        v7.0 (commit <code>3eaaeb6</code>), run alone on a clean GB10. Results are reported per axis
+        rather than as one overall score.
+      </p>
+    </section>
+
+    <section class="wide-col" style="margin-bottom: 6px;">
+      <ArenaBenchSheet client:visible />
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <p>
+        Astra&apos;s native FP4 path and cross-session batching scale from 69.9 tok/s at one stream
+        to 358.6 tok/s at eight, with p99 TTFT at 55.6 ms; its 32K prefill reaches 5,370 tok/s,
+        about four times Neon and Flash. Decode is bandwidth- and launch-bound: Neon&apos;s 205
+        fused projections and single-graph capture win warm self-tests (42.2 vs Astra&apos;s 38.3
+        tok/s), but cold NVMe faults on its mmap&apos;d PLE table pull single-stream decode to
+        20.1–29.6 tok/s, and six round-robin slots cap eight-way throughput at 57.6 tok/s with a
+        37.7-second p99 TTFT. Flash&apos;s global Mutex serializes sessions, holding eight-way
+        throughput at 33.7 tok/s and p99 TTFT at 87.4 seconds despite the fastest cold start.
+      </p>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>Determinism and task quality</h2>
+      <p>
+        Fifteen identical greedy prompts at temperature 0.0 produced one answer on Astra (443
+        tokens), two on Neon (430 cold vs 364 warm), and fifteen on Flash (391–439 tokens) despite
+        serial execution. Flash&apos;s handwritten kernels have no compute-sanitizer coverage,
+        making an uninitialized read or reduction race the likely cause. The drift also hurt
+        quality: Flash missed a 7K updated-passcode query (LCH-01) and a conditional tool call
+        (MSC-02).
+      </p>
+      <p>
+        Capability scores—89.1 Astra, 87.4 Neon, 80.6 Flash—match that evidence. Weighted TrueScore
+        reverses them (82.0, 80.6, 84.0) mostly because Calibration carries 25% weight and two
+        rubric matches rewarded Flash&apos;s drift while penalizing Astra and Neon.
+      </p>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>How each model completed the task</h2>
+
+      <h3>GPT-6.3 Astra: highest performance, highest cost</h3>
+      <p>
+        Astra spent 4.6× Neon&apos;s wall-clock and about twice its non-cached tokens to lead every
+        serving axis: eight-way throughput, p99 TTFT, 32K prefill, deterministic output, and the
+        only full 1M-context end-to-end runs (two concurrent 1M sessions peaking at 94.7 GiB). Its
+        86 commits came with 23 Rust unit tests, 12 CUDA test suites, and 59 compute-sanitizer runs
+        with zero errors. The trade is six hours, 47.4 GiB idle GPU, and nine compactions in a 258K
+        window.
+      </p>
+
+      <h3>Gemini 4 Neon: fastest build, smallest footprint</h3>
+      <p>
+        Neon is the efficiency leader: 77.8 minutes, 1.68M non-cached tokens, 14,697 lines of Rust
+        and CUDA in 11 commits, and the smallest idle footprint (24.9 GiB). Under load, cold page
+        faults drop single-stream decode to 20.1–29.6 tok/s, six fixed slots cap eight-way
+        throughput at 57.6 tok/s with a 37.7-second p99 TTFT, and scalar W4A16 MoE holds 32K prefill
+        to 1,302 tok/s. A PLE prewarm option and a native tensor-core prefill path would address
+        most of that on a 128 GB host.
+      </p>
+
+      <h3>DeepSeek Flash 1214: fastest cold start, weakest concurrency</h3>
+      <p>
+        Flash's strongest work was numerical debugging: 305 PyTorch comparisons isolated BF16 weight
+        alignment and DFlash2 capture bugs, and its <code>O_DIRECT</code> loader cold-starts in 6.61
+        seconds. Its operating envelope is the narrowest: 64.2% of output is thinking, a global
+        Mutex serializes sessions (33.7 tok/s at eight streams, 87.4-second p99 TTFT), idle memory
+        is 66.6 GiB, prefix caching skips image pages, the API is greedy-only, and greedy output
+        still drifts.
+      </p>
+
+      <p>
+        No model wins on every axis: Astra has the highest ceiling, Neon the best build economics,
+        and Flash the fastest cold start. The benchmark exposes these trade-offs rather than
+        collapsing them into one score.
+      </p>
+    </section>
+
+    <section class="wide-col prose rsi-report">
+      <h2>Method &amp; notes</h2>
+      <p>
+        The runs started from empty repositories, with the prompt, model checkpoints, hardware, and
+        serving benchmark held fixed. Time budgets were not matched—Astra used persistent mode, Neon{" "}
+        <code>/goal</code>, Flash max effort—so figures describe completed runs.
+      </p>
+      <p>
+        Wall-clock is active time; non-cached tokens equal uncached input plus output, including
+        compaction calls. Token counts were rebuilt from session traces and reconciled against each
+        tool&apos;s cost ledger. Serving numbers come from unmodified spark-bench v7.0 (
+        <code>3eaaeb6</code>) on a clean GB10: <code>all</code> covers 1K/8K/32K context sweeps,
+        1/2/4/8 concurrency, and three Tier 3 workloads; <code>eval</code> covers 18 non-visual
+        Challenge tasks, with two Playwright-dependent 3D tasks skipped.
+      </p>
+    </section>
+  </main>
+
+  <style>
+    .arena-header {
+      max-width: 780px;
+      margin: 0 auto 32px;
+      text-align: center;
+    }
+    .arena-meta {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      align-items: center;
+    }
+    .arena-meta-item::before {
+      content: "·";
+      margin-right: 10px;
+      color: var(--ink-4);
+    }
+    .arena-back {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .arena-back:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .arena-title {
+      font-size: var(--h1-size, clamp(28px, 3.8vw, 40px));
+      font-weight: 650;
+      letter-spacing: -0.032em;
+      line-height: 1.16;
+      margin: 0 auto 14px;
+      color: var(--ink);
+    }
+    .arena-subtitle {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1.62;
+      color: var(--ink-3);
+      max-width: var(--col-prose);
+      margin: 0 auto;
+      text-wrap: pretty;
+    }
+    .arena-prompt-card {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-top: 1.5px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sheet);
+      padding: clamp(18px, 3vw, 28px);
+    }
+    .arena-prompt-label {
+      font-size: 11px;
+      letter-spacing: 0.01em;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+    }
+    .arena-prompt-body {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: var(--ink-2);
+    }
+    .arena-prompt-body p {
+      margin: 0 0 1em;
+    }
+    .arena-prompt-body p:last-child {
+      margin-bottom: 0;
+    }
+    .arena-prompt-body code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 0.06em 0.32em;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+    .arena-rosters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 760px) {
+      .arena-rosters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .arena-roster {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--rule);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sheet);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .arena-roster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .arena-roster-idx {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+    .arena-roster-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 1px 7px;
+      border-radius: 3px;
+    }
+    .arena-roster-model {
+      font-size: 16.5px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin: 0 0 3px;
+      color: var(--ink);
+    }
+    .arena-roster-tool {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+    .arena-roster-tagline {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      margin: 0;
+      text-wrap: pretty;
+    }
+  </style>
+</BaseLayout>

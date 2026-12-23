@@ -9,22 +9,23 @@ Official website for [kaze-project.org](https://kaze-project.org) ([kaze-project
 
 ## Site Topology
 
-| Pillar       | Route   | Scope                                                                                            |
-| :----------- | :------ | :----------------------------------------------------------------------------------------------- |
-| **Overview** | `/`     | Interactive agent-loop architecture, flat manifest contract, and shipped model packages          |
-| **RSI**      | `/rsi`  | Interactive bring-up and roofline optimization trajectories with wall-clock and token accounting |
-| **Blog**     | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems      |
-| **Docs**     | `/docs` | Runtime directory routing to dedicated subdomain manuals (`kaze`, `kaze-edge`, `kaze-omni`)      |
+| Pillar       | Route   | Scope                                                                                                                    |
+| :----------- | :------ | :----------------------------------------------------------------------------------------------------------------------- |
+| **Overview** | `/`     | Interactive agent-loop architecture, flat manifest contract, and shipped model packages                                  |
+| **RSI**      | `/rsi`  | `Runs` trajectories (bring-up and roofline optimization) and `Arena` model comparisons, with wall-clock/token accounting |
+| **Blog**     | `/blog` | Engineering posts on roofline optimization, edge memory hierarchies, and autonomous systems                              |
+| **Docs**     | `/docs` | Runtime directory routing to dedicated subdomain manuals (`kaze`, `kaze-edge`, `kaze-omni`)                              |
 
 ## Repository Layout
 
-- `src/pages/` — Top-level routes (`/`, `/rsi`, `/blog`, `/docs`), custom `404`, and dynamic run/post templates
+- `src/pages/` — Top-level routes (`/`, `/rsi`, `/rsi/arena`, `/rsi/arena/<slug>`, `/blog`, `/docs`), custom `404`, and dynamic run/post templates
 - `src/content/blog/` — MDX blog posts (`<slug>.mdx`) and frontmatter contract (`TEMPLATE.md`) validated by `src/content.config.ts`
 - `src/content/rsi/` — Self-contained RSI run records (`<slug>/{index.mdx,trace.json}`) and submission contract (`TEMPLATE.md`)
 - `src/components/overview/` — Interactive overview figures on dual-mode graph paper
 - `src/components/blog/<slug>/` — Article-specific graph-paper React figures mirrored 1:1 with post slugs
-- `src/components/rsi/` — Interactive trajectory players and orthogonal wall-clock/token efficiency sheet
-- `src/data/rsi/contract.ts` & `src/utils/` — Strict Zod trace contract, eager loader, ISO date formatting, and auto reading-time estimator
+- `src/components/rsi/` — Interactive trajectory players, orthogonal wall-clock/token efficiency sheet, Runs/Arena mode switch, synchronized arena trajectory player, and build/serving comparison sheets
+- `src/data/rsi/` — Strict Zod trace and arena contracts, eager loader, typed arena match/dataset definitions, and generated timeline data
+- `src/utils/` — ISO date formatting and auto reading-time estimator
 - `src/layouts/` & `src/styles/` — Shared chrome (`BaseLayout`, `EssayLayout`, `RsiRunLayout`) and `editorial.css`
 - `public/` — Web icon pack (`favicon.*`, PWA icons, `site.webmanifest`), OG social card, `robots.txt`, and local README lockups copied from `kaze-project/kaze-brand` (`public/brand/`)
 
